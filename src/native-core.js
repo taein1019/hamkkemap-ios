@@ -1,0 +1,38 @@
+// 아이폰 전용 기능의 알맹이. 플러그인을 밖에서 넣어 줘서 PC 에서도 시험할 수 있어요.
+const CHUNK = 3 * 256 * 1024;   // 3의 배수라야 조각마다 만든 base64 가 이어져요
+
+const base64 = bytes => {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+// 큰 파일(백업 ZIP)도 한 번에 메모리에 올리지 않고 나눠서 쓴다
+export async function writeBlobInChunks(fs, blob, path, chunk = CHUNK, directory = 'CACHE') {
+  for (let at = 0; at === 0 || at < blob.size; at += chunk) {
+    const data = base64(new Uint8Array(await blob.slice(at, at + chunk).arrayBuffer()));
+    await (at === 0 ? fs.writeFile({ path, data, directory }) : fs.appendFile({ path, data, directory }));
+  }
+}
+
+const canceled = e => /cancel/i.test(String((e && e.message) || e));
+
+export function makeNative({ fs, share, browser }) {
+  const send = async options => {
+    try { await share.share(options); return 'shared'; } catch (e) { if (canceled(e)) return 'cancel'; throw e; }
+  };
+  return {
+    shareText: text => send({ text }),
+    async shareBlob(blob, name) {
+      const path = String(name).replace(/[\\/]/g, '_');
+      try {
+        await writeBlobInChunks(fs, blob, path);
+        const { uri } = await fs.getUri({ path, directory: 'CACHE' });
+        return await send({ files: [uri] });
+      } finally {
+        try { await fs.deleteFile({ path, directory: 'CACHE' }); } catch (e) { /* 없으면 그만 */ }
+      }
+    },
+    openExternal: async url => { await browser.open({ url }); }
+  };
+}

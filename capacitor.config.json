@@ -1,1 +1,10 @@
-{ "appId": "com.taeincompany.hamkkemap", "appName": "함께할지도", "webDir": "www" }
+{
+  "appId": "com.taeincompany.hamkkemap",
+  "appName": "함께할지도",
+  "webDir": "www",
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#f6f2ff" },
+    "Keyboard": { "resize": "native" }
+  }
+}

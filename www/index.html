@@ -982,6 +982,17 @@ if (IS_IOS_APP) {
   const a = document.querySelector('#tabAdd'); if (a) a.setAttribute('aria-label', '추가하기 (사진, 여행)');
 }
 const resetRedirect = () => IS_IOS_APP ? WEB_ORIGIN + '/' : location.origin + location.pathname;
+// 아이폰 앱의 공유·바깥 링크는 아이폰 기본 기능(window.IOSNative)으로 열어요
+async function shareMessage(text) {   // 'shared' | 'cancel' | null(못 씀)
+  try { return await window.IOSNative.shareText(text); } catch (e) { console.warn('share', e && e.message); return null; }
+}
+const openOutside = url => { Promise.resolve(window.IOSNative && window.IOSNative.openExternal(url)).catch(e => console.warn('open', e && e.message)); };
+if (IS_IOS_APP) document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+  const href = a.getAttribute('href'), doc = href.match(/^(?:ios\/)?(terms|privacy|account-delete)\.html$/);
+  const url = /^https?:/i.test(href) ? href : doc ? WEB_ORIGIN + (doc[1] === 'account-delete' ? '/' : '/ios/') + doc[1] : '';
+  if (url) { e.preventDefault(); openOutside(url); }
+}, true);
 const SB_URL = 'https://mbxafdvuszxwtsulvagx.supabase.co';
 const SB_KEY = 'sb_publishable_A644t9ZNHNrtf9qG5j9JDA_yLSYJwKY';   // 공개용 키 (보안은 서버의 RLS 규칙이 담당)
 
@@ -3954,7 +3965,8 @@ function renderDash(el) {
   if ($('#nzGo')) $('#nzGo').onclick = async () => {
     if (nudgeMine) return $('#file').click();
     const msg = `${nudgeName}님, 함께할지도에 ${nudgeName}님 사진도 올려 줘요 📷\n같이 올리면 우리 지도가 금방 채워져요!\n${shareOrigin()}`;
-    if (navigator.share) { try { await navigator.share({ text: msg }); nudgeSnooze(); renderPanel(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    if (IS_IOS_APP) { const r = await shareMessage(msg); if (r === 'shared') { nudgeSnooze(); renderPanel(); } if (r) return; }
+    else if (navigator.share) { try { await navigator.share({ text: msg }); nudgeSnooze(); renderPanel(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     const ok = await copyText(msg); toast(ok ? '📤 안내 메시지를 복사했어요. 카톡에 붙여넣기 하세요' : '복사하지 못했어요', 3000); if (ok) { nudgeSnooze(); renderPanel(); }
   };
   el.querySelectorAll('[data-start]').forEach(b => b.onclick = () => b.dataset.start === 'invite' ? openInvite() : $('#file').click());
@@ -5147,8 +5159,9 @@ function openShare(init = {}) {
   $('#shStats').onchange = e => { opt.stats = e.target.checked; again(); };
   if ($('#shDday')) $('#shDday').onchange = e => { opt.dday = e.target.checked; again(); };
   const fname = () => `함께할지도_${opt.format === 'map' ? '지도만' : '지도'}_${dayKey(Date.now())}.png`;
-  $('#shSave').onclick = () => { downloadBlob(lastBlob, fname()); toast('이미지를 저장했어요'); };
+  $('#shSave').onclick = async () => { if (await downloadBlob(lastBlob, fname()) === 'shared') toast(IS_IOS_APP ? '이미지를 내보냈어요' : '이미지를 저장했어요'); };
   $('#shShare').onclick = async () => {
+    if (IS_IOS_APP) return $('#shSave').onclick();
     const file = new File([lastBlob], fname(), { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: '함께할지도' }); return; }
@@ -5310,10 +5323,14 @@ function openRestore() {
 // ---------- 백업 ----------
 const safeName = t => String(t || '').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24);
 function downloadBlob(blob, name) {
+  if (IS_IOS_APP) {   // 앱 안에서는 파일 내려받기가 안 돼서 공유 창으로 저장해요. 결과: 'shared' | 'cancel' | 'error'
+    return window.IOSNative.shareBlob(blob, name).catch(e => { console.error(e); toast('파일을 저장하지 못했어요. 저장 공간을 확인해 주세요', 2600); return 'error'; });
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return 'shared';
 }
 function backupInfo() {
   const last = localStorage.getItem('lastBackup');
@@ -5418,7 +5435,7 @@ async function openBackup() {
         setSt(k, '<button class="btn" style="padding:4px 12px">⬇ 저장</button>');
         await new Promise(res => {
           pendingSave = res;
-          $('#bp' + k + ' button').onclick = () => { downloadBlob(blob, name); setSt(k, '✅ 저장함'); res(); };
+          $('#bp' + k + ' button').onclick = async () => { if (await downloadBlob(blob, name) !== 'shared') return;   /* 취소·실패면 버튼을 남겨 다시 누를 수 있게 */ setSt(k, '✅ 저장함'); res(); };
         });
         pendingSave = null;
       } else {
@@ -5472,6 +5489,7 @@ async function savePhoto(p) {
   try {
     const blob = p.blob || await (await fetch(urlOf(p, 'blob'))).blob();
     const name = `함께할지도_${dayKey(p.takenAt) || '사진'}_${p.id.slice(0, 4)}.jpg`;
+    if (IS_IOS_APP) { if (await downloadBlob(blob, name) === 'shared') toast('사진을 내보냈어요'); return; }
     const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
     if (COARSE && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return; }
@@ -6267,7 +6285,8 @@ function openInvite() {
   $('#ivShowCode').onclick = () => { const bx = $('#ivCodeBox'); bx.style.display = bx.style.display === 'none' ? 'block' : 'none'; };
   $('#ivCopy').onclick = async () => toast(await copyText(couple.invite_code) ? '📋 초대 코드를 복사했어요' : '복사하지 못했어요. 코드를 직접 길게 눌러 복사해 주세요', 2500);
   $('#ivMsg').onclick = async () => {
-    if (navigator.share) { try { await navigator.share({ text: inviteText() }); markInviteSent(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    if (IS_IOS_APP) { const r = await shareMessage(inviteText()); if (r === 'shared') markInviteSent(); if (r) return; }
+    else if (navigator.share) { try { await navigator.share({ text: inviteText() }); markInviteSent(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     const ok = await copyText(inviteText()); toast(ok ? '📤 초대 메시지를 복사했어요. 카톡에 붙여넣기 하세요' : '복사하지 못했어요', 3000); if (ok) markInviteSent();
   };
   $('#ivOk').onclick = () => $('#badge').close();
