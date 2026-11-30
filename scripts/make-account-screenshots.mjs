@@ -24,7 +24,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ channel: 'msedge', headless: false });
 let code = 0;
 try {
-  const context = await browser.newContext({ viewport: { width: 440, height: 700 }, deviceScaleFactor: 3, serviceWorkers: 'block', locale: 'ko-KR' });
+  const context = await browser.newContext({ viewport: { width: 440, height: 700 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true /* 휴대폰처럼: PC 스크롤 막대가 찍히지 않게 */, serviceWorkers: 'block', locale: 'ko-KR' });
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/?iosPreview=1`);
   console.log('창이 열렸어요. 로그인을 기다려요.');
