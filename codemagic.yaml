@@ -35,3 +35,13 @@ workflows:
       - npm run build:probe
       - npx cap sync ios
       - *sign_and_build
+
+  ios-release:
+    <<: *base
+    name: 출시 빌드 (TestFlight)
+    scripts:
+      # www/ 는 PC 에서 npm run build:www 로 만들어 저장소에 올려 둔 것을 그대로 써요 (원본은 저장소 밖에 있어요)
+      - npm ci
+      - test -f www/index.html -a -f www/ios-native.js
+      - npx cap sync ios
+      - *sign_and_build

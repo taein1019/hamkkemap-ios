@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build:probe": "node scripts/build-probe.mjs",
-    "test": "node --test --test-concurrency=1 \"test/*.test.mjs\""
+    "build:www": "node scripts/build-www.mjs",
+    "test": "node --test --test-concurrency=1 --test-timeout=90000 \"test/*.test.mjs\""
   },
   "dependencies": {
     "@capacitor/browser": "8.0.5",

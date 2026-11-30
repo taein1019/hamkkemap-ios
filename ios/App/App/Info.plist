@@ -5,7 +5,7 @@
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>ko</string>
 	<key>CFBundleDisplayName</key>
         <string>함께할지도</string>
 	<key>CFBundleExecutable</key>
@@ -28,6 +28,10 @@
 	<string>고른 사진을 지도에 올리고, 사진에 담긴 촬영 위치와 시각으로 자리를 정하기 위해 필요해요.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>찍은 사진을 지도에 올리기 위해 필요해요.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>만든 지도 이미지를 사진 앱에 저장하기 위해 필요해요.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
