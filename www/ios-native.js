@@ -1283,9 +1283,12 @@
         throw e;
       }
     };
+    let saving = false;
     return {
       shareText: (text) => send({ text }),
       async shareBlob(blob, name) {
+        if (saving) return "cancel";
+        saving = true;
         const path = String(name).replace(/[\\/]/g, "_");
         try {
           await writeBlobInChunks(fs, blob, path);
@@ -1296,6 +1299,7 @@
             await fs.deleteFile({ path, directory: "CACHE" });
           } catch (e) {
           }
+          saving = false;
         }
       },
       openExternal: async (url) => {

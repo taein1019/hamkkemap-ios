@@ -3484,7 +3484,7 @@ function renderComm(el) {
    <div class="dChips">${CM_TOPICS.map(([k, l]) => `<button type="button" class="dChip ${cm.topic === k ? 'on' : ''}" data-t="${esc(k)}">${l}</button>`).join('')}</div>
    <div class="dChips"><button type="button" class="dChip ${cm.sort === 'new' ? 'on' : ''}" data-s="new">최신</button><button type="button" class="dChip ${cm.sort === 'popular' ? 'on' : ''}" data-s="popular">인기</button>
     ${cm.topic === '코스' ? `<select id="cmSido" class="cmSel"><option value="">전국</option>${sidos.map(s => `<option ${s === cm.sido ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}</div>
-   <div id="cmList">${cm.busy && !cm.list.length ? '<div class="hint">불러오고 있어요…</div>' : cm.err && !cm.list.length ? `<div class="hint" style="color:#c33">${esc(cm.err)}</div>` : cm.list.length ? cm.list.map(commCard).join('') : '<div class="empty">아직 올라온 글이 없어요.<br>첫 글을 써 보거나, 코스를 만들어 올려 보세요!</div>'}</div>
+   <div id="cmList">${cm.busy && !cm.list.length ? '<div class="hint">불러오고 있어요…</div>' : cm.err && !cm.list.length ? `<div class="hint" style="color:#c33">${esc(cm.err)}</div>` : cm.list.length ? cm.list.map(commCard).join('') : `<div class="empty">아직 올라온 글이 없어요.<br>${IS_IOS_APP ? '첫 글을 써 보세요!' : '첫 글을 써 보거나, 코스를 만들어 올려 보세요!'}</div>`}</div>
    ${cm.more ? `<button class="btn ghost" id="cmMore" style="width:100%" ${cm.busy ? 'disabled' : ''}>${cm.busy ? '불러오는 중…' : '더 보기'}</button>` : ''}
    <div class="hint" style="margin-top:10px">관광지 정보를 바탕으로 한 추천이에요. 영업시간·휴무는 가기 전에 확인해 주세요. 부적절한 코스·글·댓글은 신고해 주세요.</div>`;
   $('#cmBack').onclick = () => { tab = 'course'; renderPanel(); };
@@ -3528,7 +3528,7 @@ async function addCmt(c) {
 function openPost() {   // 글쓰기: 질문·추천·잡담, 200자
   const b = $('#postBody'); let topic = '질문';
   b.innerHTML = `<b style="font-size:var(--fs-lg)">글쓰기</b>
-   <div class="hint">물어보거나 알려 주고 싶은 걸 짧게 적어요. 내 코스를 올리려면 코스 탭에서 코스를 만든 뒤 "커뮤니티에 올리기"를 눌러요.</div>
+   <div class="hint">물어보거나 알려 주고 싶은 걸 짧게 적어요.${IS_IOS_APP ? '' : ' 내 코스를 올리려면 코스 탭에서 코스를 만든 뒤 "커뮤니티에 올리기"를 눌러요.'}</div>
    <div class="dChips" id="pkTopic">${['질문', '추천', '잡담'].map(t => `<button type="button" class="dChip ${t === topic ? 'on' : ''}" data-tp="${t}">${t}</button>`).join('')}</div>
    <textarea id="pkIn" rows="5" maxlength="200" placeholder="예: 비 오는 날 갈 만한 실내 데이트 추천해 주세요"></textarea>
    <div class="hint" style="text-align:right"><span id="pkN">0</span> / 200</div>
@@ -5435,7 +5435,7 @@ async function openBackup() {
         setSt(k, '<button class="btn" style="padding:4px 12px">⬇ 저장</button>');
         await new Promise(res => {
           pendingSave = res;
-          $('#bp' + k + ' button').onclick = async () => { if (await downloadBlob(blob, name) !== 'shared') return;   /* 취소·실패면 버튼을 남겨 다시 누를 수 있게 */ setSt(k, '✅ 저장함'); res(); };
+          $('#bp' + k + ' button').onclick = async e => { const b = e.currentTarget; b.disabled = true; if (await downloadBlob(blob, name) !== 'shared') { b.disabled = false; return; }   /* 저장하는 동안은 또 못 누르고, 취소·실패면 다시 누를 수 있게 */ setSt(k, '✅ 저장함'); res(); };
         });
         pendingSave = null;
       } else {
@@ -6096,7 +6096,7 @@ function openSettings(startPage) {
     <div class="hint">새로 올리는 사진에 적용돼요. (이 기기에서 올릴 때만)</div>
     <select id="sQ"><option value="high" ${imgQKey() === 'high' ? 'selected' : ''}>높음 — 선명 (긴 쪽 2400px)</option><option value="std" ${imgQKey() === 'std' ? 'selected' : ''}>표준 — 용량 절약 (긴 쪽 1600px)</option></select>
     ${IS_IOS_APP ? `<label class="hint" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="sGeo" ${geoConsent() === 'yes' ? 'checked' : ''} style="width:auto;margin:0"> 장소 이름을 알아오려고 사진의 위치 좌표를 OpenStreetMap에 보내기</label>` : ''}
-    <label class="hint" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="sFace" ${(() => { try { return localStorage.getItem('faceCrop') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''} style="width:auto;margin:0"> 지도의 사진 조각을 사람 얼굴 중심으로 자르기</label>
+    <label class="hint" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="sFace" ${(() => { try { return localStorage.getItem('faceCrop') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''} style="width:auto;margin:0"> ${IS_IOS_APP ? '지도의 사진 조각을 사람 쪽으로 맞춰 자르기 (어림 방식)' : '지도의 사진 조각을 사람 얼굴 중심으로 자르기'}</label>
     <div class="hint">이미 올린 사진을 선명하게 바꾸려면, 갤러리에서 같은 사진을 다시 고르고 <b>"고화질로 교체"</b>를 선택하세요. 메모·여행·위치는 그대로예요.</div>
 
     <div class="subH">💾 저장 공간</div>
@@ -6635,12 +6635,18 @@ async function afterLogin(user) {
   if (localStorage.getItem('justCreated')) { localStorage.removeItem('justCreated'); setTimeout(openInvite, 700); }   // 방금 만들었으면 초대 코드 창
 }
 
+const isNetError = e => !navigator.onLine || /Load failed|Failed to fetch|NetworkError|network/i.test(String((e && e.message) || e));
+function showOffline() {   // 아이폰 앱: 연결이 없을 때 로그아웃된 것처럼 보이지 않게
+  gate(`<h2>인터넷에 연결되지 않았어요</h2><div class="hint">인터넷 연결을 확인하고 다시 눌러 주세요. 로그인은 그대로예요.</div><button class="btn" id="netRetry">다시 시도</button>`);
+  $('#netRetry').onclick = () => location.reload();
+}
 async function boot() {
   if (LINK_ERROR) { history.replaceState(null, '', location.pathname); return showLogin('링크가 만료됐거나 이미 사용됐어요. 비밀번호 찾기를 다시 해 주세요.'); }
   const { data: { session }, error } = await sb.auth.getSession();
   if (RECOVERY && session) return showNewPassword();
+  if (IS_IOS_APP && !session && error && isNetError(error)) return showOffline();
   if (!session) { if (!error && !pendingJoin() && !localStorage.getItem('onbDone')) return showOnboarding(); return showLogin(error ? error.message : ''); }
-  try { await afterLogin(session.user); } catch (e) { showLogin('다시 로그인해 주세요. (' + e.message + ')'); }
+  try { await afterLogin(session.user); } catch (e) { if (IS_IOS_APP && isNetError(e)) return showOffline(); showLogin('다시 로그인해 주세요. (' + e.message + ')'); }
 }
 
 // 새 버전 확인: 인터넷에 올라간 앱의 버전 번호를 읽어서 지금 열린 것과 다르면 알려 준다

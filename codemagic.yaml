@@ -23,8 +23,8 @@ definitions:
     name: 서명 설정과 IPA 만들기
     script: |
       xcode-project use-profiles
-      (cd ios/App && agvtool new-version -all "$BUILD_NUMBER")
-      xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+      # 빌드 번호는 시각으로: 진단 빌드와 출시 빌드의 번호가 겹치거나 뒤로 가지 않게
+      xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App --archive-xcargs "CURRENT_PROJECT_VERSION=$(date -u +%y%m%d%H%M)"
 
 workflows:
   ios-probe:

@@ -21,9 +21,12 @@ export function makeNative({ fs, share, browser }) {
   const send = async options => {
     try { await share.share(options); return 'shared'; } catch (e) { if (canceled(e)) return 'cancel'; throw e; }
   };
+  let saving = false;   // 같은 임시 파일을 두 번 동시에 쓰면 파일이 섞여요
   return {
     shareText: text => send({ text }),
     async shareBlob(blob, name) {
+      if (saving) return 'cancel';
+      saving = true;
       const path = String(name).replace(/[\\/]/g, '_');
       try {
         await writeBlobInChunks(fs, blob, path);
@@ -31,6 +34,7 @@ export function makeNative({ fs, share, browser }) {
         return await send({ files: [uri] });
       } finally {
         try { await fs.deleteFile({ path, directory: 'CACHE' }); } catch (e) { /* 없으면 그만 */ }
+        saving = false;
       }
     },
     openExternal: async url => { await browser.open({ url }); }
