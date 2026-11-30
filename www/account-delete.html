@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>계정 삭제 안내 · 함께할지도</title>
+<style>body{font-family:system-ui,'Malgun Gothic',sans-serif;max-width:720px;margin:0 auto;padding:20px 16px 60px;line-height:1.7;color:#2b2340;background:#f6f2ff}h1{font-size:24px}h2{font-size:18px;margin-top:28px;border-bottom:2px solid #d9ccff;padding-bottom:4px}a{color:#6d45e0}.note{background:#fff;border:1px solid #e7dffb;border-radius:10px;padding:10px 12px}</style></head>
+<body>
+<h1>함께할지도 계정 삭제 안내</h1>
+
+<h2>앱에서 직접 삭제하기 (가장 빨라요)</h2>
+<ol>
+<li>함께할지도에 로그인해요.</li>
+<li>오른쪽 위의 <b>⋯ (더보기)</b>를 눌러 <b>설정·백업</b>을 열어요.</li>
+<li>맨 아래 <b>계정</b> 구역의 <b>계정 삭제</b>를 눌러요.</li>
+<li>안내를 읽고 <b>"삭제"</b>를 입력하면 바로 삭제돼요.</li>
+</ol>
+
+<h2>삭제되는 정보</h2>
+<ul>
+<li>내 계정(이메일, 비밀번호)</li>
+<li>내가 올린 사진과 그 사진의 위치·날짜·메모 기록, 사진 파일</li>
+<li>내가 모임에서 남긴 여행 후기와 별점, 내가 담은 가고 싶은 곳, 내가 만든 여행 계획, 모임 참여 기록</li>
+<li>나 혼자 남아 있던 모임은 모임째로 삭제돼요.</li>
+</ul>
+<p>다른 사람이 올린 사진과 모임, 여행 목록은 그대로 남아요. 삭제 후에는 되돌릴 수 없으니, 필요하면 먼저 <b>더보기 → 설정·백업</b>에서 내 사진을 내려받아 두세요.</p>
+
+<h2>계정은 그대로 두고 일부 데이터만 지우기</h2>
+<p>계정을 삭제하지 않아도 아래 데이터는 앱에서 직접 지울 수 있어요.</p>
+<ul>
+<li><b>사진</b>: 사진을 열어 아래의 <b>삭제</b>를 눌러요. (사진 파일과 위치·날짜·메모 기록이 함께 지워져요.)</li>
+<li><b>이야기(말풍선)</b>: 내가 쓴 말풍선을 눌러 <b>지우기</b>를 눌러요.</li>
+<li><b>여행 후기와 별점</b>: 여행을 열어 <b>후기 고치기 → 후기 지우기</b>를 눌러요.</li>
+<li><b>가고 싶은 곳</b>: 안 가 본 지역을 눌러 <b>"가고 싶은 곳에 담았어요"</b>를 한 번 더 눌러 빼요.</li>
+<li><b>여행 계획</b>: 여행기 탭에서 계획을 열어 <b>지우기</b>를 눌러요.</li>
+<li><b>여행 묶음</b>: 여행을 열어 <b>삭제</b>를 누르면 묶음만 사라지고 사진은 남아요.</li>
+<li><b>기념일·생일</b>: 달력의 기념일을 열어 삭제하거나, 설정에서 생일 칸을 비우고 저장해요.</li>
+</ul>
+<p>한 번에 전부 지우고 싶다면 위의 <b>계정 삭제</b>를 쓰세요. 앱에 접속할 수 없을 때는 아래 이메일로 요청하시면 돼요.</p>
+
+<h2>앱에 들어갈 수 없을 때</h2>
+<p>로그인할 수 없다면 가입한 이메일로 아래 연락처에 <b>"계정 삭제 요청"</b>이라고 보내 주세요. 본인 확인 후 영업일 기준 7일 이내에 삭제해 드려요.</p>
+<p class="note">문의 이메일: <b>taein.biz@gmail.com</b></p>
+
+<p><a href="privacy.html">개인정보 처리방침 보기</a></p>
+<section id="biz" hidden><h2>사업자 정보</h2><table id="bizT" style="border-collapse:collapse;width:100%;font-size:14px"></table></section>
+<script>
+fetch('biz.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(b){
+  if(!b||!b.name||!b.bizNo)return;
+  var L=[['name','상호'],['ceo','대표자'],['bizNo','사업자등록번호'],['mailNo','통신판매업 신고번호'],['address','사업장 소재지'],['tel','전화번호'],['email','이메일'],['host','호스팅 서비스']],t=document.getElementById('bizT');
+  L.forEach(function(p){if(!b[p[0]])return;var tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=p[1];td.textContent=b[p[0]];th.style.cssText='border:1px solid #e7dffb;padding:6px 8px;background:#ede7ff;width:36%;text-align:left';td.style.cssText='border:1px solid #e7dffb;padding:6px 8px;word-break:break-all';tr.appendChild(th);tr.appendChild(td);t.appendChild(tr)});
+  document.getElementById('biz').hidden=false;
+}).catch(function(){});
+</script>
+</body></html>
