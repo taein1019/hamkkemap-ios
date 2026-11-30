@@ -49,6 +49,16 @@ test('웹용 원본 안내 문서에는 유료 안내가 그대로 있다', asyn
   assert.match(s, /30일 이용권/); assert.match(s, /구글 플레이/);
 });
 
+test('개인정보 문서에 재설정 메일 발송 업체(Gmail)와 보낸 메일 보관을 알린다', async () => {
+  const src = await readFile(join(ROOT, 'privacy.html'), 'utf8');
+  const web = src.replace(/<!--[\s\S]*?-->/g, ''), ios = makeIosLegal(src);
+  const row = s => s.match(/<tr><td>[^<]*Gmail[\s\S]*?<\/tr>/)?.[0] || '';
+  for (const s of [web, ios]) { assert.match(row(s), /비밀번호 재설정 메일/); assert.match(row(s), /이메일 주소/); assert.match(row(s), /해외/); assert.match(row(s), /보낸 메일함/); }
+  assert.match(row(web), /Google/);
+  assert.doesNotMatch(row(ios), BANNED);
+  assert.match(web, /시행일: 2026년 12월 1일/);
+});
+
 test('표시가 짝이 안 맞으면 실패한다', () => {
   assert.throws(() => makeIosLegal('a<!--ios:remove-->b'), /ios:remove/);
   assert.throws(() => makeIosLegal('a<!--/ios:remove-->b'), /ios:remove/);
