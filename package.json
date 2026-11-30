@@ -1,0 +1,27 @@
+{
+  "name": "hamkkemap-ios",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:probe": "node scripts/build-probe.mjs",
+    "test": "node --test --test-concurrency=1 \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@capacitor/browser": "8.0.5",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/keyboard": "8.0.6",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4",
+    "@capawesome/capacitor-file-picker": "8.1.1",
+    "exifr": "7.1.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@electric-sql/pglite": "0.6.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1"
+  }
+}

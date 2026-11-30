@@ -1,0 +1,37 @@
+# Codemagic 클라우드 빌드. 시작 전에 Codemagic 에서 App Store Connect API 키를 등록하고, 아래 integrations 의 이름을 같게 맞춰요.
+# 키 파일(.p8)은 저장소에 넣지 않아요.
+definitions:
+  base: &base
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: hamkkemap-asc
+    environment:
+      xcode: latest
+      node: 22
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.taeincompany.hamkkemap
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+
+  sign_and_build: &sign_and_build
+    name: 서명 설정과 IPA 만들기
+    script: |
+      xcode-project use-profiles
+      (cd ios/App && agvtool new-version -all "$BUILD_NUMBER")
+      xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+
+workflows:
+  ios-probe:
+    <<: *base
+    name: 실기기 진단 빌드
+    scripts:
+      - npm ci
+      - npm run build:probe
+      - npx cap sync ios
+      - *sign_and_build

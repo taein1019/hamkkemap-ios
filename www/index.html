@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>함께할지도 진단</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));background:#fff;color:#222}
+button,input{font:inherit;padding:10px;margin:4px 0;width:100%;box-sizing:border-box}
+pre{white-space:pre-wrap;word-break:break-all;background:#f3f3f6;padding:10px;font-size:12px}
+</style></head><body>
+<h3>실기기 진단 (출시 앱에는 들어가지 않아요)</h3>
+<p>위치가 있는 사진을 골라 주세요. 끝나면 맨 아래 "결과 복사"를 눌러 보내 주세요.</p>
+<label>① 웹 방식 사진 선택<input type="file" id="webFile" accept="image/*" multiple></label>
+<button id="pickAuto">② 플러그인 선택 (자동 변환)</button>
+<button id="pickOrig">③ 플러그인 선택 (원본 유지)</button>
+<button id="net">④ 장소 이름·지도 타일 확인</button>
+<button id="store">⑤ 저장 확인 (누른 뒤 앱을 껐다 켜기)</button>
+<hr>
+<input id="email" type="email" placeholder="이메일 (시험 계정)" autocomplete="off">
+<input id="pw" type="password" placeholder="비밀번호" autocomplete="off">
+<button id="login">⑥ 로그인</button>
+<input type="file" id="upFile" accept="image/*">
+<button id="upload">⑦ 위에서 고른 사진 1장 시험 업로드 후 삭제</button>
+<hr>
+<button id="copy">결과 복사</button>
+<pre id="log"></pre>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="probe.js"></script>
+</body></html>
