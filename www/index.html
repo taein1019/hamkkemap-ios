@@ -1431,7 +1431,15 @@ async function neighborhoodName(lat, lon) {
     return String(u.name).replace(/\s/g, '').replace(/(.{2,})(읍|면)$/, '$1');   // 애월읍 → 애월, 이도일동은 그대로
   } catch (e) { return ''; }
 }
+// 아이폰 앱: 사진의 위치 좌표를 밖(OpenStreetMap)으로 보내기 전에 동의를 받아요 (App Store 5.1.2)
+const geoConsent = () => { try { const v = localStorage.getItem('geoConsent'); return v === 'yes' || v === 'no' ? v : null; } catch (e) { return null; } };
+const setGeoConsent = v => { try { localStorage.setItem('geoConsent', v ? 'yes' : 'no'); } catch (e) { /* 저장을 못 하면 다음에 다시 물어요 */ } };
+async function askGeoConsent() {
+  const ok = await askConfirm('사진의 장소 이름을 알아오려고 촬영 위치 좌표를 OpenStreetMap에 보내요.\n사진과 계정 정보는 보내지 않아요.\n\n설정에서 언제든 바꿀 수 있어요.', { yes: '동의', no: '보내지 않기' });
+  setGeoConsent(ok); return ok;
+}
 async function placeName(lat, lon, { net = true } = {}) {
+  if (IS_IOS_APP && geoConsent() !== 'yes') net = false;   // 동의 전에는 기기 안의 방법만 써요
   const c = plcLoad(), k = plcCell(lat, lon); placeName.usedNet = false;
   if (c[k]) return c[k];
   let nm = '';
@@ -3386,6 +3394,7 @@ async function showCourseOnMap(c) {   // 고른 코스를 지도 위에 번호�
   courseOnMap = { name: c.r.name, pts, line: pts.map(p => [p.lat, p.lon]) };
   mode = 'real';   // 안 가 본 곳은 색칠 지도에서 비어 보이니, 코스는 실제 지도로 보여 줘요 (저장해 둔 보기 방식은 그대로)
   filterTrip = ''; tab = 'home'; renderHeader(); renderMap(); renderPanel(); drawCourse(true);
+  if (IS_IOS_APP) return;   // 아이폰 앱은 경로 서비스에 좌표를 보내지 않고 직선으로 이어요
   try { const line = await TripPlan.routeLine(pts); if (courseOnMap && courseOnMap.pts === pts) { courseOnMap.line = line; drawCourse(false); } } catch (e) { /* 직선으로 둬요 */ }
 }
 function drawCourse(fit) {
@@ -5876,6 +5885,7 @@ async function handleFiles(files) {
     return grp.tidP;
   };
   const startUpload = async list => {
+    if (IS_IOS_APP && geoConsent() === null && list.some(x => x.lat != null)) { $('#uGo').disabled = true; await askGeoConsent(); }
     phase = 'upload'; uploading = true; $('#uBar').parentElement.hidden = false;
     $('#uGo').disabled = true; $('#uTrip').disabled = true; $('#uNew').disabled = true; $('#uDupRow').hidden = true; $('#uGrpRow').hidden = true;
     let cancelled = false, finished = 0, okN = 0, failN = 0;
@@ -6067,6 +6077,7 @@ function openSettings(startPage) {
     <div class="subH">사진 화질</div>
     <div class="hint">새로 올리는 사진에 적용돼요. (이 기기에서 올릴 때만)</div>
     <select id="sQ"><option value="high" ${imgQKey() === 'high' ? 'selected' : ''}>높음 — 선명 (긴 쪽 2400px)</option><option value="std" ${imgQKey() === 'std' ? 'selected' : ''}>표준 — 용량 절약 (긴 쪽 1600px)</option></select>
+    ${IS_IOS_APP ? `<label class="hint" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="sGeo" ${geoConsent() === 'yes' ? 'checked' : ''} style="width:auto;margin:0"> 장소 이름을 알아오려고 사진의 위치 좌표를 OpenStreetMap에 보내기</label>` : ''}
     <label class="hint" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="sFace" ${(() => { try { return localStorage.getItem('faceCrop') !== '0'; } catch (e) { return true; } })() ? 'checked' : ''} style="width:auto;margin:0"> 지도의 사진 조각을 사람 얼굴 중심으로 자르기</label>
     <div class="hint">이미 올린 사진을 선명하게 바꾸려면, 갤러리에서 같은 사진을 다시 고르고 <b>"고화질로 교체"</b>를 선택하세요. 메모·여행·위치는 그대로예요.</div>
 
@@ -6132,6 +6143,7 @@ function openSettings(startPage) {
     if (error) return tell(/scope/.test(error.message) ? '지도 범위를 저장하려면 서버 설정(SQL)을 한 번 해야 해요.\n함께일지도 폴더의 supabase-update-6.sql 을 Supabase에서 실행해 주세요.' : error.message);
     location.reload();
   };
+  if ($('#sGeo')) $('#sGeo').onchange = e => { setGeoConsent(e.target.checked); toast(e.target.checked ? '장소 이름을 알아올게요' : '위치 좌표를 보내지 않아요'); };
   $('#sQ').onchange = e => { localStorage.setItem('imgq', e.target.value); toast('사진 화질을 바꿨어요'); };
   $('#sFace').onchange = e => { try { localStorage.setItem('faceCrop', e.target.checked ? '1' : '0'); } catch (err) { /* 무시 */ } toast(e.target.checked ? '사람 얼굴 중심으로 잘라요' : '사진 가운데를 기준으로 잘라요'); renderMap(); };
   $('#sBackup').onclick = () => { $('#settings').close(); openBackup(); };
