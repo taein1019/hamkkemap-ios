@@ -6,13 +6,19 @@
 - App Store Connect 에 앱 기록을 먼저 만들어야 업로드돼요.
 - **확인 못 한 것:** Codemagic 빌드 머신의 Xcode 버전 이름, `codemagic.yaml` 의 실제 동작. 첫 빌드에서 Xcode 26 이상인지 로그로 확인해요.
 
-## 대표님이 할 일
+## 대표님이 할 일 (순서대로)
 1. Apple Developer Program 가입 (개인).
-2. App Store Connect → 앱 → 새 앱: 이름 함께할지도, 번들 ID com.taeincompany.hamkkemap.
-3. App Store Connect → 사용자 및 액세스 → 통합 → API 키 생성 (App Manager).
-4. GitHub 에 **비공개** 저장소를 만들고 `ios-app` 폴더만 올리기. 상위 폴더는 올리지 않아요.
-5. Codemagic 가입 → 저장소 연결 → 개인 계정 설정에서 API 키를 `hamkkemap-asc` 이름으로 등록.
-6. "실기기 진단 빌드" 실행 → App Store Connect 의 TestFlight 에 본인을 내부 테스터로 추가 → 아이폰에서 설치.
+2. developer.apple.com → Certificates, Identifiers & Profiles → Identifiers → + → App IDs → Explicit `com.taeincompany.hamkkemap` 등록 (추가 기능 선택 없음).
+3. App Store Connect → 앱 → + → 새 앱: iOS, 함께할지도, 한국어, 위 번들 ID.
+4. App Store Connect → 사용자 및 액세스 → 통합 → API 키 생성 (App Manager). `.p8` 은 한 번만 받을 수 있어요. 프로젝트 폴더 밖에 보관해요.
+5. GitHub 에 **비공개** 저장소를 만들고 `ios-app` 폴더만 올리기. 상위 폴더는 올리지 않아요.
+6. Codemagic 개인 계정 가입 → Add application 으로 저장소 연결 → 설정의 Integrations(Developer Portal)에서 API 키를 `hamkkemap-asc` 이름으로 등록.
+7. Codemagic 의 Code signing identities → iOS certificates → Generate certificate (Apple Distribution). 받은 파일과 비밀번호는 프로젝트 폴더 밖에 보관해요.
+8. developer.apple.com → Profiles → + → Distribution 의 App Store Connect → 위 번들 ID → 7번 인증서 → Generate.
+9. Codemagic → Code signing identities → iOS provisioning profiles → Fetch profiles → 8번 프로필 선택.
+10. "실기기 진단 빌드" 실행 → TestFlight 탭에서 Internal Testing 그룹을 만들고 본인 추가 → 아이폰의 TestFlight 앱으로 설치.
+
+※ 7~9번이 없으면 `ios_signing` 설정이 서명 파일을 찾지 못해요. 개인 계정의 메뉴 위치는 Codemagic 문서에서 확인하지 못했어요(문서는 팀 계정 기준).
 
 ## 시험 목록 (각 줄: 진단 화면의 ①②③ 을 모두 실행)
 | 경우 | ① 웹 위치/시각 | ② 자동변환 | ③ 원본 |
