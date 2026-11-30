@@ -59,6 +59,12 @@ test('개인정보 문서에 재설정 메일 발송 업체(Gmail)와 보낸 메
   assert.match(web, /시행일: 2026년 12월 1일/);
 });
 
+test('개인정보 문서에 맡긴 업체의 같은 수준 보호 문구가 웹과 아이폰용에 모두 있다', async () => {
+  const src = await readFile(join(ROOT, 'privacy.html'), 'utf8');
+  for (const s of [src.replace(/<!--[\s\S]*?-->/g, ''), makeIosLegal(src)])
+    assert.match(s, /저장·전송을 맡기는 업체는 이 방침과 같은 수준 이상으로 정보를 보호하는 곳을 이용해요\./);
+});
+
 test('표시가 짝이 안 맞으면 실패한다', () => {
   assert.throws(() => makeIosLegal('a<!--ios:remove-->b'), /ios:remove/);
   assert.throws(() => makeIosLegal('a<!--/ios:remove-->b'), /ios:remove/);
