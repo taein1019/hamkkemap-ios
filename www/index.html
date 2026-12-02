@@ -97,7 +97,7 @@ dialog{max-height:92vh;overflow:auto}
 .stop:hover{background:var(--bg)}
 .stop .num{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;font-size:var(--fs-sm);display:flex;align-items:center;justify-content:center}
 .stop>div{flex:1;min-width:0}.stop small{display:block;color:var(--sub)}
-.stop .stName{display:inline}.stop .stEdit{border:0;background:none;color:var(--sub);padding:6px 8px;margin:-6px 0 -6px 2px;font-size:var(--fs-sm);cursor:pointer;min-width:32px;min-height:32px}.stCands{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.stCand{border:1px solid var(--line);background:#fff;border-radius:var(--r-pill);padding:4px 10px;font-size:var(--fs-sm);cursor:pointer;text-align:left}.stCand small{display:block;color:var(--sub);font-size:var(--fs-xs)}
+.stop .stName{display:inline}.stop .stEdit{border:0;background:none;color:var(--sub);padding:6px 8px;margin:-6px 0 -6px 2px;font-size:var(--fs-sm);cursor:pointer;min-width:44px;min-height:44px}.stCands{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.stCand{border:1px solid var(--line);background:#fff;border-radius:var(--r-pill);padding:4px 10px;font-size:var(--fs-sm);cursor:pointer;text-align:left}.stCand small{display:block;color:var(--sub);font-size:var(--fs-xs)}
 .stop .stIn{width:100%;font-size:var(--fs-md);font-weight:700;padding:6px 8px;border:1px solid var(--pink);border-radius:8px}
 .stop img{width:48px;height:48px;object-fit:cover;border-radius:var(--r-inner)}
 .tripHead{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
@@ -377,7 +377,6 @@ header{box-shadow:0 2px 14px rgba(109,69,224,.08)}
 #tripBar .tbD i{display:inline-block;width:16px;height:5px;border-radius:3px}#tripBar .tbD i.dash{background:repeating-linear-gradient(90deg,#9a8a90 0 4px,transparent 4px 8px)}
 #tripBar .tbT{align-items:center}#tripBar .tbT b{flex:1;min-width:0}#tripBar .tbX{flex:none;border:0;background:none;color:var(--sub);font-size:var(--fs-lg);min-width:44px;min-height:44px;margin:-10px -8px -10px 0;cursor:pointer}
 #tripBar .tbB{display:flex;gap:8px;justify-content:flex-end}
-#fab{display:none !important}
 .pgT{font-family:'Jua','Gowun Dodum',sans-serif;font-size:var(--fs-xl);margin:2px 2px 12px}
 .tabs .plus{display:none}
 .dHd{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
@@ -423,7 +422,7 @@ header{box-shadow:0 2px 14px rgba(109,69,224,.08)}
 .btn{min-height:44px}
 #grpBtn,#setBtn,.lnk{position:relative}
 #grpBtn .gTxt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-header .btn{min-height:0}   /* 위쪽 칸은 눈에 보이는 크기를 그대로 두고, 눌리는 영역만 넓혀요 */
+header .btn{min-height:44px}   /* 위쪽 칸의 버튼도 눌리는 크기를 44px 로 */
 #grpBtn::after,#setBtn::after{content:'';position:absolute;left:0;right:0;top:-8px;bottom:-8px}   /* 세로로만 넓혀요 (가로로 넓히면 위쪽 칸 자동 맞춤이 "글자가 잘렸다"고 착각해요) */
 #setBtn{min-width:44px}
 .lnk::after{content:'';position:absolute;left:-6px;right:-6px;top:-8px;bottom:-8px}
@@ -864,6 +863,93 @@ b,strong,h1,h2,h3,h4,button,.btn,.chip,.chip2,.dday,.tabs button,.statH,.pbadge,
 /* 아이폰(iOS 26) 홈 화면 앱: 상태 표시줄 아래를 시스템이 흐리게 덮어요. 맨 위에 '고정(sticky) + 단색' 칸이 있으면 흐림 대신 그 색을 이어 칠해요.
    그라데이션이나 backdrop-filter 를 쓰면 다시 흐려져요. 헤더는 원래 움직이지 않는 자리라 배치는 같아요 */
 html.ios-home header{position:sticky;top:0;z-index:20;background:var(--pink2)}
+/* 개편 1단계: 헤더는 모임 이름 · D-day 칩 · 설정 (모든 화면 크기에서 같아요). 제목(h1)은 화면 읽기 프로그램용으로만 남겨요 */
+header,header.big,header.huge{display:flex !important;flex-wrap:nowrap;align-items:center;gap:8px}
+header h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header #grpBtn{order:1;flex:1 1 auto;min-width:0;max-width:none !important;justify-self:auto;text-align:left}
+header #dday{order:2;flex:none;max-width:46vw;min-height:44px;justify-self:auto;overflow:hidden;text-overflow:ellipsis}
+header #setBtn{order:3;flex:none}
+button.dday{font:inherit;font-size:var(--fs-sm);font-weight:700;color:var(--ink)}
+@media(max-width:430px){header #dday{font-size:var(--fs-xs)}}
+@media(min-width:761px){header #grpBtn{flex:0 1 auto;max-width:360px !important}header #dday{margin-left:auto}}
+/* 떠 있는 "＋ 사진" 버튼: 지도·기록 화면 오른쪽 아래 (모든 화면 크기) */
+#fab{display:none;position:absolute;z-index:1200;left:auto;right:16px;bottom:18px;height:48px;min-width:44px;padding:0 20px 0 16px;border:0;border-radius:var(--r-pill);background:var(--pink);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:700;align-items:center;gap:8px;cursor:pointer;box-shadow:0 6px 16px rgba(124,58,237,.38)}
+body[data-tab="home"] #fab,body[data-tab="trips"] #fab{display:flex}
+#fab{white-space:nowrap}
+/* 개편 2단계: 지도 시트(폰)와 지역 시트 */
+#mapSheet{position:absolute;left:0;right:0;bottom:var(--tabs-h,56px);z-index:1100;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(40,20,90,.18);display:flex;flex-direction:column;overflow:hidden;transition:height .18s ease}
+#mapSheet[hidden]{display:none}
+#msHandle{flex:none;border:0;background:none;padding:12px 0 8px;width:100%;min-height:44px;cursor:grab;touch-action:none}
+#msHandle i{display:block;width:44px;height:5px;border-radius:3px;background:#cfc6ea;margin:0 auto}
+#msBody{flex:1;overflow:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+.msPanel{padding:4px 2px}
+.msProg b{font-size:var(--fs-md)}
+.msBar{height:8px;border-radius:4px;background:var(--pink2);margin:8px 0 10px;overflow:hidden}.msBar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.msGo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--pink2);border-radius:var(--r-inner);padding:12px 14px;min-height:56px;cursor:pointer;font:inherit;color:var(--ink)}
+.msGo small{display:block;color:var(--sub);font-size:var(--fs-xs)}.msGo b{font-size:var(--fs-md)}.msGo i{font-style:normal;font-size:var(--fs-xl);color:var(--acc)}
+.msHd{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}.msHd b{font-size:var(--fs-md)}
+.msRec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.msR{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:var(--ink);min-width:0}.msR img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--pink2)}.msR b{display:block;font-size:var(--fs-xs);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msR small{color:var(--sub);font-size:var(--fs-xs)}
+.rsHead{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.rsHead>div{min-width:0}.rsTitle{display:block;font-size:var(--fs-xl);font-family:'Jua',sans-serif;font-weight:400}.rsHead small{color:var(--sub)}.rsBack{min-width:44px;min-height:44px;flex:none}
+.rsBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rsBtns .btn{min-height:46px}
+.rsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rsPh{border:0;padding:0;background:none;cursor:pointer}.rsPh img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.rsTrip{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 2px;min-height:44px;cursor:pointer;font:inherit;color:var(--ink)}.rsTrip small{display:block;color:var(--sub)}
+.rsChips{display:flex;flex-wrap:wrap;gap:6px}.rsChip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:var(--r-pill);padding:8px 14px;min-height:44px;cursor:pointer;font:inherit}
+body.placing #mapSheet{display:none}
+/* 개편 3단계: 기록 목록·기록 상세 */
+@media(max-width:760px){body[data-tab="trips"] #filterRow{display:none}body[data-tab="trips"] #panel{padding-bottom:96px}}   /* 폰: 기록 화면에서는 지도용 거르기를 숨기고, 떠 있는 사진 버튼에 내용이 가려지지 않게 아래를 비워 둬요 */
+/* 개편 6단계: 접근성 */
+.srOnly{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#mapRegionList{list-style:none}
+#mapRegionList:focus-within{width:auto;height:auto;margin:0;clip:auto;overflow:visible;left:8px;top:8px;z-index:1300;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 6px 24px rgba(40,20,90,.2)}
+#gate input:not([type=checkbox]):not([type=radio]){border:1px solid #8274b0}
+button,select,textarea,input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]){min-height:44px}
+button.lnk,button.mini,.stEdit,.crBack,.calnav{min-width:44px}
+.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}
+#crumb .crPath button{min-width:44px}
+.tdPh{flex:none;border:0;padding:0;background:none;cursor:pointer}.stPh{flex:none;border:0;padding:0;background:none;cursor:pointer}
+#uGrpInfo{margin:6px 0}.uPrevRow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:8px 10px;margin:6px 0;background:var(--pink2);border-radius:var(--r-inner);color:var(--ink)}.uPrevKind{font-size:var(--fs-xs);font-weight:700;color:var(--acc)}.uPrevRow small{flex-basis:100%;color:var(--sub)}.uPrevAct{display:flex;align-items:center;gap:10px}
+/* 개편 5단계: D-day 화면 */
+.ddHero{text-align:center;padding:18px 8px 14px}.ddWho{color:var(--sub);font-weight:700}.ddBig{font-family:'Jua',sans-serif;font-size:4rem;line-height:1.1;color:var(--acc);margin:4px 0}
+.ddSince{color:var(--sub);margin-bottom:12px}.ddSince small{display:inline-block;margin-left:4px;background:var(--pink2);color:var(--acc);border-radius:var(--r-pill);padding:2px 8px}
+.ddHero .btn{min-height:44px}
+.ddUp,.ddPast{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.ddUp small,.ddPast small{display:block;color:var(--sub)}.ddUp em{font-style:normal;font-weight:700;color:var(--acc)}
+.ddTrip{flex-basis:100%;text-align:left;border:0;background:var(--pink2);color:var(--ink);border-radius:var(--r-inner);padding:10px 12px;min-height:44px;cursor:pointer;font:inherit}
+.ddRemind{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:14px;font-weight:700;cursor:pointer}.ddRemind input{width:22px;height:22px}
+.msRemind{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff6e0;border:1px solid #f1dca8;border-radius:var(--r-inner);padding:10px 12px;margin:0 0 10px;color:#6a4a00}
+/* 개편 4단계: 코스 탭 */
+.crCond{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.crF{display:flex;flex-direction:column;gap:4px;min-width:0}.crF label{font-size:var(--fs-sm);font-weight:700;color:var(--sub)}
+.crF select,.crF input{width:100%;min-height:44px;font:inherit;border:1px solid #b9aedb;border-radius:var(--r-inner);padding:8px 10px;background:#fff;color:var(--ink)}
+.crMoods{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.crMood{min-height:44px;padding:0 16px;border:1px solid #b9aedb;background:#fff;color:var(--ink);border-radius:var(--r-pill);font:inherit;cursor:pointer}
+.crMood[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.crGoBtn{width:100%;min-height:50px;margin-bottom:10px}
+.crActs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0 4px}.crActs .btn{min-height:46px;padding:0 6px}
+.crShare{margin:2px 0}
+.crSavedBtn{display:block;width:100%;text-align:left;min-height:48px;margin-top:10px;font-weight:700}
+.svRow{border-bottom:1px solid var(--line);padding:12px 2px}.svRow small{display:block;color:var(--sub)}
+.svStops{margin:6px 0 8px;padding-left:20px}.svStops li{margin:2px 0}.svStops li span{color:var(--sub);margin-right:6px}
+.trMonth{margin:16px 2px 8px;font-size:var(--fs-md);font-weight:700;color:var(--sub)}
+.trWrap{margin-bottom:10px}
+.trCard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--r-inner);padding:10px;min-height:88px;cursor:pointer;font:inherit;color:var(--ink)}
+.trCol{flex:none;display:grid;gap:3px;width:88px;height:72px;border-radius:10px;overflow:hidden;background:var(--pink2)}
+.trCol.n1{grid-template-columns:1fr}.trCol.n2{grid-template-columns:1fr 1fr}.trCol.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.trCol.n3 img:first-child{grid-row:1/3}
+.trCol img{display:block;width:100%;height:100%;object-fit:cover}
+.trTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.trTx b{font-size:var(--fs-md)}.trTx small{color:var(--sub)}
+.trDd{flex:none;align-self:flex-start;background:var(--pink2);color:var(--acc);font-weight:700;font-size:var(--fs-xs);border-radius:var(--r-pill);padding:3px 9px}
+.trTwin{display:block;color:#a96300;margin:4px 4px 0}.trTwin a{margin-left:6px;white-space:nowrap}
+.trLoose{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff6e0;border:1px solid #f1dca8;border-radius:var(--r-inner);padding:10px 12px;margin-bottom:10px;color:#6a4a00}
+.tripHead .tdDd{background:var(--pink2);color:var(--acc);font-weight:700;border-radius:var(--r-pill);padding:3px 10px;font-size:var(--fs-sm);white-space:nowrap}
+.tdActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}.tdActs .btn{min-height:46px}
+.mmRow{display:flex;align-items:flex-start;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)}.mmRow .tx{flex:1;min-width:0}.mmEmpty{color:var(--sub)}
+.shList{display:flex;flex-direction:column;gap:2px;max-height:34vh;overflow:auto}
+.shRowCk{display:flex;align-items:center;gap:10px;padding:8px 2px;min-height:44px;cursor:pointer}.shRowCk small{display:block;color:var(--sub)}.shRowCk input{width:22px;height:22px;flex:none}
+.shRowCk .num{flex:none;width:24px;height:24px;border-radius:50%;color:#fff;font-size:var(--fs-xs);display:grid;place-items:center}
+@media(max-width:760px){body[data-tab="home"] #fab{bottom:calc(var(--tabs-h,56px) + var(--sheet-h,0px) + 12px)}}
+body[data-tab="course"] #filterRow,body[data-tab="comm"] #filterRow,body[data-tab="dday"] #filterRow{display:none}   /* 여행·사람 거르기는 지도·기록에서만 */
+@media(max-width:760px){#fab{left:auto;right:14px;bottom:calc(66px + env(safe-area-inset-bottom))}}
 </style>
 <link rel="stylesheet" href="vendor/fonts.css">
 </head>
@@ -872,26 +958,18 @@ html.ios-home header{position:sticky;top:0;z-index:20;background:var(--pink2)}
  <header>
   <h1>함께할지도</h1>
   <button class="btn ghost" id="grpBtn" title="커플 바꾸기 / 추가" style="padding:5px 10px;max-width:46vw;white-space:nowrap" hidden></button>
-  <span class="dday" id="dday" title="달력 보기"></span>
-  <span class="dday" id="stat" style="cursor:default"></span>
-  <span id="legend"></span>
-  <span class="sp"></span>
-  <div id="modeBtn" class="mseg" role="group" aria-label="지도 보기"><button type="button" data-mode="paint">색칠 지도</button><button type="button" data-mode="real">실제 지도</button></div>
-  <select id="tripFilter" style="width:auto"></select>
-  <button class="btn ghost" id="setBtn" title="더보기" aria-label="더보기" style="padding:5px 12px;font-weight:800;letter-spacing:1px">⋯</button>
-  <button class="btn" id="addBtn">사진 추가</button>
+  <button type="button" class="dday" id="dday" title="기념일 달력 보기"></button>
+  <button class="btn ghost" id="setBtn" title="설정·더보기" aria-label="설정·더보기" style="padding:5px 12px;font-weight:800;letter-spacing:1px">⋯</button>
   <input type="file" id="file" accept="image/*" multiple hidden>
  </header>
  <div id="demoBar" role="region" aria-label="샘플 안내" hidden><span>샘플 지도를 보고 있어요</span><button type="button" id="demoBarGo">가입하기</button></div>
  <main>
   <div id="side" class="home">
-   <div id="filterRow"></div>
-   <div class="tabs">
-    <button data-t="dash" class="on" id="tabChat"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>홈</span></button>
-    <button data-t="home"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>지도</span></button>
-    <button type="button" id="tabAdd" class="plus" aria-label="추가하기 (사진, 여행, 코스)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button data-t="plan"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>코스</span></button>
+   <div id="filterRow"><select id="tripFilter" style="width:auto" aria-label="여행 골라 보기"></select><span id="legend"></span></div>
+   <div class="tabs" role="navigation" aria-label="주요 화면">
+    <button data-t="home" class="on"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>지도</span></button>
     <button data-t="trips"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg><span>기록</span></button>
+    <button data-t="course"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>코스</span></button>
    </div>
    <div id="panel"></div>
   </div>
@@ -914,13 +992,15 @@ html.ios-home header{position:sticky;top:0;z-index:20;background:var(--pink2)}
   <div id="crumb" hidden></div>
   <div id="dlegend" hidden></div>
   <div id="wishChip" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg></i>가고 싶은 곳</div>
-  <div id="mapStat"></div>
-  <div id="mapTools"></div>
+  <div id="mapStat"></div><span id="stat" hidden></span><span id="tabChat" hidden></span>
+  <ul id="mapRegionList" class="srOnly" aria-label="채운 지역"></ul>
+  <div id="mapSheet" data-state="peek" role="region" aria-label="지도 정보" hidden><button type="button" id="msHandle" aria-expanded="false" aria-label="지도 정보 펼치기"><i></i></button><div id="msBody"></div></div>
+  <div id="mapTools"><div id="modeBtn" class="mseg" role="group" aria-label="지도 보기"><button type="button" data-mode="paint">색칠 지도</button><button type="button" data-mode="real">실제 지도</button></div></div>
   <div id="tripBar" hidden></div>
  </main>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="updbar" hidden>🆕 새 버전이 있어요 <button class="btn" id="updBtn" style="padding:5px 14px">새로고침</button></div>
 <div id="gate" hidden></div>
 <dialog id="detail"><div class="dlg" id="detailBody"></div></dialog>
@@ -968,7 +1048,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.01-0126';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.03-0159';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -977,10 +1057,8 @@ const WEB_ORIGIN = 'https://hamkkehaljido.pages.dev';   // 앱 안의 location.o
 const shareOrigin = () => IS_IOS_APP ? WEB_ORIGIN : location.origin;
 // 아이폰 앱에는 맞춤 코스와 유료 기능이 없어요 (App Store 규정). 코스 글의 제목도 "코스"로만 불러요.
 const DATE_COURSE = IS_IOS_APP ? '코스' : '데이트 코스';
-if (IS_IOS_APP) {
-  const t = document.querySelector('.tabs button[data-t="plan"] span'); if (t) t.textContent = '계획';
-  const a = document.querySelector('#tabAdd'); if (a) a.setAttribute('aria-label', '추가하기 (사진, 여행)');
-}
+// 화면에서 끄는 기능. 코드와 서버의 데이터는 그대로 두고 들어가는 길만 막아요. true 로 바꾸면 다시 보여요. (community: 코스 탭 안에서 계속 써요)
+const FEATURES = { community: true, paywall: false, checklist: false, wish: false, notes: false, taste: false, stats: false, shareMap: false, photoBrowse: false, chat: false };
 const resetRedirect = () => IS_IOS_APP ? WEB_ORIGIN + '/' : location.origin + location.pathname;
 // 아이폰 앱의 공유·바깥 링크는 아이폰 기본 기능(window.IOSNative)으로 열어요
 async function shareMessage(text) {   // 'shared' | 'cancel' | null(못 씀)
@@ -1021,6 +1099,8 @@ function pendingJoin() {
   } catch (e) { /* 무시 */ }
   return JOIN_MEM;
 }
+const IOS_STORE_URL = 'https://apps.apple.com/app/id6840955574';
+const IOS_WEB_INVITE = /iPhone|iPod/.test(navigator.userAgent) && !IS_IOS_APP;   // 아이폰의 인터넷 창(사파리 등)에서만 앱 설치 안내를 보여 줘요
 function clearJoin() { JOIN_MEM = null; try { localStorage.removeItem('pendingJoin'); } catch (e) { /* 무시 */ } }
 
 // 로그인 정보 저장소: 기본은 이 기기에 계속 저장(localStorage + IndexedDB 이중 저장).
@@ -1204,8 +1284,9 @@ function ddayInfo() {
   if (years >= 1) lines.push(toAnn === 0 ? `오늘은 ${years}주년이에요!` : `${years}주년까지 ${toAnn}일`);
   return lines.join(' · ');
 }
-function ddayClick() {
-  if (cfg.anniv || hasBday()) refreshCouple().then(openCalendar); else openSettings();   // 기념일을 아직 안 정했으면 설정창으로
+function ddayClick() {   // 헤더의 D-day 칩: 기념일 전체 화면 (기념일을 아직 안 정했어도 정하기 안내가 있어요)
+  filterTrip = ''; tab = 'dday'; renderPanel();
+  refreshCouple().then(() => { if (tab === 'dday') renderPanel(); }).catch(() => {});
 }
 
 // ---------- 기념일 달력 ----------
@@ -1366,7 +1447,7 @@ const COARSE = matchMedia('(hover: none)').matches;   // 폰/태블릿처럼 마
 const adot = a => `<span class="adot" style="background:${AUTH_COLORS[a] || '#999'}"></span>`;
 let filterAuthor = null;
 let placing = null;   // 위치 지정 중이면 { queue, total, onDone }: 이때는 지역 탭 확대와 다른 안내 팝업을 끄고 "탭 = 위치 저장"만 해요
-let photos = [], trips = [], tab = 'dash', filterTrip = '', map, layer, routeLayer, tiles, svgR, regionLayer, labelLayer;
+let photos = [], trips = [], tab = 'home', filterTrip = '', map, layer, routeLayer, tiles, svgR, regionLayer, labelLayer;
 let labels = [];
 let mode = localStorage.getItem('mode') || 'paint';
 const KOREA = [[33.0, 125.0], [38.7, 130.95]];
@@ -1537,13 +1618,15 @@ function watchMapBox() {   // 지도 칸이 숨겨져 있다가(크기 0) 보이
 async function refreshCouple() {
   if (!couple) return;
   try {
-    couple = must(await sb.from('couples').select('*').eq('id', couple.id).single());
+    const fresh = must(await sb.from('couples').select('*').eq('id', couple.id).single());
+    if (!fresh) return;   // 샘플 화면처럼 서버에 모임이 없으면 지금 모임 정보를 그대로 둬요
+    couple = fresh;
     cfg.names = couple.names; cfg.anniv = couple.anniv || ''; AUTH_COLORS = colorsOf(couple); cfg.events = eventsOf(couple);
   } catch (e) { console.warn('couple refresh', e); }
 }
 
 async function reload(pre, extras) {   // pre: 처음 시작할 때 미리 불러 둔 [사진, 여행] (모임 정보도 방금 읽었으니 다시 읽지 않는다)
-  const [, ps, ts] = await Promise.all([pre ? null : refreshCouple(), pre ? pre.then(r => r[0]) : DB.all('photos'), pre ? pre.then(r => r[1]) : DB.all('trips'), ...(extras ? [extras] : [loadWishes(), loadPlans(), loadLayouts(), loadChecks(), loadTastes(), loadNotes(), loadRatings()])]);   // extras: 로그인 단계에서 미리 시작해 둔 나머지 정보
+  const [, ps, ts] = await Promise.all([pre ? null : refreshCouple(), pre ? pre.then(r => r[0]) : DB.all('photos'), pre ? pre.then(r => r[1]) : DB.all('trips'), ...(extras ? [extras] : [loadWishes(), loadSaved(), loadPlans(), loadLayouts(), loadChecks(), loadTastes(), loadNotes(), loadRatings()])]);   // extras: 로그인 단계에서 미리 시작해 둔 나머지 정보
   photos = ps.filter(p => !blocked.has(p.userId)).sort((a, b) => (a.takenAt || 0) - (b.takenAt || 0));
   trips = ts.sort((a, b) => (a.start || 0) - (b.start || 0));
   renderHeader(); renderPanel(); refreshChatDot();   // 홈 화면을 먼저 보여 주고,
@@ -1559,12 +1642,12 @@ async function reload(pre, extras) {   // pre: 처음 시작할 때 미리 불�
 const startKey = () => 'startDone:' + (couple && couple.id);
 document.addEventListener('close', () => setTimeout(() => { try { renderStart(); } catch (e) { /* 무시 */ } }, 500), true);   // 창이 닫히면(업로드·설정 등) 안내 카드를 다시 판단해요
 function renderStart() {
-  const card = $('#startCard'), add = $('#addBtn');
+  const card = $('#startCard');
   const keyOf = k => k + ':' + (couple && couple.id);
   const seen = k => { try { return !!localStorage.getItem(keyOf(k)); } catch (e) { return false; } };   // 저장소를 못 쓰면 매번 보여 줌
   const mark = k => { try { localStorage.setItem(keyOf(k), '1'); } catch (e) { /* 무시 */ } };
   const first = !!couple && !photos.length && !seen('startDone');
-  add.classList.toggle('pulse', first); $('#fab').classList.toggle('pulse', first); $('#tabAdd').classList.toggle('pulse', first);
+  $('#fab').classList.toggle('pulse', first);
   const joined = members.length >= 2, setDay = !!cfg.anniv || hasBday();
   const held = (() => { try { return Date.now() < (+localStorage.getItem('inviteAfter:' + (couple && couple.id)) || 0); } catch (e) { return false; } })();   // 첫 업로드 축하 뒤에는 한동안 초대·날짜 안내를 미뤄요
   // 안내 카드는 방문(세션) 한 번에 1개만. 홈 체크리스트가 이미 보여 주는 것(첫 사진·초대)은 지도에서 되풀이하지 않고,
@@ -2161,7 +2244,7 @@ let wishMarkLayer = null, wishMarkUnits = [], wishMarkHooked = false;
 function drawWishMarks(units) {
   if (wishMarkLayer) { map.removeLayer(wishMarkLayer); wishMarkLayer = null; }
   wishMarkUnits = units;
-  if (!units.length || mode !== 'paint') return;
+  if (!FEATURES.wish || !units.length || mode !== 'paint') return;
   const grp = L.layerGroup();
   if (WISH_MARK === 'heart') {
     units.forEach(u => {
@@ -2180,7 +2263,7 @@ function drawWishMarks(units) {
 }
 function renderWishChip() {   // 지도 아래 범례: 가고 싶은 곳이 1곳 이상일 때만
   const el = $('#wishChip'); if (!el) return;
-  el.hidden = !(mode === 'paint' && wishOn && wishList().some(x => !x.done));
+  el.hidden = !(FEATURES.wish && mode === 'paint' && wishOn && wishList().some(x => !x.done));
 }
 
 // ---------- 단계별 색칠 지도: 전국(17개 시·도) → 시·도 안(구·군) → 구·군 안(동) ----------
@@ -2354,6 +2437,12 @@ function renderDrill(list) {
   drillView = { lv, units, by, sigun, mosaic, all: [...by.values()].flat() };
   document.body.dataset.drill = lv;
   drillLabels(); renderCrumb(); renderLegend(); updateBadges(); renderWishChip();
+  const mapEl = $('#map'); if (mapEl) { mapEl.setAttribute('role', 'region'); mapEl.setAttribute('aria-label', `우리 지도, ${units.length}개 ${unitWord(lv)} 중 ${by.size}곳 채움`); }
+  const rl = $('#mapRegionList'); if (rl) {   // 지도를 못 보거나 키보드로 쓰는 사람을 위한 채운 지역 목록 (누르면 지역 시트가 열려요)
+    rl.innerHTML = units.filter(u => by.has(u.code)).map(u => `<li><button type="button" data-c="${esc(u.code)}">${esc(u.region ? u.region.name : (u.full || u.name))}</button></li>`).join('');
+    rl.querySelectorAll('button').forEach(b => b.onclick = () => { const u = units.find(x => x.code === b.dataset.c); if (u) drillTap(u, by.get(u.code)); });
+  }
+  if (typeof refreshMapSheet === 'function') refreshMapSheet();
 }
 // ---------- 사진 배치 고치기 (한 지역): 지도에 띄울 사진을 고르고 순서를 바꾼다 ----------
 function openLayout(code) {
@@ -2495,7 +2584,8 @@ function fitDrill(animate) {
   const opt = drillLevel() === 0 ? {} : { paddingTopLeft: [12, DESKTOP.matches ? 20 : 76], paddingBottomRight: [12, DESKTOP.matches ? 12 : 70] };   // 위쪽 경로 줄과 아래 사진 추가 버튼에 가리지 않게
   animate ? map.flyToBounds(drillBounds(), { ...opt, duration: 0.5 }) : map.fitBounds(drillBounds(), opt);
 }
-async function drillGo(next) {   // 단계 이동: { sido, gu }. 시·도에 시·군·구가 하나뿐이면(세종) 바로 동 단계로
+async function drillGo(next) {
+  mapSel = null;   // 단계 이동: { sido, gu }. 시·도에 시·군·구가 하나뿐이면(세종) 바로 동 단계로
   next = { sido: next.sido || drillRoot(), gu: next.gu || null, view: next.view || drill.view };
   if (next.sido && !next.gu) { const gs = guOfSido(next.sido); if (gs.length === 1) next.gu = gs[0].code; }
   if (next.gu && !EMD) {
@@ -2515,11 +2605,15 @@ function drillUp() {   // 한 단계 위로
 function drillTap(u, ps) {
   if (placing) return;   // 위치 지정 중에는 지역을 눌러도 확대하지 않아요 (위치 저장만)
   const lv = drillLevel();
+  if (lv < 2) return openRegionSheet(u, ps, lv);   // 시·도, 시·군, 구·군: 눌러도 들어가지 않고 지역 시트를 열어요. 들어가려면 시트의 "시·군으로 보기"
+  if (ps) return openDetail(ps[ps.length - 1].id, [...ps].reverse());   // 동: 사진이 있으면 사진
+  const r = regionLike(drill.gu); if (r) toast(`${r.name} — 아직 안 가 본 곳이에요`);   //     없으면 한 줄 안내만
+}
+function drillInto(u) {   // 시트의 "시·군으로 보기": 한 단계 안으로 들어가요
+  const lv = drillLevel();
   if (lv === 0 && u.region) { const r = u.region; return drillGo({ sido: r.codes[0].slice(0, 2), gu: r.codes.length === 1 ? r.codes[0] : null }); }   // 시·군 보기: 구가 없는 시·군은 바로 동으로, 구가 있는 큰 도시는 그 시·도 안으로
   if (lv === 0) return drillGo({ sido: u.code, gu: null });
   if (lv === 1) return drillGo({ sido: drill.sido, gu: u.code });
-  if (ps) return openDetail(ps[ps.length - 1].id, [...ps].reverse());   // 동: 사진이 있으면 사진
-  const r = regionLike(drill.gu); if (r) toast(`${r.name} — 아직 안 가 본 곳이에요`);   //     없으면 한 줄 안내만
 }
 function renderCrumb() {   // 지도 위쪽의 경로 줄: 전국 › 부산 › 해운대구 + 이 지역 사진 보기
   const el = $('#crumb'); if (!el) return;
@@ -2826,15 +2920,18 @@ const EMPTY_PHOTOS = `<div class="empty">📷<br>사진을 추가하면<br>찍�
 const SUBTABS = { timeline: '타임라인', photos: '전체 사진', stats: '통계' };   // 아래 탭에는 없고 "더보기"로 여는 화면들
 let statsFromMap = false;   // 지도에서 지역 목록(통계)을 열었으면, 돌아가기를 눌렀을 때 더보기가 아니라 지도로 가요
 let selMode = false; const selIds = new Set();   // 사진 모아 보기의 선택 모드
+const OFF_TAB = () => ({ dash: true, plan: !FEATURES.wish && !FEATURES.checklist, chat: !FEATURES.chat, notes: !FEATURES.notes, taste: !FEATURES.taste, stats: !FEATURES.stats, photos: !FEATURES.photoBrowse, timeline: !FEATURES.photoBrowse });
 function renderPanel() {
-  if (IS_IOS_APP && (tab === 'course' || tab === 'taste')) { tab = 'plan'; planView = 'wish'; }   // 아이폰 앱에 없는 화면으로 가는 길은 모두 "가고 싶은 곳"으로
+  if (IS_IOS_APP && (tab === 'course' || tab === 'taste' || tab === 'plan')) tab = 'comm';   // 아이폰 앱은 맞춤 코스가 없어서 코스 탭에서 커뮤니티 코스를 봐요
+  if (OFF_TAB()[tab]) tab = tab === 'plan' ? 'course' : 'home';   // 끈 화면으로 가는 길은 지도(가고 싶은 곳·체크리스트는 코스 탭)로
   if (tab !== 'photos' && tab !== 'timeline') { selMode = false; selIds.clear(); }
   if (tab !== 'stats') statsFromMap = false;
   if (tab !== 'taste') tq = null;   // 취향 질문 중에 다른 탭으로 가면 처음부터
   if (tab !== 'comm') cm.loaded = false;   // 커플들의 코스는 다시 들어올 때마다 새로 불러와요
   document.body.dataset.tab = tab;   // 큰 사진 추가 버튼을 어느 탭에서 보여 줄지 정하는 데 써요
   $('#side').classList.toggle('home', tab === 'home');   // 폰: 지도 탭이면 지도 전체 화면, 그 밖의 탭이면 화면 전체가 그 페이지
-  renderPanelBody(); renderTripBar();
+  if (tab !== 'home') mapSel = null;
+  renderPanelBody(); renderTripBar(); renderMapSheet();
   if (SUBTABS[tab]) {   // 더보기에서 연 화면: 위에 "← 더보기" 줄
     const el = $('#panel'), bar = document.createElement('div');
     const both = tab === 'photos' || tab === 'timeline';   // 전체 사진과 타임라인은 "사진 모아 보기" 하나로 묶어서, 안에서 바꿔 본다
@@ -2847,7 +2944,7 @@ function renderPanel() {
 }
 function renderPanelBody() {
   const el = $('#panel'), list = visible();
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab || (b.dataset.t === 'plan' && ['course', 'comm'].includes(tab))));
+  document.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.t === tab || (b.dataset.t === 'course' && ['comm', 'plan'].includes(tab)); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (tab !== 'chat') el.dataset.chat = '';
   el.dataset.page = tab;   // 화면 종류별 꾸밈(큰 화면 홈 등)에 써요
   if (tab === 'chat') return renderChatTab(el);
@@ -2855,6 +2952,7 @@ function renderPanelBody() {
   if (tab === 'comm') return renderComm(el);
   if (tab === 'taste') return renderTaste(el);
   if (tab === 'notes') return renderNotes(el);
+  if (tab === 'dday') return renderDday(el);
   if (tab === 'dash') return renderDash(el);
   if (tab === 'home') return renderHome(el);
   if (tab === 'plan') return renderTrips(el);
@@ -2974,6 +3072,7 @@ function foodNear(F, codes, lat, lon, cafe, n) {   // 이 위치에서 8km 안�
 }
 let crOptOpen = false, crInfoOpen = false, crOpenCards = new Set();   // 코스 화면: 옵션 펼침, 안내 펼침, 자세히 열어 둔 코스
 let crSido = '', crRes = null, crBusy = false, courseOnMap = null, crIndoor = false;
+let crSidoAuto = true, crSaved = false, savedCourses = [], savedOn = true;   // 어디: 안 가 본 곳 우선(자동) / 저장한 코스 화면 / 저장한 코스
 // 분위기·시간대·날씨 취향을 장소에 맞춰 보는 규칙. 장소 데이터에는 이름과 종류(예: 사찰, 해변, 전망대)만 있어서, 그 글자로 "어울리는지"를 어림해요.
 // [어울리는 곳, 안 어울리는 곳]. 두 사람이 같이 고르면 효과가 두 배예요.
 const VIBE = {
@@ -3115,7 +3214,7 @@ function mealsFor(F, codes, places, plan, indoor) {   // 점심은 점심 직전
   let lunchAt = places[Math.min(1, places.length - 1)];
   if (plan) { const ev0 = plan.days[0].events, li = ev0.findIndex(e => e.type === 'lunch'), v = li > 0 ? [...ev0.slice(0, li)].reverse().find(e => e.type === 'visit') : null; if (v) lunchAt = places[v.point]; }
   const cafeAt = places[plan ? plan.order[plan.order.length - 1] : places.length - 1];
-  return { lunchAt, cafeAt, lunch: foodNear(F, codes, lunchAt.lat, lunchAt.lon, false, indoor ? 4 : 3), cafe: foodNear(F, codes, cafeAt.lat, cafeAt.lon, true, indoor ? 5 : 3) };
+  return { lunchAt, cafeAt, lunch: foodNear(F, codes, lunchAt.lat, lunchAt.lon, false, (indoor ? 4 : 3) + (moodHas('food') ? 2 : 0)), cafe: foodNear(F, codes, cafeAt.lat, cafeAt.lon, true, (indoor ? 5 : 3) + (moodHas('cafe') ? 2 : 0)) };
 }
 function courseFlat(c) { c.stops = c.days.flatMap(d => d.stops); c.places = c.days.flatMap(d => d.places); c.plan = c.days.length === 1 ? c.days[0].plan : null; }
 async function buildCourses(sido, opt = {}) {
@@ -3209,7 +3308,7 @@ function dayHTML(c, ci, d, di, vis) {
     crAlts[key] = alts;
     return `<div class="crStop"><span class="crT">${time || ''}</span><span class="crI" style="background:${k.bg}">${k.icon}</span><div><b>${esc(s.name)}</b><small>${esc(k.label)}${s.desc ? ' · ' + esc(s.desc) : ''} · 약 ${(d.places[si] && d.places[si].stay) || STAY[catOf(s)] || 60}분</small>
       <div class="crDet">${why ? `<div class="crWhy">${esc(why)}</div>` : ''}${starsHTML(s.name, catOf(s))}
-      <div class="crLk"><a href="${esc(kakaoTo(s))}" target="_blank" rel="noopener">길찾기</a><a href="${esc(naverQ(s))}" target="_blank" rel="noopener">영업시간·후기</a>${alts.length ? `<button type="button" data-alt="${key}">대안 ${alts.length}곳</button>` : ''}<button type="button" data-cs="${key}">이야기로 보내기</button></div>
+      <div class="crLk"><a href="${esc(kakaoTo(s))}" target="_blank" rel="noopener">길찾기</a><a href="${esc(naverQ(s))}" target="_blank" rel="noopener">영업시간·후기</a>${alts.length ? `<button type="button" data-alt="${key}">대안 ${alts.length}곳</button>` : ''}${FEATURES.chat ? `<button type="button" data-cs="${key}">이야기로 보내기</button>` : ''}</div>
       ${alts.length ? `<div class="crAlt" data-altbox="${key}">${alts.map((a, ai) => { const ak = CAT[catOf(a)] || CAT.walk; return `<div class="crAltRow"><div><b>${esc(a.name)}</b><small>${esc(ak.label)}${a.desc ? ' · ' + esc(a.desc) : ''} · 여기서 ${fmtDist(distM(s.lat, s.lon, a.lat, a.lon))}</small></div><button type="button" class="mini" data-sw="${key}:${ai}">바꾸기</button></div>`; }).join('')}</div>` : ''}</div></div></div>`;
   };
   const chipHTML = (x, at) => `<a class="crChip" href="${esc(foodLink(x))}" target="_blank" rel="noopener">${esc(x.n)}<small>${esc(FOOD_KIND[x.k] || '')} · ${esc(at.name)}에서 ${fmtDist(x.d)}</small></a>`;
@@ -3270,9 +3369,10 @@ function courseCard(c, ci) {
    <button type="button" class="crMore" data-ct="${ci}">${open ? '접기 ▴' : '장소별 이유·길찾기 보기 ▾'}</button>
    <div class="crCaut">영업시간·휴무는 가기 전에 꼭 확인해 주세요</div>
    <div class="crDet2">${courseNotes(c)}</div>
-   <div class="crActs"><button class="btn" data-ci="${ci}" data-a="wish" ${allIn ? 'disabled' : ''}>${allIn ? '저장했어요 ✓' : '이 코스 저장'}</button><button type="button" class="btn ghost" data-sh="${ci}" aria-expanded="false">공유 ▾</button></div>
-   <div class="crShareMenu" data-shm="${ci}"><button type="button" class="lnk" data-ci="${ci}" data-a="chat">이야기로 보내기</button>${multi || c.stops.length > 8 ? '' : `<button type="button" class="lnk" data-ci="${ci}" data-a="share">커뮤니티에 올리기</button>`}</div>
-   <div class="crLinks"><button type="button" class="lnk" data-ci="${ci}" data-a="map">지도에서 보기</button>${c.days.map((d, di) => { const order = d.plan ? d.plan.order : d.stops.map((_, i) => i); return `<a class="lnk" href="${esc(googleDay(order.map(i => d.places[i]), c.o && c.o.mode))}" target="_blank" rel="noopener">${multi ? (di + 1) + '일차 ' : ''}구글지도로 열기</a>`; }).join('')}</div></div>`;
+   <div class="crActs"><button type="button" class="btn" data-ci="${ci}" data-a="save">저장</button><button type="button" class="btn ghost" data-ci="${ci}" data-a="map">지도로 보기</button><button type="button" class="btn ghost" data-ci="${ci}" data-a="again">다시 받기</button></div>
+   <div class="crShare"><button type="button" class="lnk" data-sh="${ci}" aria-expanded="false">공유 ▾</button></div>
+   <div class="crShareMenu" data-shm="${ci}">${FEATURES.chat ? `<button type="button" class="lnk" data-ci="${ci}" data-a="chat">이야기로 보내기</button>` : ''}${multi || c.stops.length > 8 ? '' : `<button type="button" class="lnk" data-ci="${ci}" data-a="share">커뮤니티에 올리기</button>`}</div>
+   <div class="crLinks">${c.days.map((d, di) => { const order = d.plan ? d.plan.order : d.stops.map((_, i) => i); return `<a class="lnk" href="${esc(googleDay(order.map(i => d.places[i]), c.o && c.o.mode))}" target="_blank" rel="noopener">${multi ? (di + 1) + '일차 ' : ''}구글지도로 열기</a>`; }).join('')}</div></div>`;
 }
 async function swapStop(spec) {   // 대안으로 바꾸면 그날 시간표와 식당·카페 후보를 다시 짜요
   if (crSwap) return;
@@ -3297,7 +3397,10 @@ async function sendToChat(text) {   // "이야기"로 바로 보내기 (같은 �
   catch (e) { tell(/photo_id|null value|not-null/.test(e.message || '') ? '사진 없는 이야기를 쓰려면 서버 설정(SQL)이 필요해요. supabase-update-11.sql 을 실행해 주세요.' : (e.message || '보내지 못했어요')); }
 }
 let planView = 'wish';   // 코스 탭 안의 "가고 싶은 곳"(wish) / "체크리스트"(check) 보기
-const courseSeg = on => `<div class="pgT">${IS_IOS_APP ? '계획' : '코스'}</div><div class="seg3" role="tablist">${IS_IOS_APP ? '' : `<button type="button" data-seg="course" class="${on === 'course' ? 'on' : ''}">맞춤 코스</button>`}<button type="button" data-seg="wish" class="${on === 'wish' ? 'on' : ''}">가고 싶은 곳</button><button type="button" data-seg="check" class="${on === 'check' ? 'on' : ''}">체크리스트</button></div>`;
+const courseSeg = on => {   // 코스 탭 위쪽 칸 전환: 켜 둔 화면이 둘 이상일 때만 보여요
+  const segs = [...(IS_IOS_APP ? [] : [['course', '맞춤 코스']]), ...(FEATURES.wish ? [['wish', '가고 싶은 곳']] : []), ...(FEATURES.checklist ? [['check', '체크리스트']] : [])];
+  return `<div class="pgT">${IS_IOS_APP ? '계획' : '코스'}</div>` + (segs.length > 1 ? `<div class="seg3" role="tablist">${segs.map(([k, l]) => `<button type="button" data-seg="${k}" class="${on === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : '');
+};
 function bindSeg(el) {
   el.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => {
     const k = b.dataset.seg; if (k === 'course') tab = 'course'; else { tab = 'plan'; planView = k; }
@@ -3311,66 +3414,93 @@ function sampleBlockHTML() {   // 이용권 없이도 결과물을 미리 볼 �
   return `<div class="crSample"><button type="button" class="crSampleBtn" id="crSampleBtn" aria-expanded="${sampleOpen}"><span><b>이런 코스를 만들어 드려요</b><small>부산 예시 · ${sampleOpen ? '눌러서 접기' : '눌러서 미리 보기'}</small></span><i aria-hidden="true">${sampleOpen ? '▴' : '▾'}</i></button>${body}</div>
    <div class="crPassInfo"><div><b>맞춤 코스는 30일 이용권이 필요해요</b><small>₩${PASS_PRICE_KRW.toLocaleString('ko-KR')} · 사진·지도·기록은 계속 무료예요</small></div><button type="button" class="btn" id="crPassGo">이용권 알아보기</button></div>`;
 }
+function courseTabs(on) {   // 코스 탭 위쪽: 코스 받기 / 커뮤니티 (아이폰 앱은 커뮤니티만 있어서 전환이 없어요)
+  return `<div class="pgT">코스</div>` + (IS_IOS_APP ? '' : `<div class="seg3" role="tablist" aria-label="코스">${[['course', '코스 받기'], ['comm', '커뮤니티']].map(([k, l]) => `<button type="button" role="tab" class="${on === k ? 'on' : ''}" data-cseg="${k}" aria-selected="${on === k}">${l}</button>`).join('')}</div>`);
+}
+function bindCourseTabs(el) { el.querySelectorAll('[data-cseg]').forEach(b => b.onclick = () => { crSaved = false; tab = b.dataset.cseg; renderPanel(); }); }
+const SQL26 = '코스를 저장하려면 서버 설정(SQL)을 한 번 해야 해요.\n함께일지도 폴더의 supabase-update-26.sql 을 Supabase에서 실행해 주세요.';
+async function loadSaved() {
+  if (!couple) return;
+  try { savedCourses = must(await sb.from('saved_courses').select('*').eq('couple_id', couple.id).order('created_at', { ascending: false })) || []; savedOn = true; }
+  catch (e) { savedCourses = []; savedOn = false; console.warn('saved courses', e && e.message); }
+}
+async function insertSaved(row) { return must(await sb.from('saved_courses').insert({ ...row, couple_id: couple.id, author: me.idx }).select().single()); }
+async function deleteSaved(id) { must(await sb.from('saved_courses').delete().eq('id', id)); }
+function courseSummary(c) {   // 저장할 코스를 작게 줄여요: 날짜·장소(순서·시각·위치)·시간
+  let total = 0, trv = 0; c.days.forEach(d => { if (d.plan) { const pl = d.plan.days[0]; total += pl.finish - TripPlan.toMinutes(c.o.start || '10:00'); trv += d.plan.totalTravel; } });
+  const stops = c.days.flatMap(d => {
+    const order = d.plan ? d.plan.order : d.stops.map((_, i) => i), at = new Map((d.plan ? d.plan.days[0].events : []).filter(e => e.type === 'visit').map(e => [e.point, e.start]));
+    return order.map(i => { const x = d.stops[i]; return { name: String(x.name).slice(0, 60), lat: +Number(x.lat).toFixed(5), lon: +Number(x.lon).toFixed(5), t: at.has(i) ? TripPlan.clockText(Math.round(at.get(i) / 5) * 5) : '', cat: catOf(x) }; });
+  });
+  return { v: 1, date: c.days[0].date, area: c.r.name, sido: c.r.sido, mode: c.o.mode, start: c.o.start || '10:00', stops, totalMin: Math.max(0, Math.round(total)), travelMin: Math.max(0, Math.round(trv)) };
+}
+async function saveCourse(c) {
+  if (!requireAccount('edit')) return;
+  const sum = courseSummary(c);
+  try { const r = await insertSaved({ name: `${c.r.name} ${mdOf(sum.date)} 코스`.slice(0, 40), sido: String(c.r.sido || '').slice(0, 20), course: sum }); savedCourses.unshift(r); savedOn = true; }
+  catch (e) { return tell(/saved_courses|schema cache|does not exist|relation/i.test(e.message || '') ? SQL26 : (e.message || '저장하지 못했어요')); }
+  toast('코스를 저장했어요'); if (tab === 'course') renderCourse($('#panel'));
+}
+function renderSavedCourses(el) {
+  const rows = savedCourses.map(r => { const c = r.course || {}, st = c.stops || []; return `<div class="svRow" data-id="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc(r.sido || '')} · 장소 ${st.length}곳${c.totalMin ? ` · 약 ${Math.floor(c.totalMin / 60)}시간${c.totalMin % 60 ? ' ' + c.totalMin % 60 + '분' : ''}` : ''}</small>
+    <ol class="svStops">${st.map(x => `<li>${x.t ? `<span>${esc(x.t)}</span>` : ''}${esc(x.name)}</li>`).join('')}</ol>
+    <div class="row"><button type="button" class="mini svMap">지도로 보기</button><span class="sp"></span><button type="button" class="mini svDel">삭제</button></div></div>`; }).join('');
+  el.innerHTML = `<button type="button" class="mini" id="svBack">← 코스 받기</button><div class="pgT" style="margin-top:6px">저장한 코스</div>` +
+    (!savedOn ? `<div class="hint">${esc(SQL26).replace(/\n/g, '<br>')}</div>` : rows || '<div class="empty">아직 저장한 코스가 없어요.<br>코스를 받고 마음에 들면 <b>저장</b>을 눌러 보세요.</div>');
+  $('#svBack').onclick = () => { crSaved = false; renderCourse(el); };
+  el.querySelectorAll('.svRow').forEach(row => {
+    const r = savedCourses.find(x => x.id === row.dataset.id); if (!r) return;
+    row.querySelector('.svMap').onclick = () => { const st = (r.course && r.course.stops) || []; if (!st.length) return; showCourseOnMap({ r: { name: r.course.area || r.sido }, stops: st, places: st.map(x => ({ name: x.name, lat: x.lat, lon: x.lon })), plan: null }); };
+    row.querySelector('.svDel').onclick = async () => {
+      if (!requireAccount('edit')) return;
+      if (!await askConfirm(`"${r.name}" 코스를 지울까요?`, { yes: '지우기', danger: true })) return;
+      try { await deleteSaved(r.id); } catch (e) { return tell(e.message || '지우지 못했어요'); }
+      savedCourses = savedCourses.filter(x => x.id !== r.id); renderSavedCourses(el);
+    };
+  });
+}
+const pickUnvisitedSido = () => { const l = computeStats().sido.slice().sort((a, b) => a.visited / a.total - b.visited / b.total || b.total - a.total); return l.length ? l[0].name : ''; };   // 안 가 본 곳 우선: 다녀온 비율이 가장 낮은 시·도
 function renderCourse(el) {
   const sidos = [...new Set(regions.map(r => r.sido))];
   if (!crSido || !sidos.includes(crSido)) {
     const lastR = photos.length ? (() => { const p = [...photos].reverse().find(x => x.lat != null); return p && regionOf(p.lat, p.lon); })() : null;
     crSido = (lastR && sidos.includes(lastR.sido) && lastR.sido) || sidos[0] || '';
   }
+  if (crSaved) return renderSavedCourses(el);
+  crOpt.nights = 0;   // 여러 날 코스는 화면에서 뺐어요 (당일 코스만)
   if (!crOpt.date) crOpt.date = nextSat();
-  if (!crOpt.startSet) crOpt.start = tasteStart();   // 시간대 취향이 있으면 그에 맞는 출발 시간 (직접 고르면 그 시간을 써요)
+  moodSet();
+  if (!crOpt.startSet) crOpt.start = tasteStart();   // 야경 칩이나 시간대 취향이 있으면 그에 맞는 출발 시간 (직접 고르면 그 시간을 써요)
   if (DEMO && !crRes && !crBusy && !window.__demoCrTried) { window.__demoCrTried = true; crBusy = true; crSido = '부산'; demoCourse().then(c => { crRes = { sido: '부산', list: [c] }; crOpt.start = c.o.start; crOpt.startSet = true; }).catch(e => console.warn('demo course', e)).finally(() => { crBusy = false; if (tab === 'course') renderCourse($('#panel')); }); }
-  const w = tasteWeights(), picked = Object.entries(w).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k]) => CAT[k].label);
-  const foodPick = [0, 1].some(i => ((tasteOf(i) || {}).what || []).includes('food'));
+  const foodPick = moodHas('food') || moodHas('cafe');
   const here = crRes && crRes.sido === crSido && !crBusy ? crRes.list : [];
   const wet = (() => { for (const c of here) { const ds = new Set(c.days.map(d => d.date)); for (const d of (c.wx || [])) if (ds.has(d.date) && wxWet(d)) return d; } return null; })();   // 고른 날짜에 비·눈 소식이 있으면 알려요
   const crBanner = crBusy || !here.length ? '' : crIndoor
     ? `<div class="crBan">비 오는 날을 위한 <b>실내 위주 코스</b>예요${here.some(c => c.stops.some(s => ['museum', 'street', 'fun'].includes(catOf(s)))) ? '' : '<br>이 지역은 실내 관광지가 적어서, 대신 쉬어 갈 식당·카페 추천을 더 많이 보여 드려요'} <button type="button" class="lnk" id="crOutdoor">원래대로 보기</button></div>`
     : wet ? `<div class="crBan">${wet.icon} ${mdOf(wet.date)}에 ${wet.wx === 'snow' ? '눈' : '비'} 소식이 있어요 (${wet.pop}%) <button type="button" class="lnk" id="crIndoorBtn">실내 위주로 다시 짜기</button></div>` : '';
-  const vibePicks = ['mood', 'time', 'weather'].flatMap(ax => [...new Set([0, 1].flatMap(i => ((tasteOf(i) || {})[ax] || [])))]).map(k => TASTE_LABEL[k]).filter(Boolean);
-  const chips = [...picked, ...vibePicks].slice(0, 6);
-  const hasRes = !!(crRes && crRes.sido === crSido && !crBusy && crRes.list.length);
-  const shownStart = () => {   // 코스가 보이고 조건을 바꾸지 않았으면 그 코스의 첫 일정 시각, 조건을 바꾸는 중이면 고른 시각
-    const c = hasRes && crRes.list[0];
-    return (c && c.o && c.o.start === crOpt.start && courseStart(c)) || crOpt.start;
-  };
-  const sumText = () => `${crSido} · ${['당일', '1박 2일', '2박 3일'][crOpt.nights] || '당일'} · ${crOpt.mode === 'transit' ? '대중교통' : '자동차'} · ${mdOf(crOpt.date)}(${dayName(crOpt.date)}) ${shownStart()} 출발`;
-  el.innerHTML = `${courseSeg('course')}
-   <div class="crTaste">${chips.map(l => `<span class="chip2">${esc(l)}</span>`).join('')}<button type="button" class="lnk" id="crTaste">${tasteOf(me.idx) ? '취향 바꾸기 ›' : '취향 알려 주기 (1분) ›'}</button></div>
-   <div class="crSum">
-    ${hasRes || crBusy ? '' : `<div class="crSumT"><b>${esc(mdOf(crOpt.date))} ${dayName(crOpt.date)}요일, 어디 갈까요?</b><small>${esc(crSido)}에서 안 가 본 동네부터 골라 드려요</small></div>`}
-    <div class="crSumR"><span id="crSumLine">${esc(sumText())}</span><button type="button" class="lnk" id="crOptBtn">${crOptOpen ? '접기 ▴' : '바꾸기 ›'}</button></div>
-    <div class="crOptBox${crOptOpen ? ' open' : ''}">
-     <div class="crPick"><select id="crSido">${sidos.map(s => `<option ${s === crSido ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-     <div class="crOpt"><span>일정</span><div class="dChips">${[[0, '당일'], [1, '1박 2일'], [2, '2박 3일']].map(([n, l]) => `<button type="button" class="dChip ${crOpt.nights === n ? 'on' : ''}" data-n="${n}">${l}</button>`).join('')}</div></div>
-     <div class="crOpt"><span>이동</span><div class="dChips">${[['car', '자동차'], ['transit', '대중교통']].map(([k, l]) => `<button type="button" class="dChip ${crOpt.mode === k ? 'on' : ''}" data-m="${k}">${l}</button>`).join('')}</div></div>
-     <div class="crOpt"><span>출발</span><input type="date" id="crDate" value="${esc(crOpt.date)}" min="${ymdOf(new Date())}"><select id="crStart">${['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'].map(t => `<option ${t === crOpt.start ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-     ${crOpt.mode === 'transit' ? '<div class="hint" style="margin:-2px 0 8px">대중교통은 이동이 느리니 장소를 3곳 안팎, 가까운 곳 위주로 짜요. 시간은 어림값이에요.</div>' : ''}
-    </div>
-    <button class="btn crGoBtn" id="crGo" ${crBusy ? 'disabled' : ''}>${crBusy ? '짜는 중…' : (hasRes ? '다시 만들기' : '추천 코스 받기') + (entitled ? '' : ' ' + CROWN)}</button>
+  const times = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+  el.innerHTML = `${courseTabs('course')}
+   <div class="crCond">
+    <div class="crF"><label for="crDate">언제</label><input type="date" id="crDate" value="${esc(crOpt.date)}" min="${ymdOf(new Date())}"></div>
+    <div class="crF"><label for="crSido">어디</label><select id="crSido"><option value="" ${crSidoAuto ? 'selected' : ''}>안 가 본 곳 우선</option>${sidos.map(s => `<option ${!crSidoAuto && s === crSido ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+    <div class="crF"><label for="crStart">출발 시각</label><select id="crStart">${times.map(t => `<option ${t === crOpt.start ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="crF"><label for="crMode">이동 수단</label><select id="crMode"><option value="car" ${crOpt.mode !== 'transit' ? 'selected' : ''}>자동차</option><option value="transit" ${crOpt.mode === 'transit' ? 'selected' : ''}>대중교통</option></select></div>
    </div>
-   ${entitled ? passLeftHTML() : DEMO ? '' : sampleBlockHTML()}
-   ${DEMO ? '<div class="crBan">샘플 코스예요. 가입하고 이용권을 사면 우리 취향과 날짜로 직접 만들어 줘요.</div>' : ''}${crBanner}
-   <div id="crOut">${crBusy ? '<div class="hint">코스를 짜고 이동시간을 계산하고 있어요… (몇 초 걸려요)</div>' : crRes && crRes.sido === crSido ? (crRes.list.length ? crRes.list.map(courseCard).join('') : `<div class="empty">이 지역에서는 맞는 코스를 만들지 못했어요.<br>${crOpt.nights ? '이 지역은 장소가 적어서 여러 날 코스는 어려워요. 당일로 바꾸거나 다른 지역을 골라 보세요.' : '위치가 있는 장소가 적어서예요. 다른 지역을 골라 보세요.'}</div>`) : ''}</div>
-   <button type="button" class="dLink crToComm" data-go="comm"><b>다른 커플은 어디로 갔을까요?</b><small>커플들이 올린 코스를 구경해 보세요</small></button>
+   <div class="crMoods" role="group" aria-label="분위기">${MOODS.map(([k, l]) => `<button type="button" class="crMood" data-mood="${k}" aria-pressed="${crMood.has(k)}">${l}</button>`).join('')}</div>
+   ${crOpt.mode === 'transit' ? '<div class="hint" style="margin:6px 0 0">대중교통은 이동이 느리니 장소를 3곳 안팎, 가까운 곳 위주로 짜요. 시간은 어림값이에요.</div>' : ''}
+   <button class="btn crGoBtn" id="crGo" ${crBusy ? 'disabled' : ''}>${crBusy ? '짜는 중…' : '코스 받기'}</button>
+   ${DEMO ? '<div class="crBan">샘플 코스예요. 가입하면 우리 날짜와 분위기로 직접 받을 수 있어요.</div>' : ''}${crBanner}
+   <div id="crOut">${crBusy ? '<div class="hint">코스를 짜고 이동시간을 계산하고 있어요… (몇 초 걸려요)</div>' : crRes && crRes.sido === crSido ? (crRes.list.length ? crRes.list.map(courseCard).join('') : `<div class="empty">이 지역에서는 맞는 코스를 만들지 못했어요.<br>위치가 있는 장소가 적어서예요. 다른 지역을 골라 보세요.</div>`) : ''}</div>
+   <button type="button" class="lnk crSavedBtn" id="crSavedBtn">저장한 코스 ${savedCourses.length}개 ›</button>
    <button type="button" class="lnk crInfoBtn" id="crInfo">ⓘ 추천 기준과 안내</button>
-   <div class="hint crInfoBox${crInfoOpen ? ' open' : ''}" id="crInfoBox">두 사람이 고른 취향(데이트 종류, 거리, 분위기, 시간대, 날씨, 걷는 양)과 안 가 본 지역, 가고 싶은 곳, 장소 별점으로 골라요. 분위기·시간대·날씨는 장소 이름과 종류를 보고 어림해요.${foodPick ? '<br>카페·맛집은 한국관광공사에 등록된 곳 중에서, 점심과 마무리 카페로 코스 근처 추천을 보여 드려요.' : ''}<br>한국관광공사에 등록된 관광지·음식점 정보로 짠 추천이에요. 영업시간·휴무·폐업은 반영하지 못하니 가기 전에 꼭 확인해 주세요. 날씨는 기상청 단기예보예요.</div>`;
-  bindSeg(el);
-  // 샘플 코스는 보기 전용: 저장·공유·장소 바꾸기·별점 같은 동작 칸은 지워요 (내 코스가 아니라서)
-  el.querySelectorAll('.crSampleBody .crActs, .crSampleBody .crShareMenu, .crSampleBody .crLinks, .crSampleBody [data-sw], .crSampleBody [data-alt], .crSampleBody [data-altbox], .crSampleBody .rs, .crSampleBody .stars').forEach(e => e.remove());
-  if ($('#crSampleBtn')) $('#crSampleBtn').onclick = async () => {
-    sampleOpen = !sampleOpen;
-    if (sampleOpen && !sampleCourse && !sampleBusy) { sampleBusy = true; renderCourse(el); try { sampleCourse = await demoCourse(); } catch (e) { console.warn('sample course', e && e.message); sampleOpen = false; toast('샘플 코스를 불러오지 못했어요', 2500); } sampleBusy = false; }
-    if (tab === 'course') renderCourse($('#panel'));
-  };
-  if ($('#crPassGo')) $('#crPassGo').onclick = () => openPaywall();
-  $('#crSido').onchange = e => { crSido = e.target.value; renderCourse(el); };
-  el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { crOpt.nights = +b.dataset.n; renderCourse(el); });
-  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { crOpt.mode = b.dataset.m; renderCourse(el); });
-  $('#crDate').onchange = e => { if (e.target.value) { crOpt.date = e.target.value; $('#crSumLine').textContent = sumText(); } };
-  $('#crStart').onchange = e => { crOpt.start = e.target.value; crOpt.startSet = true; $('#crSumLine').textContent = sumText(); };
-  $('#crOptBtn').onclick = () => { crOptOpen = !crOptOpen; renderCourse(el); };
-  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; renderPanel(); });   // 커뮤니티로
+   <div class="hint crInfoBox${crInfoOpen ? ' open' : ''}" id="crInfoBox">고른 분위기와 안 가 본 지역, 장소 별점으로 골라요. 분위기·시간대·날씨는 장소 이름과 종류를 보고 어림해요.${foodPick ? '<br>카페·맛집은 한국관광공사에 등록된 곳 중에서, 점심과 마무리 카페로 코스 근처 추천을 보여 드려요.' : ''}<br>한국관광공사에 등록된 관광지·음식점 정보로 짠 추천이에요. 영업시간·휴무·폐업은 반영하지 못하니 가기 전에 꼭 확인해 주세요. 날씨는 기상청 단기예보예요.</div>`;
+  bindCourseTabs(el);
+  $('#crSido').onchange = e => { crSidoAuto = e.target.value === ''; if (!crSidoAuto) crSido = e.target.value; renderCourse(el); };
+  $('#crMode').onchange = e => { crOpt.mode = e.target.value; renderCourse(el); };
+  $('#crDate').onchange = e => { if (e.target.value) crOpt.date = e.target.value; };
+  $('#crStart').onchange = e => { crOpt.start = e.target.value; crOpt.startSet = true; };
+  el.querySelectorAll('.crMood').forEach(b => b.onclick = () => { const k = b.dataset.mood; crMood.has(k) ? crMood.delete(k) : crMood.add(k); renderCourse(el); });
+  $('#crSavedBtn').onclick = () => { crSaved = true; renderCourse(el); };
   $('#crInfo').onclick = () => { crInfoOpen = !crInfoOpen; $('#crInfoBox').classList.toggle('open', crInfoOpen); };
   el.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { const ci = +b.dataset.ct, card = b.closest('.crCard'), on = !card.classList.contains('open'); card.classList.toggle('open', on); on ? crOpenCards.add(ci) : crOpenCards.delete(ci); b.textContent = on ? '접기 ▴' : '장소별 이유·길찾기 보기 ▾'; });
   el.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { const m = el.querySelector(`[data-shm="${b.dataset.sh}"]`), on = !m.classList.contains('open'); m.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); });   // 공유 ▾
@@ -3378,12 +3508,13 @@ function renderCourse(el) {
   el.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => { const box = el.querySelector(`[data-altbox="${b.dataset.alt}"]`); if (box) box.classList.toggle('open'); });
   el.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => swapStop(b.dataset.sw));
   el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { const [ci, di, si] = b.dataset.cs.split(':').map(Number), c = crRes && crRes.list[ci], st = c && c.days[di] && c.days[di].stops[si]; if (st) sendToChat(chatStopText(st)); });
-  if ($('#crTaste')) $('#crTaste').onclick = () => { const m = tasteOf(me.idx); tab = 'taste'; tq = { step: 0, ans: JSON.parse(JSON.stringify(m || {})) }; crRes = null; renderPanel(); };   // 취향을 바꾸면 이전 코스 결과는 지우고, 바로 질문부터 시작
+  if ($('#crTaste')) $('#crTaste').onclick = () => { const m = tasteOf(me.idx); tab = 'taste'; tq = { step: 0, ans: JSON.parse(JSON.stringify(m || {})) }; crRes = null; renderPanel(); };
   const runCourses = async () => {
     if (crBusy) return;
-    if (!entitled) return openPaywall();   // 코스 만들기는 이용권(30일)이 있는 모임만
+    if (DEMO) return demoGate('course');   // 샘플에서는 가입 안내
+    if (crSidoAuto) crSido = pickUnvisitedSido() || crSido;
     const s = crSido; crBusy = true; crOpenCards = new Set(); renderCourse(el);
-    try { crRes = { sido: s, list: await buildCourses(s, { indoor: crIndoor }) }; } catch (e) { crRes = null; tell(e.message || '코스를 만들지 못했어요'); }
+    try { crRes = { sido: s, list: await buildCourses(s, { indoor: crIndoor || moodHas('indoor') }) }; } catch (e) { crRes = null; tell(e.message || '코스를 만들지 못했어요'); }
     crBusy = false; if (tab === 'course') renderCourse($('#panel'));
   };
   $('#crGo').onclick = () => { crIndoor = false; runCourses(); };
@@ -3392,11 +3523,10 @@ function renderCourse(el) {
   el.querySelectorAll('[data-ci]').forEach(b => b.onclick = async () => {
     const c = crRes && crRes.list[+b.dataset.ci]; if (!c) return;
     if (b.dataset.a === 'map') return showCourseOnMap(c);
+    if (b.dataset.a === 'again') { crIndoor = false; return runCourses(); }
     if (b.dataset.a === 'share') return shareCourse(c);
     if (b.dataset.a === 'chat') return sendToChat(chatCourseText(c));
-    if (!requireAccount('edit')) return;   // 이 코스 저장 (가고 싶은 곳에 담기)
-    for (const s of c.stops) { const r0 = regionOf(s.lat, s.lon) || c.r, w0 = wishFor(r0); if (!(w0 && (w0.spots || []).includes(s.name))) await toggleWish(r0, s.name); }
-    toast('가고 싶은 곳에 담았어요');
+    if (b.dataset.a === 'save') return saveCourse(c);
   });
 }
 async function showCourseOnMap(c) {   // 고른 코스를 지도 위에 번호와 점선으로 보여 줘요
@@ -3465,10 +3595,10 @@ function commCard(c) {
   const post = c.kind === 'post', stops = c.stops || [], mins = c.total_min || 0;
   const rows = post ? '' : stops.map((s, k) => { const kk = CAT[s.cat] || CAT.walk; return `<div class="crStop"><span class="crT">${k + 1}</span><span class="crI" style="background:${kk.bg}">${kk.icon}</span><div><b>${esc(s.name)}</b><small>${esc(kk.label)}${s.desc ? ' · ' + esc(s.desc) : ''}</small></div></div>`; }).join('');
   const head = post ? `<div class="cmBody">${esc(c.body)}</div>` : `<div class="crHd"><b>${esc(c.area || c.sido)} ${DATE_COURSE}</b><small>${esc(c.sido)} · ${mins ? `약 ${Math.floor(mins / 60)}시간${mins % 60 ? ' ' + mins % 60 + '분' : ''}` : stops.length + '곳'}</small></div>${c.blurb ? `<div class="cmBlurb">“${esc(c.blurb)}”</div>` : ''}${rows}`;
-  const links = post ? '' : '<button type="button" class="lnk" data-a="map">지도에서 보기</button><button type="button" class="lnk" data-a="chat">이야기로 보내기</button>';
+  const links = post ? '' : '<button type="button" class="lnk" data-a="map">지도에서 보기</button>' + (FEATURES.chat ? '<button type="button" class="lnk" data-a="chat">이야기로 보내기</button>' : '');
   const right = c.mine ? '<button type="button" class="lnk" data-a="del">지우기</button>' : '<button type="button" class="lnk" data-a="rep">신고</button><button type="button" class="lnk" data-a="blk">글쓴이 숨기기</button>';
   return `<div class="crCard" data-cid="${esc(c.id)}">${cmWho(c)}${head}
-   <div class="row cmAct"><button type="button" class="cmLike ${c.liked ? 'on' : ''}" data-a="like">${c.liked ? '❤️' : '🤍'} <span>${c.likes || 0}</span></button><button type="button" class="btn ghost" data-a="cmt">댓글 ${c.comments || 0}</button><span class="sp"></span>${post ? '' : '<button type="button" class="btn" data-a="save">담기</button>'}</div>
+   <div class="row cmAct"><button type="button" class="cmLike ${c.liked ? 'on' : ''}" data-a="like">${c.liked ? '❤️' : '🤍'} <span>${c.likes || 0}</span></button><button type="button" class="btn ghost" data-a="cmt">댓글 ${c.comments || 0}</button><span class="sp"></span>${post || !FEATURES.wish ? '' : '<button type="button" class="btn" data-a="save">담기</button>'}</div>
    <div class="cmFoot"><span>${links}</span><span>${right}</span></div>
    ${cm.open === cmKey(c) ? cmtPanel(c) : ''}</div>`;
 }
@@ -3476,18 +3606,18 @@ function renderComm(el) {
   if (!el) return;
   if (!cm.loaded && !cm.busy) { loadShared(true); return; }
   const sidos = [...new Set(regions.map(r => r.sido))];
-  const head = `<button class="mini" id="cmBack">← ${IS_IOS_APP ? '계획' : '코스'}</button><div class="pgT" style="margin-top:6px">커뮤니티</div>`;
-  if (!cm.on) { el.innerHTML = `${head}<div class="hint">${esc(SQL21).replace(/\n/g, '<br>')}</div>`; $('#cmBack').onclick = () => { tab = 'course'; renderPanel(); }; return; }
+  const head = IS_IOS_APP ? '<div class="pgT" style="margin-top:6px">커뮤니티</div>' : courseTabs('comm');   // 아이폰 앱은 코스 탭이 곧 커뮤니티라서 돌아가기가 없어요
+  if (!cm.on) { el.innerHTML = `${head}<div class="hint">${esc(SQL21).replace(/\n/g, '<br>')}</div>`; bindCourseTabs(el); return; }
   const draft = $('#cmtIn') ? $('#cmtIn').value : null; if (draft != null) cm.draft = draft;
   el.innerHTML = `${head}<div class="hint">커플들이 올린 코스와 글을 보고 댓글로 이야기해요. 실제 이름과 사진은 보이지 않고, 정해 둔 이름만 보여요.</div>
    <div class="cmTop">${cm.me ? `<button type="button" class="cmMe" id="cmMe"><span class="cmAv">${cmAv(cm.me.av)}</span><span>내 이름 <b>${esc(cm.me.nick)}</b>${cm.me.custom ? '' : ' (자동)'}</span><i>바꾸기 ›</i></button>` : '<span style="flex:1"></span>'}<button type="button" class="btn" id="cmNew">+ 글쓰기</button></div>
    <div class="dChips">${CM_TOPICS.map(([k, l]) => `<button type="button" class="dChip ${cm.topic === k ? 'on' : ''}" data-t="${esc(k)}">${l}</button>`).join('')}</div>
    <div class="dChips"><button type="button" class="dChip ${cm.sort === 'new' ? 'on' : ''}" data-s="new">최신</button><button type="button" class="dChip ${cm.sort === 'popular' ? 'on' : ''}" data-s="popular">인기</button>
     ${cm.topic === '코스' ? `<select id="cmSido" class="cmSel"><option value="">전국</option>${sidos.map(s => `<option ${s === cm.sido ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}</div>
-   <div id="cmList">${cm.busy && !cm.list.length ? '<div class="hint">불러오고 있어요…</div>' : cm.err && !cm.list.length ? `<div class="hint" style="color:#c33">${esc(cm.err)}</div>` : cm.list.length ? cm.list.map(commCard).join('') : `<div class="empty">아직 올라온 글이 없어요.<br>${IS_IOS_APP ? '첫 글을 써 보세요!' : '첫 글을 써 보거나, 코스를 만들어 올려 보세요!'}</div>`}</div>
+   <div id="cmList">${cm.busy && !cm.list.length ? '<div class="hint">불러오고 있어요…</div>' : cm.err && !cm.list.length ? `<div class="hint" style="color:#c33">${esc(cm.err)}</div>` : cm.list.length ? cm.list.map(commCard).join('') : `<div class="empty">아직 올라온 글이 없어요.<br>${IS_IOS_APP ? '첫 글을 써 보세요!' : '첫 글을 써 보거나, 코스를 받고 기록한 여행을 올려 보세요!'}</div>`}</div>
    ${cm.more ? `<button class="btn ghost" id="cmMore" style="width:100%" ${cm.busy ? 'disabled' : ''}>${cm.busy ? '불러오는 중…' : '더 보기'}</button>` : ''}
    <div class="hint" style="margin-top:10px">관광지 정보를 바탕으로 한 추천이에요. 영업시간·휴무는 가기 전에 확인해 주세요. 부적절한 코스·글·댓글은 신고해 주세요.</div>`;
-  $('#cmBack').onclick = () => { tab = 'course'; renderPanel(); };
+  bindCourseTabs(el);
   if ($('#cmMe')) $('#cmMe').onclick = openNick;
   $('#cmNew').onclick = openPost;
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (cm.topic !== b.dataset.t) { cm.topic = b.dataset.t; if (cm.topic !== '코스') cm.sido = ''; loadShared(true); } });
@@ -3664,7 +3794,7 @@ function ratedPlacesHTML() {   // 기록 탭 "별점" 목록: 우리가 별점�
   if (!ratingOn) return `<div class="hint">${esc(SQL20).replace(/\n/g, '<br>')}</div>`;
   const by = new Map(); ratings.forEach(r => { if (!by.has(r.place_key)) by.set(r.place_key, r.place_name); });
   const list = [...by.values()].map(name => ({ name, ...ratingOf(name) })).sort((a, b) => b.avg - a.avg || b.n - a.n);
-  if (!list.length) return `<div class="empty">아직 별점을 남긴 곳이 없어요.<br>${IS_IOS_APP ? '사진 상세' : '사진 상세나 맞춤 코스'}에서 장소의 ★을 눌러 보세요.</div>`;
+  if (!list.length) return `<div class="empty">아직 별점을 남긴 곳이 없어요.<br>${IS_IOS_APP ? '사진 상세' : '사진 상세나 코스'}에서 장소의 ★을 눌러 보세요.</div>`;
   return list.map(x => `<div class="mCard"><h4>${esc(x.name)}<small>${x.avg ? '평균 ' + x.avg.toFixed(1) : ''}</small></h4>${starsHTML(x.name, (ratings.find(r => r.place_key === placeKey(x.name)) || {}).kind || '')}</div>`).join('');
 }
 
@@ -3716,7 +3846,14 @@ async function loadTastes() {
   try { tastes = must(await sb.from('couple_tastes').select('*').eq('couple_id', couple.id)) || []; tasteOn = true; }
   catch (e) { tastes = []; tasteOn = false; console.warn('tastes', e && e.message); }
 }
-const tasteOf = idx => { const t = tastes.find(x => x.author === idx); return t && t.answers && Object.keys(t.answers).length ? t.answers : null; };
+const tasteStored = idx => { const t = tastes.find(x => x.author === idx); return t && t.answers && Object.keys(t.answers).length ? t.answers : null; };
+// 코스 탭의 분위기 칩이 정해지면 데이트 종류·분위기·시간대·날씨는 칩이 정해요 (걷는 양·거리 취향은 저장된 값을 그대로 써요)
+let crMood = null;   // 켜 둔 칩: 'walk' 'photo' 'food' 'cafe' 'night' 'indoor' (null: 아직 안 만졌으니 저장된 취향에서 처음 값을 만들어요)
+const MOODS = [['walk', '산책'], ['photo', '사진'], ['food', '맛집'], ['cafe', '카페'], ['night', '야경'], ['indoor', '실내']];
+const moodFromTastes = () => { const k = new Set(); [0, 1].forEach(i => { const t = tasteStored(i) || {}; if ((t.what || []).includes('walk')) k.add('walk'); if ((t.what || []).includes('food')) k.add('food'); if ((t.mood || []).includes('photo')) k.add('photo'); if ((t.time || []).includes('night')) k.add('night'); if ((t.weather || []).includes('rain')) k.add('indoor'); }); return k; };
+const moodSet = () => crMood || (crMood = moodFromTastes());
+const moodHas = k => !!(crMood && crMood.has(k));
+const tasteOf = idx => { const b = tasteStored(idx); if (!crMood) return b; return { ...(b || {}), what: [...(crMood.has('walk') ? ['walk'] : []), ...(crMood.has('food') || crMood.has('cafe') ? ['food'] : [])], mood: crMood.has('photo') ? ['photo'] : [], time: crMood.has('night') ? ['night'] : [], weather: crMood.has('indoor') ? ['rain'] : [] }; };
 const otherIdx = () => (me && me.idx === 0 ? 1 : 0);
 function commonTaste() {   // 두 사람이 같은 질문에서 같이 고른 것
   const a = tasteOf(0), b = tasteOf(1), out = [];
@@ -3834,29 +3971,151 @@ function bindChecklist(el) {
 
 const I = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 const ICO = { foot: I('<ellipse cx="8" cy="14.5" rx="2.6" ry="3.8"/><ellipse cx="16" cy="9.5" rx="2.6" ry="3.8"/>'), mark: I('<path d="M7 4h10v16l-5-3.5L7 20z"/>'), cal: I('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'), bag: I('<rect x="4" y="8" width="16" height="12" rx="2.5"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/>'), cam: I('<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>') };
-function renderHome(el) {   // "지도" 탭: 컴퓨터에서는 왼쪽 패널 첫 화면 (폰에서는 이 탭이 지도 전체 화면)
-  const n = computeStats().visited.length, total = regions.length;
-  const wn = wishOn ? wishList().filter(x => !x.done).length : 0;
-  const dn = cfg.anniv ? dNum(dayKey(Date.now())) : null;
-  const last = photos[photos.length - 1];
-  const recent = trips.map(t => ({ t, ps: tripPhotos(t.id) })).filter(x => x.ps.length).sort((a, b) => (b.ps[0].takenAt || 0) - (a.ps[0].takenAt || 0)).slice(0, 3);
-  const md = t => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`; };
-  el.innerHTML = `<div class="nb"><div class="nbT">우리의 여행 기록<svg viewBox="0 0 140 10" aria-hidden="true"><path d="M2 6 Q20 0 40 6 T80 6 T120 6" fill="none" stroke="#8b5cf6" stroke-width="2.4" stroke-linecap="round"/></svg></div>
-    <div class="nbP">${last ? `<img src="${urlOf(last, 'thumb')}" alt="">` : '<div class="nbE">♡</div>'}</div></div>
-   <div class="sgrid">
-    <div class="sc">${ICO.foot}<div><small>우리의 발자국</small><b>${n} / ${total}</b></div></div>
-    <div class="sc">${ICO.mark}<div><small>다음에 가고 싶은 곳</small><b>${wn}</b></div></div>
-    <div class="sc">${ICO.cal}<div><small>${dn != null ? '우리가 함께한 시간' : '올린 사진'}</small><b>${dn != null ? ddLabel(dn) : photos.length + '장'}</b></div></div>
-    <div class="sc">${ICO.bag}<div><small>함께한 여행</small><b>${trips.length}회</b></div></div>
-   </div>
-   <button class="btn cta" id="hmAdd">${ICO.cam}<span>우리의 추억 추가하기</span></button>
-   ${recent.length ? `<div class="rhead"><b>최근 여행 기록</b><button class="lnk" id="hmMore">더보기 ›</button></div><div class="rc">${recent.map(({ t, ps }) => `<div class="rcard" data-t="${t.id}"><img src="${urlOf(ps[0], 'thumb')}" alt=""><div><b>${esc(t.name)}</b><small>${md(ps[0].takenAt)}</small></div></div>`).join('')}</div>` : `<div class="hint" style="text-align:center">사진을 올리면 여행 기록이 여기에 쌓여요.</div>`}
-   <button class="lnk" id="hmInvite" style="display:block;margin:8px auto 0">친구 초대하기</button>`;
-  $('#hmAdd').onclick = () => $('#file').click();
-  $('#hmInvite').onclick = openInvite;
-  if ($('#hmMore')) $('#hmMore').onclick = () => { tab = 'trips'; renderPanel(); };
-  el.querySelectorAll('.rcard').forEach(c => c.onclick = () => selectTrip(c.dataset.t));
+// ---------- 지도 시트(폰) · 지도 패널(컴퓨터): 진행률 · 코스 받기 · 최근 기록. 지역을 누르면 그 지역의 사진·기록 ----------
+let mapSel = null;   // 지금 눌러 둔 지역 { u, ps, lv, sigun } (없으면 첫 시트)
+const GET_COURSE = IS_IOS_APP ? '코스 구경하기' : '코스 받기';   // 아이폰 앱은 맞춤 코스가 없어서 커뮤니티 코스를 보여 줘요
+const mdShort = t => { const d = new Date(t); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}`; };
+function goCourse(sido) { if (sido && !IS_IOS_APP) { if (crSido !== sido) crRes = null; crSido = sido; } crSidoAuto = !sido; crSaved = false; mapSel = null; tab = 'course'; renderPanel(); }
+const recentTrips = n => trips.map(t => ({ t, ps: tripPhotos(t.id) })).filter(x => x.ps.length).sort((a, b) => (b.ps[0].takenAt || 0) - (a.ps[0].takenAt || 0)).slice(0, n);
+function tripLineOf(ps) {   // 06.12 ~ 06.14 · D+120
+  const a = ps[0].takenAt, b = ps[ps.length - 1].takenAt;
+  const d = a ? mdShort(a) + (b && dayKey(b) !== dayKey(a) ? ' ~ ' + mdShort(b) : '') : '날짜 없음';
+  const dd = cfg.anniv && a ? ddLabel(dNum(dayKey(a))) : '';
+  return `${d}${dd ? ' · ' + dd : ''}`;
 }
+function sheetHomeHTML() {
+  const n = computeStats().visited.length, total = regions.length || 1;
+  const sidoOn = new Set(photos.filter(p => p.lat != null).map(p => guOfPhoto(p).slice(0, 2)).filter(Boolean)).size, sidoAll = sidoUnits().size;
+  const line = SCOPE === 'nation' ? `${n}곳 / ${total}개 시·군 · ${sidoAll}개 시·도 중 ${sidoOn}곳` : `${n}곳 / ${total}개 지역`;
+  const rec = recentTrips(4);
+  const rm = remindShown(), remindHTML = rm ? `<div class="msRemind" role="status"><span>내일은 <b>${esc(rm.label)}</b>이에요 💜</span><button type="button" class="lnk msRemindX" data-k="${esc(rm.key)}">확인</button></div>` : '';
+  return `${remindHTML}<div class="msProg"><b>${esc(line)}</b><div class="msBar" role="progressbar" aria-label="채운 지역" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}"><i style="width:${Math.min(100, Math.round(n / total * 100))}%"></i></div></div>
+   <button type="button" class="msGo"><span><small>다음 데이트</small><b>안 가 본 곳으로 ${GET_COURSE}</b></span><i aria-hidden="true">›</i></button>
+   <div class="msHd"><b>최근 기록</b><button type="button" class="lnk msAll">전체 ›</button></div>
+   ${rec.length ? `<div class="msRec">${rec.map(({ t, ps }) => `<button type="button" class="msR" data-t="${esc(t.id)}"><img src="${urlOf(ps[0], 'thumb')}" alt=""><b>${esc(t.name)}</b><small>${mdShort(ps[0].takenAt)}</small></button>`).join('')}</div>` : '<div class="hint">사진을 올리면 기록이 여기에 쌓여요.</div>'}`;
+}
+function regionNameOf(s) { return s.sigun ? s.u.region.name : (s.u.full || s.u.name); }
+function sidoNameOf(s) { return s.sigun ? s.u.region.sido : SIDO[s.lv === 0 ? s.u.code : drill.sido] || ''; }
+function sheetRegionHTML() {
+  const s = mapSel, name = regionNameOf(s), sido = sidoNameOf(s);
+  const ps = [...s.ps].sort((a, b) => (a.takenAt || 0) - (b.takenAt || 0)), tIds = [...new Set(ps.map(p => p.tripId).filter(Boolean))];
+  const recs = tIds.map(id => ({ t: trips.find(t => t.id === id), ps: tripPhotos(id).filter(p => ps.some(q => q.id === p.id)) })).filter(x => x.t && x.ps.length).sort((a, b) => (b.ps[0].takenAt || 0) - (a.ps[0].takenAt || 0));
+  const st = s.lv === 0 && !s.sigun ? computeStats() : null, ss = st && st.sido.find(x => x.name === sido);
+  const sub = `${ss ? `${ss.total}개 시·군 중 ${ss.visited}곳 · ` : ''}사진 ${ps.length}장 · 기록 ${recs.length}개`;
+  const left = ss ? regions.filter(r => r.sido === sido && !st.by.has(r.i)) : [];
+  return `<div class="rsHead"><button type="button" class="mini rsBack" aria-label="지도 첫 화면으로">←</button><div><b class="rsTitle">${esc(name)}</b><small>${esc(sub)}</small></div></div>
+   <div class="rsBtns"><button type="button" class="btn ghost rsDrill">${s.lv === 0 && !s.sigun ? '시·군으로 보기' : '더 자세히 보기'}</button><button type="button" class="btn rsCourse">${esc(sido || name)} ${GET_COURSE}</button></div>
+   ${ps.length ? `<div class="msHd"><b>이 지역 사진</b></div><div class="rsGrid">${[...ps].reverse().slice(0, 12).map(p => `<button type="button" class="rsPh" data-id="${esc(p.id)}"><img src="${urlOf(p, 'thumb')}" alt="사진"></button>`).join('')}</div>` : '<div class="hint">아직 올린 사진이 없는 곳이에요.</div>'}
+   ${recs.length ? `<div class="msHd"><b>이 지역 기록</b></div>${recs.map(({ t, ps: tp }) => `<button type="button" class="rsTrip" data-t="${esc(t.id)}"><b>${esc(t.name)}</b><small>${esc(tripLineOf(tp))} · 사진 ${tp.length}장</small></button>`).join('')}` : ''}
+   ${left.length ? `<div class="msHd"><b>아직 안 가 본 시·군</b></div><div class="rsChips">${left.slice(0, 14).map(r => `<button type="button" class="rsChip" data-s="${esc(r.sido)}">${esc(r.name)}</button>`).join('')}${left.length > 14 ? `<span class="hint">외 ${left.length - 14}곳</span>` : ''}</div>` : ''}`;
+}
+function bindMapSheet(root) {
+  const q = sel => root.querySelectorAll(sel);
+  q('.msGo').forEach(b => b.onclick = () => goCourse(''));
+  q('.msRemindX').forEach(b => b.onclick = () => { try { localStorage.setItem('annivSeen:' + (couple && couple.id) + ':' + b.dataset.k, '1'); } catch (e) { /* 무시 */ } refreshMapSheet(); });
+  q('.msAll').forEach(b => b.onclick = () => { mapSel = null; tab = 'trips'; renderPanel(); });
+  q('.msR, .rsTrip').forEach(b => b.onclick = () => selectTrip(b.dataset.t));
+  q('.rsBack').forEach(b => b.onclick = () => { mapSel = null; refreshMapSheet(); });
+  q('.rsDrill').forEach(b => b.onclick = () => { const s = mapSel; mapSel = null; drillInto(s.u); });
+  q('.rsCourse').forEach(b => b.onclick = () => goCourse(sidoNameOf(mapSel)));
+  q('.rsChip').forEach(b => b.onclick = () => goCourse(b.dataset.s));
+  q('.rsPh').forEach(b => b.onclick = () => { const ps = [...mapSel.ps].sort((a, c) => (a.takenAt || 0) - (c.takenAt || 0)); openDetail(b.dataset.id, [...ps].reverse()); });
+}
+function openRegionSheet(u, ps, lv) {
+  mapSel = { u, ps: ps || [], lv, sigun: lv === 0 && drill.view === 'sigun' && SCOPE === 'nation' };
+  refreshMapSheet();
+  const sh = $('#mapSheet'); if (!sh.hidden && sh.dataset.state === 'peek') setSheetState('half');
+}
+const SHEET_STATES = ['peek', 'half', 'full'];
+function sheetHeights() { const H = ($('#map') || document.body).clientHeight || innerHeight; return { peek: 90 + (document.querySelector('#mapSheet .msRemind') ? 56 : 0), half: Math.round(H * 0.46), full: Math.round(H * 0.82) }; }
+function setSheetState(s) {
+  const sh = $('#mapSheet'), px = sheetHeights()[s]; sh.dataset.state = s; sh.style.height = px + 'px';
+  $('#msHandle').setAttribute('aria-expanded', String(s !== 'peek')); $('#msHandle').setAttribute('aria-label', s === 'full' ? '지도 정보 접기' : '지도 정보 펼치기');
+  document.body.style.setProperty('--sheet-h', sh.hidden ? '0px' : px + 'px');   // 움직이는 중의 높이가 아니라 도착할 높이로
+}
+function renderMapSheet() {   // 폰에서 지도 탭일 때만 아래 시트가 보여요 (컴퓨터는 왼쪽 패널)
+  const sh = $('#mapSheet'); if (!sh) return;
+  const show = !DESKTOP.matches && tab === 'home' && !filterTrip && !courseOnMap && !!couple;
+  if (show && sh.hidden) sh.dataset.state = 'peek';   // 다른 탭에서 지도로 돌아오면 늘 접힌 채로 시작해요
+  sh.hidden = !show;
+  document.body.style.setProperty('--tabs-h', ($('.tabs') ? $('.tabs').offsetHeight : 56) + 'px');
+  if (!show) { document.body.style.setProperty('--sheet-h', '0px'); return; }
+  const body = sh.querySelector('#msBody'); body.innerHTML = mapSel ? sheetRegionHTML() : sheetHomeHTML(); bindMapSheet(body);
+  setSheetState(sh.dataset.state || 'peek');
+}
+function refreshMapSheet() { renderMapSheet(); if (tab === 'home' && DESKTOP.matches) renderHome($('#panel')); }
+// ---------- D-day 전체 화면 (헤더의 D-day 칩): 큰 숫자 · 다가오는 날 · 지난 기념일과 그날의 기록 · 하루 전 알림 ----------
+const remindKey = () => 'annivRemind:' + (couple && couple.id);
+const remindOn = () => { try { return localStorage.getItem(remindKey()) !== '0'; } catch (e) { return true; } };
+function annivTomorrow() {   // 내일이 기념일이면 { key, label }
+  const t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() + 1);
+  const k = ymd(t), hit = (cfg.anniv || hasBday()) ? milestones(t.getFullYear() + 1).filter(m => ymd(m.date) === k) : [];
+  return hit.length ? { key: k, label: hit.map(m => m.label).join(' · ') } : null;
+}
+function remindShown() {   // 하루 전 알림: 켜져 있고, 내일이 기념일이고, 이미 확인하지 않았을 때만
+  if (!remindOn()) return null;
+  const a = annivTomorrow(); if (!a) return null;
+  try { if (localStorage.getItem('annivSeen:' + (couple && couple.id) + ':' + a.key)) return null; } catch (e) { /* 저장소를 못 쓰면 계속 보여요 */ }
+  return a;
+}
+const ddWho = () => isCouple() ? (members.length >= 2 ? `${cfg.names[0] || '나'} · ${cfg.names[1] || '너'}님` : `${cfg.names[me ? me.idx : 0] || '나'}님`) : groupName(couple);   // 상대가 연결 전이면 한 사람 이름만
+function openAnnivChange() {
+  if (!requireAccount('edit')) return;
+  const body = $('#grpBody');
+  body.innerHTML = `<b>${THEME.icon} ${THEME.baseLabel} 바꾸기</b>
+   <div class="hint">위쪽 D-day가 이 날짜부터 계산돼요.</div>
+   <label class="hint" for="ddDate">${THEME.baseLabel}</label><input type="date" id="ddDate" value="${esc(cfg.anniv || '')}" max="${ymd(new Date())}">
+   <div class="row"><span class="sp"></span><button class="btn ghost" id="ddCancel">취소</button><button class="btn" id="ddSave">저장</button></div>`;
+  $('#ddCancel').onclick = () => $('#grp').close();
+  $('#ddSave').onclick = async () => {
+    const v = $('#ddDate').value || null;
+    const r = await sb.from('couples').update({ anniv: v }).eq('id', couple.id);
+    if (r && r.error) return tell(r.error.message || '저장하지 못했어요');
+    cfg.anniv = v || ''; couple.anniv = v;
+    $('#grp').close(); toast('날짜를 바꿨어요'); renderHeader(); renderPanel();
+  };
+  $('#grp').showModal();
+}
+function renderDday(el) {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const n = cfg.anniv ? dNum(ymd(now)) : null;
+  const ms = (cfg.anniv || hasBday()) ? milestones(now.getFullYear() + 3) : [];
+  const upcoming = ms.filter(x => x.date >= now).slice(0, 5);
+  const past = ms.filter(x => x.date < now && x.label !== THEME.baseLabel).slice(-5).reverse();
+  const near = d => trips.filter(t => tripPhotos(t.id).some(p => p.takenAt && Math.abs(Math.round((new Date(dayKey(p.takenAt) + 'T00:00:00') - new Date(ymd(d) + 'T00:00:00')) / 864e5)) <= 7));   // 기념일 ±7일 안의 여행
+  const since = cfg.anniv ? (([y, m, d]) => `${y}년 ${m}월 ${d}일부터`)(cfg.anniv.split('-').map(Number)) : '';
+  const hero = cfg.anniv
+    ? `<div class="ddHero"><div class="ddWho">${esc(ddWho())}</div><div class="ddBig">${ddLabel(n)}</div><div class="ddSince">${since} <small>${esc(THEME.baseLabel)}</small></div><button type="button" class="btn ghost" id="ddChange">시작한 날 바꾸기</button></div>`
+    : `<div class="ddHero empty"><div class="ddWho">${esc(ddWho())}</div><div class="ddSince">${esc(THEME.baseLabel)}을 정하면 함께한 날이 세어져요</div><div class="hint">시작한 날을 정해 보세요</div><button type="button" class="btn" id="ddChange">시작한 날 정하기</button></div>`;
+  el.innerHTML = `<button type="button" class="mini" id="ddBack">← 돌아가기</button>${hero}
+   ${upcoming.length ? `<div class="msHd"><b>다가오는 날</b></div>${upcoming.map(x => `<div class="ddUp"><span><b>${esc(x.label)}</b><small>${fmtYMD(x.date)}</small></span><em>${x.date - now === 0 ? '오늘' : 'D-' + Math.round((x.date - now) / 864e5)}</em></div>`).join('')}` : ''}
+   ${past.length ? `<div class="msHd ddPastHd"><b>지난 기념일</b></div>${past.map(x => { const ts = near(x.date); return `<div class="ddPast"><span><b>${esc(x.label)}</b><small>${fmtYMD(x.date)}</small></span>${ts.map(t => `<button type="button" class="ddTrip" data-t="${esc(t.id)}">그날의 기록 · ${esc(t.name)} ›</button>`).join('')}</div>`; }).join('')}` : ''}
+   <label class="ddRemind"><input type="checkbox" id="ddRemind" role="switch" ${remindOn() ? 'checked' : ''}> 기념일 하루 전에 알려 주기</label>
+   <div class="hint">앱을 열면 지도 화면에서 알려 드려요. 푸시 알림은 아직 아니에요.</div>
+   <button type="button" class="btn ghost" id="ddCal" style="width:100%;margin-top:10px">달력 보기 · 기념일 추가</button>`;
+  $('#ddBack').onclick = () => { tab = 'home'; renderPanel(); };
+  $('#ddChange').onclick = openAnnivChange;
+  $('#ddCal').onclick = () => openCalendar();
+  $('#ddRemind').onchange = e => { try { e.target.checked ? localStorage.removeItem(remindKey()) : localStorage.setItem(remindKey(), '0'); } catch (err) { /* 저장소를 못 쓰면 이 화면에서만 바뀌어요 */ } };
+  el.querySelectorAll('.ddTrip').forEach(b => b.onclick = () => selectTrip(b.dataset.t));
+}
+function renderHome(el) {   // "지도" 탭: 컴퓨터에서는 왼쪽 패널 첫 화면 (폰에서는 이 탭이 지도 전체 화면이고 같은 내용은 아래 시트에 있어요)
+  if (!DESKTOP.matches) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="msPanel">${mapSel ? sheetRegionHTML() : sheetHomeHTML()}</div>`; bindMapSheet(el);
+}
+(function initSheetDrag() {   // 손잡이를 끌어 올리거나 내려요. 누르기만 하면 접힘 → 반 → 펼침 순으로 바뀌어요
+  const h = $('#msHandle'); let y0 = null, t0 = 0, moved = false;
+  h.addEventListener('pointerdown', e => { y0 = e.clientY; t0 = $('#mapSheet').offsetHeight; moved = false; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointermove', e => { if (y0 == null) return; const dy = y0 - e.clientY; if (Math.abs(dy) > 6) moved = true; if (moved) { const H = sheetHeights(); $('#mapSheet').style.height = Math.max(H.peek, Math.min(H.full, t0 + dy)) + 'px'; } });
+  h.addEventListener('pointerup', () => {
+    if (y0 == null) return; y0 = null;
+    const sh = $('#mapSheet'), H = sheetHeights(), cur = sh.dataset.state;
+    if (!moved) return setSheetState(SHEET_STATES[(SHEET_STATES.indexOf(cur) + 1) % 3]);
+    const hh = sh.offsetHeight; setSheetState(SHEET_STATES.reduce((b, s) => Math.abs(H[s] - hh) < Math.abs(H[b] - hh) ? s : b, 'peek'));
+  });
+  h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheetState(SHEET_STATES[(SHEET_STATES.indexOf($('#mapSheet').dataset.state) + 1) % 3]); } });
+  h.addEventListener('click', e => { if (e.detail === 0) return; });   // 눌러서 바뀌는 건 pointerup 에서 처리
+})();
 
 
 // ---------- 홈 화면 (인사, 함께한 날, 다음 기념일, 오늘의 추천, 최근 기록) ----------
@@ -4021,6 +4280,9 @@ function openMore() {   // 헤더의 ⋯: 아래 탭에 없는 화면과 설정
     ['관리', [['pass', '🎟', '이용권', entitled ? '남은 기간 보기 · 연장' : '맞춤 코스 이용권 알아보기'], ['set', '⚙️', '설정·백업', ''], ...(BIZ ? [['biz', '🏢', '사업자 정보', '상호, 통신판매업 신고번호']] : [])]]
   ];
   if (IS_IOS_APP) groups.forEach(g => { g[1] = g[1].filter(([k]) => k !== 'pass' && k !== 'taste'); });
+  const on = { pass: FEATURES.paywall, taste: FEATURES.taste, chat: FEATURES.chat, notes: FEATURES.notes, share: FEATURES.shareMap, photos: FEATURES.photoBrowse, stats: FEATURES.stats };   // 끈 기능은 목록에서 빼요
+  groups.forEach(g => { g[1] = g[1].filter(([k]) => on[k] !== false); });
+  for (let i = groups.length - 1; i >= 0; i--) if (!groups[i][1].length) groups.splice(i, 1);
   $('#moreBody').innerHTML = `<b style="font-size:var(--fs-lg)">더보기</b>` + groups.map(([g, items]) => `<div class="mgrp">${g}</div>` + items.map(([k, ic, t, d]) => `<button class="mrow m2" data-k="${k}"><span class="mi">${ic}</span><span class="mt"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i>›</i></button>`).join('')).join('') + `<div class="row"><span class="sp"></span><button class="btn ghost" id="moreOk">닫기</button></div>`;
   $('#moreOk').onclick = () => $('#more').close();
   $('#moreBody').querySelectorAll('.mrow').forEach(b => b.onclick = () => {
@@ -4399,6 +4661,17 @@ function adjacentTrips(cards) {
   }
   return null;
 }
+const monthOf = (ps, t) => { const t0 = (ps[0] && ps[0].takenAt) || (t && t.start); if (!t0) return '날짜 없음'; const d = new Date(t0); return `${d.getFullYear()}년 ${d.getMonth() + 1}월`; };
+function tripCardHTML({ t, ps }, cards) {   // 기록 목록의 여행 카드: 사진 3장 콜라주 · 제목 · 날짜·사진·장소 수 · 그날의 D+ 배지 (카드는 키보드로도 열리는 버튼)
+  const first = ps[0], last = ps[ps.length - 1];
+  const days = new Set(ps.map(p => dayKey(p.takenAt))).size, regs = regionNames(ps), stopN = buildItinerary(ps).reduce((n, d) => n + d.stops.length, 0);
+  const twin = ps.length && cards.find(c => c.t !== t && c.ps.length && daysOverlap(first.takenAt, last.takenAt, c.ps[0].takenAt, c.ps[c.ps.length - 1].takenAt) && !twinSeen(t.id, c.t.id));   // 같은 날짜가 겹치고 아직 확인하지 않은 다른 여행
+  const range = !ps.length ? '사진 없음' : dayKey(first.takenAt) === dayKey(last.takenAt) ? fmtDay(first.takenAt) : `${fmtDay(first.takenAt)} ~ ${fmtDay(last.takenAt)}`;
+  const dd = cfg.anniv && first && first.takenAt ? ddLabel(dNum(dayKey(first.takenAt))) : '';
+  const imgs = ps.slice(0, 3).map(p => `<img loading="lazy" decoding="async" src="${urlOf(p, 'thumb')}" alt="">`).join('');
+  return `<div class="trWrap"><button type="button" class="trCard" data-trip="${t.id}"><span class="trCol n${Math.min(3, ps.length)}">${imgs}</span><span class="trTx"><b>${esc(t.name)}</b><small>${range}${days ? ` · ${days}일` : ''}${ps.length ? ` · 사진 ${ps.length}장` : ''}${stopN ? ` · 장소 ${stopN}곳` : ''}</small>${regs.length ? `<small>${esc(regs.slice(0, 4).join(' · '))}${regs.length > 4 ? ' 외 ' + (regs.length - 4) : ''}</small>` : ''}</span>${dd ? `<span class="trDd">${dd}</span>` : ''}</button>
+   ${twin ? `<small class="trTwin">"${esc(twin.t.name)}"과 같은 날짜가 있어요 · 합칠 수 있어요 <a href="#" class="twinOk" data-a="${t.id}" data-b="${twin.t.id}">확인했어요 ✕</a></small>` : ''}</div>`;
+}
 function renderTrips(el) {
   if (filterTrip && tab !== 'plan') return renderTripDetail(el);
   const cards = trips.map(t => ({ t, ps: tripPhotos(t.id) }))
@@ -4413,21 +4686,14 @@ function renderTrips(el) {
     }).join('') : `<div class="hint" style="margin-bottom:6px">가고 싶은 곳을 날짜별 일정으로 짜 보세요.</div>`) + `<button class="btn" id="newPlan" style="width:100%;margin:8px 0 12px">여행 계획 짜기${entitled ? '' : CROWN}</button>` : '';
   const adj = adjacentTrips(cards);
   const adjHTML = adj ? `<div class="adjCard"><b>이어진 여행 같아요. 합칠까요?</b><small>"${esc(adj.a.name)}"과 "${esc(adj.b.name)}"은 ${esc(adj.sido)}에서 하루 안에 이어져요</small><div class="row"><button class="mini" id="adjNo">그대로 두기</button><span class="sp"></span><button class="mini pri" id="adjYes">합치기</button></div></div>` : '';
+  const emptyHTML = !photos.length ? `<div class="empty">아직 여행이 없어요.<br>사진을 추가하면서 여행을 만들 수 있어요.<br><button type="button" class="btn" id="emptyAdd" style="margin-top:12px;width:100%">사진 올리기</button></div>`
+    : loose ? `<div class="empty">여행으로 묶지 않은 사진이 ${photos.filter(p => !p.tripId).length}장 있어요<br><button type="button" class="btn" id="emptyGroup" style="margin-top:12px;width:100%">자동으로 여행 묶기</button></div>`
+    : `<div class="empty">아직 여행이 없어요.<br>위쪽 <b>+ 새 여행 만들기</b>로 만들 수 있어요.</div>`;
+  let curMonth = null;
+  const cardsHTML = cards.map(c => { const m = monthOf(c.ps, c.t), head = m !== curMonth ? (curMonth = m, `<div class="trMonth">${m}</div>`) : ''; return head + tripCardHTML(c, cards); }).join('');
   const tripsHTML = `<div class="pgT">우리의 기록</div>` + adjHTML + `<button class="btn ghost" id="newTrip" style="width:100%;margin-bottom:8px">+ 새 여행 만들기</button>` +
-    (loose && cards.length ? `<button class="btn" id="autoTrip" style="width:100%;margin-bottom:8px">여행 자동 묶기 (여행 없는 사진 ${loose}장)</button>` : '') +
-    (cards.length ? cards.map(({ t, ps }) => {
-      const first = ps[0], last = ps[ps.length - 1];
-      const days = new Set(ps.map(p => dayKey(p.takenAt))).size, regs = regionNames(ps);
-      const twin = ps.length && cards.find(c => c.t !== t && c.ps.length && daysOverlap(first.takenAt, last.takenAt, c.ps[0].takenAt, c.ps[c.ps.length - 1].takenAt) && !twinSeen(t.id, c.t.id));   // 같은 날짜가 겹치고 아직 확인하지 않은 다른 여행
-      const range = !ps.length ? '사진 없음' : dayKey(first.takenAt) === dayKey(last.takenAt) ? fmtDay(first.takenAt) : `${fmtDay(first.takenAt)} ~ ${fmtDay(last.takenAt)}`;
-      return `<div class="item" data-trip="${t.id}">${first ? `<img loading="lazy" decoding="async" src="${urlOf(first, 'thumb')}">` : '<img>'}
-        <div><b>${esc(t.name)}</b><small>${range}${days ? ` · ${days}일` : ''}${ps.length ? ` · 사진 ${ps.length}장` : ''}</small>
-        ${regs.length ? `<small>${esc(regs.slice(0, 4).join(' · '))}${regs.length > 4 ? ' 외 ' + (regs.length - 4) : ''}</small>` : ''}
-        ${(() => { const r = reviewStats(t); return r.n ? `<small style="color:#e09a00">★ ${r.avg.toFixed(1)} · 후기 ${r.n}개</small>` : ''; })()}
-        ${twin ? `<small style="color:#d98200">"${esc(twin.t.name)}"과 같은 날짜가 있어요 · 합칠 수 있어요 <a href="#" class="twinOk" data-a="${t.id}" data-b="${twin.t.id}" style="margin-left:6px;white-space:nowrap">확인했어요 ✕</a></small>` : ''}</div></div>`;
-    }).join('') : !photos.length ? `<div class="empty">아직 여행이 없어요.<br>사진을 추가하면서 여행을 만들 수 있어요.<br><button type="button" class="btn" id="emptyAdd" style="margin-top:12px;width:100%">사진 올리기</button></div>`
-      : loose ? `<div class="empty">여행으로 묶지 않은 사진이 ${photos.filter(p => !p.tripId).length}장 있어요<br><button type="button" class="btn" id="emptyGroup" style="margin-top:12px;width:100%">자동으로 여행 묶기</button></div>`
-      : `<div class="empty">아직 여행이 없어요.<br>위쪽 <b>+ 새 여행 만들기</b>로 만들 수 있어요.</div>`);
+    (loose && cards.length ? `<div class="trLoose"><span>기록으로 묶지 않은 사진 <b>${loose}장</b></span><button type="button" class="mini pri" id="autoTrip">자동 묶기</button></div>` : '') +
+    (cards.length ? cardsHTML : emptyHTML);
   el.innerHTML = tab === 'plan' ? courseSeg(planView) + (planView === 'check' ? checklistHTML() : planHTML + (wishHTML || `<div class="empty">아직 담아 둔 곳이 없어요.<br>${IS_IOS_APP ? '지도에서 가고 싶은 지역을 눌러 담아 보세요.' : '맞춤 코스에서 마음에 드는 장소를 "가고 싶은 곳에 담기"로 담아 보세요.'}</div>`)) : recordsPage(tripsHTML);
   if (IS_IOS_APP && tab === 'plan') {   // 커뮤니티 입구 (웹은 맞춤 코스 화면 아래에 있어요)
     el.insertAdjacentHTML('beforeend', '<button type="button" class="dLink crToComm" data-go="comm"><b>커뮤니티</b><small>다른 사람들이 올린 코스와 글을 구경해 보세요</small></button>');
@@ -4436,7 +4702,7 @@ function renderTrips(el) {
   if (tab === 'plan') { bindSeg(el); if (planView === 'check') bindChecklist(el); } else bindRecords(el);
   if ($('#autoTrip')) $('#autoTrip').onclick = groupExisting;
   if ($('#emptyGroup')) $('#emptyGroup').onclick = groupExisting;
-  if ($('#emptyAdd')) $('#emptyAdd').onclick = () => $('#tabAdd').click();
+  if ($('#emptyAdd')) $('#emptyAdd').onclick = () => $('#file').click();
   if ($('#adjYes')) $('#adjYes').onclick = () => openMergeTrip(adj.a, adj.b.id);
   if ($('#adjNo')) $('#adjNo').onclick = () => { twinMark(adj.a.id, adj.b.id); renderPanel(); };
   el.querySelectorAll('.twinOk').forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); twinMark(a.dataset.a, a.dataset.b); renderPanel(); });   // 확인했으면 안내를 숨긴다
@@ -4450,11 +4716,12 @@ function renderTrips(el) {
 // ---------- 기록 탭: 여행별 / 월별 / 장소별 ----------
 let recView = 'trips';
 function recordsPage(tripsHTML) {
-  const chips = `<div class="seg3" role="tablist">${[['trips', '여행별'], ['month', '월별'], ['place', '장소별'], ['rate', '별점']].map(([k, l]) => `<button type="button" class="${k === recView ? 'on' : ''}" data-rv2="${k}" aria-pressed="${k === recView}">${l}</button>`).join('')}</div>`;
+  if (recView === 'rate') recView = 'trips';   // 별점 화면은 없어졌어요
+  const chips = `<div class="seg3" role="tablist">${[['trips', '여행별'], ['month', '사진 전체'], ['place', '장소별']].map(([k, l]) => `<button type="button" class="${k === recView ? 'on' : ''}" data-rv2="${k}" aria-pressed="${k === recView}">${l}</button>`).join('')}</div>`;
   if (recView === 'trips') return tripsHTML.replace('<div class="pgT">우리의 기록</div>', '<div class="pgT">우리의 기록</div>' + chips);
   const head = '<div class="pgT">우리의 기록</div>' + chips;
   if (recView === 'rate') return head + ratedPlacesHTML();
-  if (!photos.length) return head + '<div class="empty">아직 사진이 없어요.<br>가운데 ＋ 버튼으로 첫 사진을 올려 보세요.</div>';
+  if (!photos.length) return head + '<div class="empty">아직 사진이 없어요.<br>아래 ＋ 사진 추가 버튼으로 첫 사진을 올려 보세요.</div>';
   if (recView === 'month') {
     const by = new Map();
     [...photos].filter(p => p.takenAt).sort((a, b) => b.takenAt - a.takenAt).forEach(p => { const d = new Date(p.takenAt), k = `${d.getFullYear()}년 ${d.getMonth() + 1}월`; if (!by.has(k)) by.set(k, []); by.get(k).push(p); });
@@ -4493,23 +4760,73 @@ function stopTime(st) {   // 한 줄로 합쳐진 장소는 "오후 1:00~7:20"�
   const ap = a.split(' ')[0], bp = b.split(' ')[0];
   return `${a}~${ap === bp ? b.slice(bp.length + 1) : b}`;
 }
+const tripSido = list => { const p = list.find(x => x.lat != null), r = p && regionOf(p.lat, p.lon); return r ? r.sido : ''; };
+function openMemo(t) {   // 한 줄 메모: 별점 없이 글 한 줄 (이미 남긴 별점은 지우지 않고 보이지만 않아요)
+  if (!requireAccount('edit')) return;
+  const mine = (t.reviews || {})[me.idx] || null, body = $('#grpBody');
+  body.innerHTML = `<b>"${esc(t.name)}" 한 줄 메모</b>
+   <div class="hint">${esc(cfg.names[me.idx] || '나')}님의 한 줄이에요. 다른 사람도 각자 남길 수 있어요.</div>
+   <input type="text" id="mmText" maxlength="80" placeholder="예: 조식이 최고였어요" value="${esc(mine ? mine.t || '' : '')}" aria-label="한 줄 메모">
+   <div class="row">${mine && mine.t ? '<button class="btn danger" id="mmDel">지우기</button>' : ''}<span class="sp"></span><button class="btn ghost" id="mmCancel">취소</button><button class="btn" id="mmSave">저장</button></div>`;
+  const fail = e => tell(/reviews/.test(e.message) ? '메모를 저장하려면 서버 설정(SQL)을 한 번 해야 해요.\n함께일지도 폴더의 supabase-update-7.sql 을 Supabase에서 실행해 주세요.' : e.message);
+  const put = async txt => {
+    try { if (!txt && !(mine && mine.s >= 1)) await saveReview(t, me.idx, null); else await saveReview(t, me.idx, { s: mine ? mine.s || 0 : 0, t: txt, at: new Date().toISOString() }); } catch (e) { return fail(e); }
+    $('#grp').close(); toast(txt ? '메모를 저장했어요' : '메모를 지웠어요'); renderPanel();
+  };
+  $('#mmCancel').onclick = () => $('#grp').close();
+  $('#mmSave').onclick = () => put($('#mmText').value.trim());
+  $('#mmText').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); put($('#mmText').value.trim()); } };
+  if ($('#mmDel')) $('#mmDel').onclick = () => put('');
+  $('#grp').showModal(); $('#mmText').focus();
+}
+function openShareTrip(t, days) {   // 기록한 하루를 익명 코스로 올려요: 하루와 장소를 고르고, 위치는 대략(약 100m)으로만
+  if (!requireAccount('edit')) return;
+  const ds = days.filter(d => d.stops.length >= 3), body = $('#grpBody');
+  const nameOf = st => String(st.label || placeLabel(st.photos[0]) || '장소').slice(0, 60);
+  const timeOf = st => { const x = st.photos.map(p => p.takenAt).filter(Boolean); return x.length ? fmtTime(Math.min(...x)) : ''; };
+  let di = 0;
+  const listHTML = () => ds[di].stops.map((st, i) => `<label class="shRowCk"><input type="checkbox" data-i="${i}" ${i < 8 ? 'checked' : ''}><span class="num" style="background:${ds[di].color}">${i + 1}</span><span>${esc(nameOf(st))}<small>${timeOf(st)}</small></span></label>`).join('');
+  body.innerHTML = `<b>코스로 올리기</b>
+   <div class="hint">다른 커플에게 추천 코스로 올려요. 익명이라 이름·사진·커플 정보는 올라가지 않아요. 장소 이름과 <b>대략 100m 안의 위치</b>, 순서, 소요 시간이 공유돼요. 집이나 숙소처럼 알려지고 싶지 않은 곳은 빼 주세요.</div>
+   ${ds.length > 1 ? `<select id="shDay" aria-label="올릴 날">${ds.map((d, i) => `<option value="${i}">Day ${d.idx + 1} · ${fmtDay(d.photos[0].takenAt)} (${d.stops.length}곳)</option>`).join('')}</select>` : `<div class="hint">Day ${ds[0].idx + 1} · ${fmtDay(ds[0].photos[0].takenAt)}</div>`}
+   <div id="shList" class="shList">${listHTML()}</div>
+   <div class="hint" id="shCount"></div>
+   <input type="text" id="shBlurb" maxlength="80" placeholder="한 줄 소개 (선택) 예: 노을이 예쁜 코스예요" aria-label="한 줄 소개">
+   <div class="row"><span class="sp"></span><button class="btn ghost" id="shCancel">취소</button><button class="btn" id="shGo">올리기</button></div>`;
+  const picked = () => [...body.querySelectorAll('#shList input:checked')].map(x => ds[di].stops[+x.dataset.i]);
+  const count = () => { const n = picked().length, ok = n >= 3 && n <= 8; $('#shCount').textContent = `${n}곳 선택 (3~8곳)`; $('#shCount').style.color = ok ? '' : '#c33'; $('#shGo').disabled = !ok; };
+  body.addEventListener('change', count); count();
+  if ($('#shDay')) $('#shDay').onchange = e => { di = +e.target.value; $('#shList').innerHTML = listHTML(); count(); };
+  $('#shCancel').onclick = () => $('#grp').close();
+  $('#shGo').onclick = async () => {
+    const sel = picked(), p0 = sel[0].photos[0], r = regionOf(p0.lat, p0.lon);
+    if (!r) return toast('지역을 알 수 없는 장소예요');
+    const ts = sel.flatMap(st => st.photos.map(p => p.takenAt)).filter(Boolean), total = ts.length ? Math.max(0, Math.min(1440, Math.round((Math.max(...ts) - Math.min(...ts)) / 60000))) : 0;
+    const stops = sel.map(st => { const q = st.photos[0]; return { name: nameOf(st), lat: +q.lat.toFixed(3), lon: +q.lon.toFixed(3), cat: 'walk', desc: '', addr: '' }; });
+    try { must(await sb.rpc('share_course', { p_sido: r.sido, p_area: r.name, p_blurb: $('#shBlurb').value.trim().slice(0, 80), p_stops: stops, p_total: total, p_travel: 0 })); }
+    catch (e) { return tell(SQL21RE.test(e.message || '') ? SQL21 : (e.message || '올리지 못했어요')); }
+    $('#grp').close(); cm.loaded = false; toast('올렸어요 💞 코스 탭의 커뮤니티에서 볼 수 있어요', 2800);
+  };
+  $('#grp').showModal();
+}
 function renderTripDetail(el) {
   const t = trips.find(x => x.id === filterTrip);
   if (!t) { filterTrip = ''; return renderTrips(el); }
   const list = visible(), days = buildItinerary(list);
   const stopCount = days.reduce((n, d) => n + d.stops.length, 0), regs = regionNames(list);
   const first = list[0], lastP = list[list.length - 1];
-  // 순서: 사진(가로로 넘겨요) → 제목·날짜·장소 → 후기 → 일정(Day) → 지도에서 경로 보기. 이름 바꾸기·나누기·합치기·삭제는 제목 옆 ⋯ 메뉴
+  // 순서: 사진(가로로 넘겨요) → 제목·D+ → 날짜·지역 → 버튼 2개 → 한 줄 메모 → 코스로 올리기 → 일정(Day). 이름 바꾸기·나누기·합치기·삭제는 제목 옆 ⋯ 메뉴
+  const dd = cfg.anniv && first && first.takenAt ? ddLabel(dNum(dayKey(first.takenAt))) : '', sido = tripSido(list);
   let h = `<button class="mini" id="tripBack">← 전체 여행</button>
-   ${list.length ? `<div class="tdGal" role="list" aria-label="여행 사진">${list.map(p => `<img role="listitem" loading="lazy" decoding="async" data-gid="${esc(p.id)}" src="${esc(urlOf(p, 'thumb'))}" alt="${esc(placeLabel(p))}">`).join('')}</div>` : ''}
-   <div class="tripHead"><h3>${esc(t.name)}</h3><button type="button" class="mini tdMenuBtn" id="tripMenu" aria-label="여행 메뉴" aria-haspopup="dialog">⋯</button></div>
-   <div class="hint">${list.length ? `${first && fmtDay(first.takenAt)}${days.length > 1 ? ' ~ ' + fmtDay(lastP.takenAt) : ''} · ${days.length}일 · 사진 ${list.length}장 · ${stopCount}곳` : '아직 사진이 없어요'}${regs.length ? `<br>${esc(regs.join(' · '))}` : ''}</div>`;
-  const rv = reviewStats(t);
-  h += `<div class="statH">후기${rv.n ? ` <small style="font-weight:500;color:#e09a00">★ ${rv.avg.toFixed(1)} · ${rv.n}명</small>` : ''}</div>` +
-    (rv.rs.length ? rv.rs.map(r => `<div class="rvrow ${r.idx === me.idx ? 'me' : ''}">${adot(r.idx)}<div class="tx"><b>${esc(cfg.names[r.idx] || '멤버')}</b> <span class="st">${starsText(r.s)}</span>${r.t ? `<div>${esc(r.t)}</div>` : ''}</div>${r.idx !== me.idx && r.t ? `<button class="rp" data-rv="${r.idx}" title="신고" aria-label="신고">⚑</button>` : ''}</div>`).join('')
-      : `<div class="hint">아직 후기가 없어요. 다녀온 소감을 남겨 보세요.</div>`) +
-    `<button class="btn ghost" id="tripReview" style="margin:8px 0 2px;width:100%">${(t.reviews || {})[me.idx] ? '내 후기 고치기' : '내 후기 남기기'}</button>`;
-  h += `<div class="tdTL"><b>일정</b>${list.length ? '<button type="button" class="btn ghost" id="tripMapBtn">지도에서 경로 보기</button>' : ''}</div>`;
+   ${list.length ? `<div class="tdGal" role="list" aria-label="여행 사진">${list.map(p => `<button type="button" class="tdPh" role="listitem" data-gid="${esc(p.id)}" aria-label="${esc(placeLabel(p) || '사진')} 크게 보기"><img loading="lazy" decoding="async" src="${esc(urlOf(p, 'thumb'))}" alt=""></button>`).join('')}</div>` : ''}
+   <div class="tripHead"><h3>${esc(t.name)}</h3>${dd ? `<span class="tdDd">${dd}</span>` : ''}<button type="button" class="mini tdMenuBtn" id="tripMenu" aria-label="여행 메뉴" aria-haspopup="dialog">⋯</button></div>
+   <div class="hint">${list.length ? `${first && fmtDay(first.takenAt)}${days.length > 1 ? ' ~ ' + fmtDay(lastP.takenAt) : ''} · ${days.length}일 · 사진 ${list.length}장 · ${stopCount}곳` : '아직 사진이 없어요'}${regs.length ? `<br>${esc(regs.join(' · '))}` : ''}</div>
+   ${list.length ? `<div class="tdActs"><button type="button" class="btn ghost" id="tripMapBtn">지도에서 보기</button><button type="button" class="btn" id="tripCourseBtn">${IS_IOS_APP ? '근처 코스 구경하기' : '근처 새 코스 받기'}</button></div>` : ''}`;
+  const memos = cfg.names.map((n, i) => ({ i, n, txt: ((t.reviews || {})[i] || {}).t || '' })).filter(m => !(idxUser[m.i] && blocked.has(idxUser[m.i])));
+  h += `<div class="statH">한 줄 메모</div><div class="tdMemo">` + memos.map(m => `<div class="mmRow ${m.i === me.idx ? 'me' : ''}">${adot(m.i)}<div class="tx"><b>${esc(m.n || '멤버')}</b>${m.txt ? `<div>${esc(m.txt)}</div>` : '<div class="mmEmpty">아직 안 썼어요</div>'}</div>${m.i === me.idx ? `<button type="button" class="mini mmEdit">${m.txt ? '고치기' : '쓰기'}</button>` : m.txt ? `<button class="rp" data-rv="${m.i}" title="신고" aria-label="신고">⚑</button>` : ''}</div>`).join('') + '</div>';
+  const shareDays = days.filter(d => d.stops.length >= 3);
+  if (shareDays.length) h += `<button type="button" class="btn ghost" id="tripShareBtn" style="width:100%;margin:10px 0 2px">코스로 올리기</button><div class="hint">기록한 장소를 다른 커플에게 추천 코스로 올려요. 사진은 올라가지 않아요.</div>`;
+  h += `<div class="tdTL"><b>일정</b></div>`;
   const stopById = new Map();
   days.forEach(d => {
     const dn = dNum(d.key);
@@ -4518,19 +4835,21 @@ function renderTripDetail(el) {
       const p0 = st.photos[0]; stopById.set(p0.id, st);
       h += `<div class="stop" data-id="${p0.id}"><span class="num" style="background:${d.color}">${st.n}</span>
         <div><b class="stName">${esc(st.label || placeLabel(p0))}</b><button type="button" class="stEdit" aria-label="장소 이름 고치기">✎</button><small>${stopTime(st)} · 사진 ${st.photos.length}장</small>
-        ${p0.note ? `<small>${esc(p0.note)}</small>` : ''}</div><img loading="lazy" decoding="async" src="${urlOf(p0, 'thumb')}"></div>`;
+        ${p0.note ? `<small>${esc(p0.note)}</small>` : ''}</div><button type="button" class="stPh" aria-label="${esc(st.label || placeLabel(p0))} 사진 보기"><img loading="lazy" decoding="async" src="${urlOf(p0, 'thumb')}" alt=""></button></div>`;
     });
     const noLoc = d.photos.filter(p => p.lat == null);
     if (noLoc.length) h += `<div class="hint" style="margin:4px 8px">위치 없는 사진 ${noLoc.length}장</div>` + noLoc.map(itemHTML).join('');
   });
   el.innerHTML = h;
-  el.querySelectorAll('.tdGal img').forEach(x => x.onclick = () => focusPhoto(x.dataset.gid, list));
+  el.querySelectorAll('.tdGal .tdPh').forEach(x => x.onclick = () => focusPhoto(x.dataset.gid, list));
   if ($('#tripMapBtn')) $('#tripMapBtn').onclick = () => showTripOnMap(t.id);
-  $('#tripReview').onclick = () => openReview(t);
+  if ($('#tripCourseBtn')) $('#tripCourseBtn').onclick = () => { filterTrip = ''; goCourse(sido); };
+  if ($('#panel .mmEdit')) $('#panel .mmEdit').onclick = () => openMemo(t);
+  if ($('#tripShareBtn')) $('#tripShareBtn').onclick = () => openShareTrip(t, days);
   el.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { const i = +b.dataset.rv, r = (t.reviews || {})[i] || {}; openReport({ type: 'review', id: t.id, userId: idxUser[i], preview: r.t || '', snapshot: { trip: t.name, name: cfg.names[i] || '', stars: r.s, text: r.t || '' } }); });
   $('#tripBack').onclick = clearTripView;
   $('#tripMenu').onclick = () => openSheet([
-    { icon: '🖼', label: '지도 이미지 만들기', sub: '이 여행을 이미지로 저장·공유해요', run: () => openShare({ tripId: t.id }) },
+    ...(FEATURES.shareMap ? [{ icon: '🖼', label: '지도 이미지 만들기', sub: '이 여행을 이미지로 저장·공유해요', run: () => openShare({ tripId: t.id }) }] : []),
     { icon: '✏️', label: '이름 바꾸기', run: async () => { if (!requireAccount('edit')) return; const n = await askPrompt('여행 이름', t.name); if (n && n.trim()) { await DB.put('trips', { id: t.id, name: n.trim() }); await reload(); } } },
     { icon: '✂️', label: '여행 나누기', sub: '날짜나 지역으로 여러 여행으로 나눠요', run: () => splitTripDialog(t) },
     { icon: '🔗', label: '다른 여행과 합치기', sub: '이 여행의 사진을 다른 여행으로 옮겨요', run: () => openMergeTrip(t) },
@@ -4540,7 +4859,7 @@ function renderTripDetail(el) {
       await DB.del('trips', t.id); filterTrip = ''; await reload(); fitAll();
     } }
   ], '여행 메뉴');
-  el.querySelectorAll('.stop').forEach(x => x.onclick = () => { const st = stopById.get(x.dataset.id); focusPhoto(x.dataset.id, st && st.photos); });
+  el.querySelectorAll('.stop').forEach(x => x.addEventListener('click', () => { const st = stopById.get(x.dataset.id); focusPhoto(x.dataset.id, st && st.photos); }));   // 키보드는 안의 사진 버튼으로 같은 곳에 가요
   el.querySelectorAll('.stop .stEdit').forEach(btn => btn.onclick = e => {   // ✎ 를 누르면 그 자리에서 이름을 고쳐요. 저장하면 같은 자리(묶인) 사진 모두에 적용돼요
     e.stopPropagation(); if (!requireAccount('edit')) return;
     const row = btn.closest('.stop'), st = stopById.get(row.dataset.id), b = row.querySelector('.stName'); if (!st || !b || row.querySelector('.stIn')) return;
@@ -5767,8 +6086,10 @@ async function handleFiles(files) {
     $('#uNew').style.display = e.target.value === '__new' ? '' : 'none';
     $('#uGrpRow').hidden = phase !== 'ready' || e.target.value !== '' || items.filter(x => x.state === 'ready').length < 2;
     if (e.target.value === '__auto') applyAuto();
-    else { items.forEach(x => { x.grp = null; }); if ($('#uGrpInfo')) $('#uGrpInfo').textContent = ''; }   // 자동 묶기를 끄면 여행 하나(또는 없음)로
+    else { items.forEach(x => { x.grp = null; }); dialogGrouped = false; }   // 자동 묶기를 끄면 여행 하나(또는 없음)로
+    preview();
   };
+  $('#uNew').oninput = () => preview();
   $('#upload').oncancel = e => { if (uploading) e.preventDefault(); };   // 올리는 중에는 Esc로 닫히지 않게
   $('#upload').onclose = () => { if (phase === 'prep') aborted = true; };
   $('#uCancel').onclick = () => { aborted = true; $('#upload').close(); items.forEach(x => x.url && URL.revokeObjectURL(x.url)); };
@@ -5783,7 +6104,31 @@ async function handleFiles(files) {
       (x.url ? `<span class="tag">${x.lat != null ? '📍' : '위치없음'}${x.dup ? ' · 중복?' : ''}</span>` : '');
   };
   const count = () => items.filter(x => x.include && x.state === 'ready').length;
-  const updateGo = () => { const n = count(); $('#uGo').textContent = n ? `${n}장 올리기` : '올릴 사진이 없어요'; $('#uGo').disabled = !n; };
+  const updateGo = () => { const n = count(); $('#uGo').textContent = n ? `${n}장 올리기` : '올릴 사진이 없어요'; $('#uGo').disabled = !n; if (phase === 'ready') preview(); };
+  // "이렇게 기록할게요": 올릴 사진이 어느 기록으로 가는지 (새 기록 / 있는 기록에 더하기, 날짜·D+·장수)를 늘 보여 줘요
+  let dialogGrouped = false;
+  const mdU = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  const firstT = l => l.map(x => x.takenAt).filter(Boolean).sort((a, b) => a - b)[0], lastT = l => l.map(x => x.takenAt).filter(Boolean).sort((a, b) => b - a)[0];
+  const rangeU = l => { const a = firstT(l), b = lastT(l); return !a ? '날짜 없음' : dayKey(a) === dayKey(b) ? mdU(a) : `${mdU(a)} ~ ${mdU(b)}`; };
+  const previewRows = () => {
+    const ready = items.filter(x => x.include && x.state === 'ready'), sel = $('#uTrip').value, grps = new Map();
+    ready.forEach(x => { if (x.grp) { if (!grps.has(x.grp)) grps.set(x.grp, []); grps.get(x.grp).push(x); } });
+    const rows = [...grps].map(([g, l]) => ({ kind: g.target === 'new' ? '새 기록' : '있는 기록에 더하기', name: g.name, list: l }));
+    const rest = ready.filter(x => !x.grp);
+    if (rest.length) {
+      if (sel === '__new') rows.push({ kind: '새 기록', name: $('#uNew').value.trim() || '이름 없는 여행', list: rest });
+      else if (sel && sel !== '__auto') { const t = trips.find(tt => tt.id === sel); rows.push({ kind: '있는 기록에 더하기', name: t ? t.name : '여행', list: rest }); }
+      else rows.push({ kind: '기록으로 묶지 않아요', name: '', list: rest });
+    }
+    return rows;
+  };
+  const preview = () => {
+    const box = $('#uGrpInfo'); if (!box || phase !== 'ready') return;
+    const rows = previewRows();
+    box.innerHTML = rows.length ? `<b>이렇게 기록할게요</b>` + rows.map(r => { const a = firstT(r.list), dd = cfg.anniv && a ? ddLabel(dNum(dayKey(a))) : ''; return `<div class="uPrevRow"><span class="uPrevKind">${r.kind}</span>${r.name ? `<b>${esc(r.name)}</b>` : ''}<small>${rangeU(r.list)}${dd ? ' · ' + dd : ''} · 사진 ${r.list.length}장</small></div>`; }).join('') + `<div class="uPrevAct"><button type="button" class="mini" id="uPrevChange">바꾸기</button>${dialogGrouped ? ' <a href="#" id="uGrpUndo">되돌리기</a>' : ''}</div>` : '';
+    if ($('#uPrevChange')) $('#uPrevChange').onclick = () => { if (items.some(x => x.grp)) $('#uGrpBtn').onclick(); else $('#uTrip').focus(); };
+    if ($('#uGrpUndo')) $('#uGrpUndo').onclick = ev => { ev.preventDefault(); items.forEach(x => { x.grp = null; }); dialogGrouped = false; $('#uTrip').disabled = false; preview(); };
+  };
 
   // 1) 준비: 위치·촬영 시각 읽기 + 큰 사진/작은 사진 만들기 (한 번에 2장씩)
   const existingMap = new Map(photos.map(p => [sigOf(p), p])), existing = new Set(existingMap.keys());
@@ -5846,14 +6191,14 @@ async function handleFiles(files) {
     const plan = autoPlan(); items.forEach(x => { x.grp = null; });
     plan.forEach(g => { const grp = { name: g.name, target: g.target, tidP: null }; g.photos.forEach(x => { x.grp = grp; }); });
     $('#uNew').style.display = 'none';
-    $('#uGrpInfo').innerHTML = plan.length ? `${plan.length}개 여행으로 묶여요: ${plan.map(g => esc(g.name)).join(' / ')} <a href="#" id="uGrpEdit">고치기</a>` : '';
-    if ($('#uGrpEdit')) $('#uGrpEdit').onclick = ev => { ev.preventDefault(); $('#uGrpBtn').onclick(); };
+    preview();
   };
   { const plan = autoPlan();
     if (plan.length >= 2 && plan.length <= 8 && $('#uTrip').value === '') {
       const opt = document.createElement('option'); opt.value = '__auto'; opt.textContent = `자동으로 여행 묶기 (${plan.length}개)`;
       $('#uTrip').insertBefore(opt, $('#uTrip').firstChild); $('#uTrip').value = '__auto'; $('#uGrpRow').hidden = true; applyAuto();
     } }
+  preview();
   $('#uGrpBtn').onclick = () => {   // 올릴 사진을 날짜·위치로 여행별로 나눠서 올리기
     const cand = items.filter(x => x.include && x.state === 'ready' && !x.replaceOf);
     openGroupDialog({
@@ -5861,9 +6206,7 @@ async function handleFiles(files) {
       onApply: res => {
         cand.forEach(x => { x.grp = null; });
         res.forEach(g => { const grp = { name: g.name, target: g.target, tidP: null }; g.photos.forEach(x => { x.grp = grp; }); });
-        $('#uTrip').disabled = true; $('#uNew').style.display = 'none';
-        $('#uGrpInfo').innerHTML = `여행 ${res.length}개로 묶어서 올려요: ${res.map(g => esc(g.name)).join(', ')} <a href="#" id="uGrpUndo">되돌리기</a>`;
-        $('#uGrpUndo').onclick = ev => { ev.preventDefault(); cand.forEach(x => { x.grp = null; }); $('#uTrip').disabled = false; $('#uGrpInfo').textContent = ''; };
+        $('#uTrip').disabled = true; $('#uNew').style.display = 'none'; dialogGrouped = true; preview();
       }
     });
   };
@@ -6323,27 +6666,36 @@ function openGroups() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // 열릴 때 첫 칸에 자동으로 생기는 테두리를 없앤다
 }
 $('#grpBtn').onclick = openGroups;
-$('header h1').onclick = () => { if (matchMedia('(max-width:760px)').matches && me) openMore(); };   // 폰: 📍를 누르면 설정
 
 // ---------- 로그인 / 커플 연결 ----------
+(function () {   // 로그인 같은 전체 화면이 떠 있는 동안 뒤쪽 헤더·본문·탭은 눌리지도 읽히지도 않게 (화면을 닫으면 풀려요)
+  const sync = () => { const a = document.getElementById('app'), g = document.getElementById('gate'); if (a && g) a.inert = !g.hidden; };
+  try { new MutationObserver(sync).observe(document.getElementById('gate'), { attributes: true, attributeFilter: ['hidden'] }); sync(); } catch (e) { /* 없어도 동작해요 */ }
+})();
 function gate(html) {
   const g = $('#gate'); g.hidden = false;
   g.innerHTML = `<div class="gbox">${html.includes('gbrand') ? '' : '<img class="gmini" src="icon-192.png" alt="">'}${html}<div class="ver">버전 ${APP_VERSION}</div></div>`;
 }
-const errKo = m => ({
-  'Invalid login credentials': '이메일 또는 비밀번호가 맞지 않아요.',
-  'User already registered': '이미 가입된 이메일이에요. 로그인해 주세요.',
-  'Email not confirmed': '이메일 인증이 아직 안 됐어요. 받은 메일함을 확인해 주세요.'
-}[m] || m);
+const errKo = m => {   // 서버가 영어로 준 오류도 한국어로
+  const T = { 'Invalid login credentials': '이메일 또는 비밀번호가 맞지 않아요.', 'User already registered': '이미 가입된 이메일이에요. 로그인해 주세요.', 'Email not confirmed': '이메일 인증이 아직 안 됐어요. 받은 메일함을 확인해 주세요.' };
+  if (T[m]) return T[m];
+  const x = String(m || '');
+  if (/[가-힣]/.test(x)) return x;
+  if (/rate limit|too many/i.test(x)) return '요청이 너무 많았어요. 잠시 뒤에 다시 시도해 주세요.';
+  if (/password/i.test(x)) return '비밀번호를 확인해 주세요. 6자 이상이어야 해요.';
+  if (/email|address/i.test(x)) return '이메일 주소를 확인해 주세요.';
+  if (/fetch|network|failed|load/i.test(x)) return '인터넷 연결을 확인하고 다시 시도해 주세요.';
+  return '처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요.';
+};
 
 function showLogin(msg = '') {
   const remember = localStorage.getItem('remember') !== '0';
   gate(`<div class="gbrand"><img src="icon-192.png" alt=""><h1 class="gtitle">함께할지도</h1><p class="gtag">함께 채워 가는 우리만의 여행 지도</p></div>
-   ${pendingJoin() ? '<div class="hint" style="background:#fff3d6;border-radius:var(--r-inner);padding:8px 10px;color:#7a5a00">초대를 받았어요! 로그인하거나 가입하면 바로 참여할 수 있어요.</div>' : ''}
-   <input type="email" id="gEmail" placeholder="이메일" autocomplete="email" value="${esc(localStorage.getItem('lastEmail') || '')}">
-   <input type="password" id="gPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+   ${pendingJoin() ? `<div class="hint" style="background:#fff3d6;border-radius:var(--r-inner);padding:8px 10px;color:#7a5a00">초대를 받았어요! 로그인하거나 가입하면 바로 참여할 수 있어요.${IOS_WEB_INVITE ? `<br><br>📱 아이폰 앱을 쓰신다면 <a href="${IOS_STORE_URL}" style="color:#7a5a00;font-weight:700">App Store에서 앱 받기</a><br>앱에서는 로그인한 뒤 "초대 코드로 참여해요" 칸에 이 코드를 입력하세요: <b>${esc(pendingJoin())}</b>` : ''}</div>` : ''}
+   <label for="gEmail" class="srOnly">이메일</label><input type="email" id="gEmail" placeholder="이메일" autocomplete="email" value="${esc(localStorage.getItem('lastEmail') || '')}">
+   <label for="gPw" class="srOnly">비밀번호 (6자 이상)</label><input type="password" id="gPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
    <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gRemember" ${remember ? 'checked' : ''} style="width:auto;margin:0"> 이 기기에서 로그인 유지</label>
-   <div class="hint" id="gMsg" style="color:#c33">${esc(msg)}</div>
+   <div class="hint" id="gMsg" role="alert" style="color:#b42318">${esc(msg)}</div>
    <button class="btn" id="gLogin">로그인</button>
    <button class="btn ghost" id="gDemo" type="button">가입 전에 샘플 지도 둘러보기</button>
    <div style="text-align:center;color:var(--sub)">처음이에요? <button id="gSignup" style="border:0;background:none;color:var(--pink);font-weight:700;cursor:pointer;padding:4px">가입하기</button></div>
@@ -6355,7 +6707,8 @@ function showLogin(msg = '') {
     localStorage.setItem('lastEmail', c.email);
     return c;
   };
-  const fail = m => { $('#gMsg').style.color = '#c33'; $('#gMsg').textContent = errKo(m); };
+  const fail = m => { $('#gMsg').style.color = '#b42318'; $('#gMsg').textContent = errKo(m); ['#gEmail', '#gPw'].forEach(i => $(i).setAttribute('aria-invalid', 'true')); };
+  ['#gEmail', '#gPw'].forEach(i => $(i).addEventListener('input', () => $(i).removeAttribute('aria-invalid')));
   $('#gLogin').onclick = async () => {
     const { data, error } = await sb.auth.signInWithPassword(creds());
     if (error) return fail(error.message);
@@ -6391,7 +6744,7 @@ function showLogin(msg = '') {
 function showForgot(email = '') {
   gate(`<h2>비밀번호 찾기</h2>
    <div class="hint">가입한 이메일로 비밀번호를 새로 정하는 링크를 보내요.</div>
-   <input type="email" id="fEmail" placeholder="가입한 이메일" autocomplete="email" value="${esc(email)}">
+   <label for="fEmail" class="srOnly">가입한 이메일</label><input type="email" id="fEmail" placeholder="가입한 이메일" autocomplete="email" value="${esc(email)}">
    <div class="hint" id="fMsg"></div>
    <button class="btn" id="fSend">재설정 메일 보내기</button>
    <button class="btn ghost" id="fBack">돌아가기</button>`);
@@ -6624,7 +6977,7 @@ async function afterLogin(user) {
   await blocksP;
   applyTheme(couple.kind); renderGroupBtn();   // 모임 종류(연인/친구/가족)에 맞는 색과 문구 (옛 데이터는 연인)
   cfg.names = couple.names; cfg.anniv = couple.anniv || ''; AUTH_COLORS = colorsOf(couple); cfg.events = eventsOf(couple);
-  const extras = Promise.all([loadWishes(), loadPlans(), loadLayouts(), loadChecks(), loadTastes(), loadNotes(), loadRatings()]); extras.catch(() => {});   // 지도를 만드는 동안 가고 싶은 곳·메모 등도 같이 불러 둔다
+  const extras = Promise.all([loadWishes(), loadSaved(), loadPlans(), loadLayouts(), loadChecks(), loadTastes(), loadNotes(), loadRatings()]); extras.catch(() => {});   // 지도를 만드는 동안 가고 싶은 곳·메모 등도 같이 불러 둔다
   await null;   // 한 번 양보해서 요청이 지도 만들기보다 먼저 나가게 한다 (안 그러면 지도를 다 만든 뒤에야 나가요)
   gate('<div class="gbrand"><img src="icon-192.png" alt=""><h1 class="gtitle">함께할지도</h1><p class="gtag">불러오는 중…</p></div>');   // 홈이 준비될 때까지 로고 화면 (지도가 먼저 보였다가 홈으로 바뀌는 깜빡임 방지)
   try { await init(prefetched, extras); } finally { $('#gate').hidden = true; }
@@ -6748,14 +7101,10 @@ async function offerMigration() {
 // ---------- 화면 크기에 따라 자리 정하기 ----------
 // 큰 화면: 거르기(여행·사람)는 왼쪽 패널 맨 위로, 지역 수·지도 전환은 지도 오른쪽 위로. 폰: 예전처럼 헤더(와 설정창)에 둔다.
 const DESKTOP = matchMedia('(min-width:761px)');
-function dock() {
-  if (DESKTOP.matches) {
-    $('#filterRow').append($('#tripFilter'), $('#legend'));
-    $('#mapTools').append($('#mapStat'), $('#modeBtn'));
-  } else {
-    $('header').append($('#legend'), $('#tripFilter'), $('#modeBtn'));
-    $('main').append($('#mapStat'));
-  }
+function dock() {   // 헤더에는 모임 이름·D-day·설정만 있어요. 여행·사람 거르기는 패널 위로, 지도 전환은 지도 도구로
+  $('#filterRow').append($('#tripFilter'), $('#legend'));
+  if (DESKTOP.matches) $('#mapTools').append($('#mapStat'), $('#modeBtn'));
+  else { $('#mapTools').append($('#modeBtn')); $('main').append($('#mapStat')); }
 }
 DESKTOP.addEventListener('change', dock);
 dock();
@@ -6786,7 +7135,6 @@ try { document.fonts.addEventListener('loadingdone', fitHeader); } catch (e) { /
 fitHeader();
 
 // ---------- 이벤트 ----------
-$('#addBtn').onclick = () => $('#file').click();
 loadBiz();   // 사업자 정보 (biz.json)
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-extend]')) openPaywall(); });   // "＋ 30일 연장하기": 이용권이 있어도 결제 안내창을 열어요
 $('#fab').onclick = () => $('#file').click();
@@ -6813,10 +7161,9 @@ function openAddSheet() {   // + 버튼: 사진 추가 / 새 여행 만들기 / 
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };   // 바깥을 누르면 닫혀요 (Esc도 기본으로 닫혀요, 열려 있는 동안 포커스는 시트 안에서만 돌아요)
   dlg.showModal();
 }
-$('#tabAdd').onclick = openAddSheet;
 $('#file').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
 $('#dday').onclick = ddayClick;
-$('#mapStat').onclick = () => { statsFromMap = true; tab = 'stats'; renderPanel(); };   // 지도 오른쪽 위 "9 / 167 지역"을 누르면 지역 목록
+if (FEATURES.stats) { const ms = $('#mapStat'); ms.tabIndex = 0; ms.setAttribute('role', 'button'); ms.onclick = () => { statsFromMap = true; tab = 'stats'; renderPanel(); }; ms.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ms.click(); } }; }   // 지도 오른쪽 위 "9 / 167 지역"을 누르면 지역 목록
 $('#setBtn').onclick = openMore;
 $('#modeBtn').querySelectorAll('button').forEach(x => x.onclick = () => setMapMode(x.dataset.mode));
 $('#tripFilter').onchange = e => { filterTrip = e.target.value; renderMap(); renderPanel(); fitAll(); };
@@ -6857,9 +7204,8 @@ const DEMO_MSG = '샘플 화면에서는 저장되지 않아요.\n가입하면 �
 const ONB = [
   { t: '사진 한 장이 지도 한 칸이 돼요', d: '사진을 올리면 다녀온 곳이 지도에 하나씩 채워져요. 사진 속 촬영 위치를 자동으로 읽어요.',
     art: '<div class="onbPhone"><img src="onb-1.webp" alt="색칠된 한국 지도 위에 사진이 채워진 화면" width="480" height="690"></div>' },
-  { paid: true, t: '둘의 취향으로 데이트 코스를', d: '취향과 날씨를 보고 하루 코스를 짜 드려요. 이동시간, 점심 식당, 길찾기까지 한 번에 보여요.',
-    art: '<div class="onbPhone"><img src="onb-2.webp" alt="맞춤 데이트 코스 시간표 화면" width="480" height="690"></div>',
-    note: '코스 만들기는 이용권(30일)이 있어야 해요. 지도·메모·체크리스트·기록은 계속 무료예요.' },
+  { paid: true, t: '둘의 분위기로 데이트 코스를', d: '분위기와 날씨를 보고 하루 코스를 짜 드려요. 이동시간, 점심 식당, 길찾기까지 한 번에 보여요.',
+    art: '<div class="onbPhone"><img src="onb-2.webp" alt="추천 데이트 코스 시간표 화면" width="480" height="690"></div>' },
   { t: '우리만의 공간이에요', d: '사진과 기록은 우리 둘에게만 보여요. 광고가 없고, 언제든 계정과 사진을 지울 수 있어요.',
     art: '<div class="onbPhone"><img src="onb-3.webp" alt="홈 화면: 채운 지도와 다음 데이트" width="480" height="690"></div>' }
 ];
@@ -6916,7 +7262,7 @@ const DEMO_COPY = {   // 막힌 동작에 맞는 문구: [제목, 설명]
   photo: ['내 사진으로 지도를 채워 보세요', '가입하면 내 사진을 올려서 지도를 한 칸씩 채울 수 있어요.'],
   settings: ['내 이름과 날짜로 바꿔 보세요', '가입하면 이름과 기념일 같은 설정을 내 것으로 바꿀 수 있어요.'],
   invite: ['상대를 초대해 보세요', '가입하면 상대를 초대해서 같이 지도를 채울 수 있어요.'],
-  course: ['우리 취향으로 코스를 만들어 보세요', '가입하고 이용권을 사면 두 사람의 취향으로 데이트 코스를 짜 드려요. 지금 보이는 코스는 샘플이에요.'],
+  course: ['우리 취향으로 코스를 만들어 보세요', '가입하면 우리 날짜와 분위기로 데이트 코스를 짜 드려요. 지금 보이는 코스는 샘플이에요.'],
   community: ['커뮤니티에 참여해 보세요', '가입하면 글과 댓글을 남기고 좋아요를 누를 수 있어요.'],
   edit: ['가입하면 직접 고칠 수 있어요', '샘플은 둘러보기용이라 바꾸거나 지울 수 없어요. 가입하면 내 지도를 만들고 마음대로 고칠 수 있어요.'],
   default: ['가입하면 직접 해 볼 수 있어요', '샘플 화면에서는 저장되지 않아요. 가입하면 내 지도를 만들 수 있어요.']
@@ -6944,7 +7290,7 @@ function demoSignup(kind) {   // 가입 화면으로 (하려던 동작은 기억
 }
 const RESUME = {   // 가입이 끝난 뒤 이어서 할 일 (파일 선택창 등은 이용자가 직접 눌러야 열려서, 버튼 한 번을 거쳐요)
   photo: { msg: '가입 전에 누르셨던 "사진 추가"를 이어서 해 볼까요?', btn: '사진 고르기', run: () => $('#file').click() },
-  course: { msg: '가입 전에 보시던 맞춤 코스를 이어서 볼까요?', btn: '코스 열기', run: () => { tab = 'course'; renderPanel(); } },
+  course: { msg: '가입 전에 보시던 코스를 이어서 볼까요?', btn: '코스 열기', run: () => { tab = 'course'; renderPanel(); } },
   settings: { msg: '가입 전에 누르셨던 설정을 이어서 열까요?', btn: '설정 열기', run: () => openSettings() },
   invite: { msg: '가입 전에 누르셨던 "초대"를 이어서 할까요?', btn: '초대하기', run: () => openInvite() },
   community: { msg: '가입 전에 보시던 커뮤니티를 이어서 볼까요?', btn: '커뮤니티 열기', run: () => { tab = 'comm'; renderPanel(); } }

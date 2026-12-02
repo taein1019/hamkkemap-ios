@@ -9,7 +9,7 @@ export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 export const BANNED = /구글|플레이|안드로이드|Google|Android|이용권|결제|₩|맞춤 코스|데이트 코스/i;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 
-export async function openApp({ ios, dir = ROOT, init, userAgent, query = '' } = {}) {
+export async function openApp({ ios, dir = ROOT, init, userAgent, query = '', viewport } = {}) {
   const base = normalize(dir + sep);
   const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -21,7 +21,7 @@ export async function openApp({ ios, dir = ROOT, init, userAgent, query = '' } =
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ channel: 'msedge' });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...(userAgent ? { userAgent } : {}) });
+  const context = await browser.newContext({ viewport: viewport || { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...(userAgent ? { userAgent } : {}) });
   const requests = [], errors = [];
   await context.route('**/*', route => {
     const url = route.request().url();

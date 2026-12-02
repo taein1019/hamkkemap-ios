@@ -44,9 +44,9 @@ test('iOS 안내 문서에 금지어가 없고 링크가 앱 안에서 열린다
   }
 });
 
-test('웹용 원본 안내 문서에는 유료 안내가 그대로 있다', async () => {
+test('웹용 원본 약관에는 이용권 판매 종료와 환불 문의 안내가 있다', async () => {
   const s = (await readFile(join(ROOT, 'terms.html'), 'utf8')).replace(/<!--[\s\S]*?-->/g, '');
-  assert.match(s, /30일 이용권/); assert.match(s, /구글 플레이/);
+  assert.match(s, /30일 이용권 판매는 끝났어요/); assert.match(s, /구글 플레이/);
 });
 
 test('개인정보 문서에 재설정 메일 발송 업체(Gmail)와 보낸 메일 보관을 알린다', async () => {
@@ -56,7 +56,7 @@ test('개인정보 문서에 재설정 메일 발송 업체(Gmail)와 보낸 메
   for (const s of [web, ios]) { assert.match(row(s), /비밀번호 재설정 메일/); assert.match(row(s), /이메일 주소/); assert.match(row(s), /해외/); assert.match(row(s), /보낸 메일함/); }
   assert.match(row(web), /Google/);
   assert.doesNotMatch(row(ios), BANNED);
-  assert.match(web, /시행일: 2026년 12월 1일/);
+  assert.match(web, /시행일: 2026년 12월 3일/);
 });
 
 test('개인정보 문서에 맡긴 업체의 같은 수준 보호 문구가 웹과 아이폰용에 모두 있다', async () => {

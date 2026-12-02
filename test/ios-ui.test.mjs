@@ -83,23 +83,20 @@ describe('iOS 앱 화면', () => {
     await page.evaluate(() => { courseOnMap = null; renderMap(); });
   });
 
-  test('아래 탭 이름은 "계획"이고, 코스·취향으로 가면 가고 싶은 곳이 보인다', async () => {
-    assert.equal((await page.locator('.tabs button[data-t="plan"] span').innerText()).trim(), '계획');
-    for (const t of ['course', 'taste']) {
+  test('아래 탭은 지도·기록·코스이고, 코스·취향·계획으로 가면 커뮤니티가 보인다', async () => {
+    assert.deepEqual(await page.$$eval('.tabs button[data-t]', bs => bs.map(b => b.innerText.trim())), ['지도', '기록', '코스']);
+    for (const t of ['course', 'taste', 'plan']) {
       await goTab(page, t);
-      assert.deepEqual(await page.evaluate(() => [tab, planView]), ['plan', 'wish']);
-      assert.equal(await page.locator('#panel [data-seg="course"]').count(), 0);
-      assert.equal(await page.locator('#panel [data-seg="wish"].on').count(), 1);
+      assert.equal(await page.evaluate(() => tab), 'comm');
+      assert.equal(await page.locator('#panel [data-seg]').count(), 0);   // 맞춤 코스·가고 싶은 곳·체크리스트 칸이 없다
     }
   });
 
-  test('계획 탭에서 커뮤니티로 갔다가 돌아올 수 있다', async () => {
-    await goTab(page, 'plan');
-    await page.click('#panel [data-go="comm"]');
+  test('코스 탭은 커뮤니티를 바로 보여 주고 돌아가기 버튼은 없다', async () => {
+    await page.locator('.tabs button[data-t="course"]').click();
     assert.equal(await page.evaluate(() => tab), 'comm');
-    assert.match(await page.locator('#cmBack').innerText(), /계획/);
-    await page.click('#cmBack');
-    assert.deepEqual(await page.evaluate(() => [tab, planView]), ['plan', 'wish']);
+    assert.equal(await page.locator('#cmBack').count(), 0);
+    assert.equal(await page.$$eval('.tabs button[aria-current="page"]', bs => bs.map(b => b.innerText.trim()).join()), '코스');
   });
 
   test('유효한 이용권이 있어도 유료 화면이 어디에도 없다', async () => {
@@ -108,9 +105,9 @@ describe('iOS 앱 화면', () => {
       await goTab(page, t); await page.waitForTimeout(150); await clean(page, '이용권 모임 ' + t);
       assert.equal(await page.locator('.passRow, .crown, [data-extend], .crSample').count(), 0);
     }
-    await goTab(page, 'dash');
+    await goTab(page, 'dash');   // 홈 화면은 없어졌어요: 지도로 가요
+    assert.equal(await page.evaluate(() => tab), 'home');
     assert.equal(await page.locator('#panel [data-go="course"]').count(), 0);
-    assert.ok(await page.locator('#panel [data-start="photo"]').count() >= 1);
   });
 
   test('더보기·추가 시트·설정·공유·백업에 금지어가 없고 연락처가 보인다', async () => {
@@ -163,19 +160,16 @@ describe('웹은 그대로', () => {
   before(async () => { app = await openApp({ ios: false }); page = app.page; });
   after(async () => { await app.close(); });
 
-  test('소개 3장, 코스 탭, 맞춤 코스, 이용권 메뉴, 이용권 창이 있다', async () => {
+  test('소개 3장, 코스 탭의 코스 받기, 이용권 없음(전부 무료)', async () => {
     assert.equal(await page.locator('.onbDots i').count(), 3);
-    assert.equal((await page.locator('.tabs button[data-t="plan"] span').innerText()).trim(), '코스');
+    assert.equal((await page.locator('.tabs button[data-t="course"] span').innerText()).trim(), '코스');
     await enterSample(page);
     await goTab(page, 'course');
     assert.equal(await page.evaluate(() => tab), 'course');
-    assert.equal(await page.locator('#panel [data-seg="course"]').count(), 1);
+    assert.equal(await page.locator('#panel [data-seg]').count(), 0);   // 켜 둔 화면이 맞춤 코스 하나뿐이라 전환 칸이 없다
     assert.equal(await page.locator('#crGo').count(), 1);
     await page.evaluate(() => openMore());
-    assert.equal(await page.locator('#moreBody [data-k="pass"]').count(), 1);
+    assert.equal(await page.locator('#moreBody [data-k="pass"]').count(), 0);   // 전부 무료라서 이용권 줄이 없다
     await closeDialogs(page);
-    await page.evaluate(async () => { DEMO = false; await openPaywall(); });
-    assert.equal(await page.evaluate(() => document.querySelector('#pay').open), true);
-    assert.match(await page.locator('#payBody').innerText(), /이용권/);
   });
 });
