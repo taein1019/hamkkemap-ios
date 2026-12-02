@@ -79,7 +79,7 @@ describe('iOS 앱 화면', () => {
     await page.waitForFunction(() => !!courseOnMap);
     await clean(page, '지도의 코스');
     await page.click('#tbCourse');
-    assert.equal(await page.evaluate(() => tab), 'plan');
+    assert.equal(await page.evaluate(() => tab), 'comm');   // 커뮤니티에서 지도로 갔으니 "코스 목록"은 커뮤니티로 돌아와요
     await page.evaluate(() => { courseOnMap = null; renderMap(); });
   });
 

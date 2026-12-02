@@ -1750,7 +1750,7 @@ function renderTripBar() {   // 지도 위 안내 카드: 고른 여행의 날�
     bar.hidden = false;
     bar.innerHTML = `<div class="tbT"><b>${esc(courseOnMap.name)} 코스</b><small>${courseOnMap.pts.length}곳</small></div><div class="tbD">${courseOnMap.pts.map((p, i) => `<span>${i + 1} ${esc(p.name)}</span>`).join('')}</div>
      <div class="tbB"><button class="mini" id="tbCourse">코스 목록</button><button class="mini" id="tbX">✕ 닫기</button></div>`;
-    $('#tbCourse').onclick = () => { tab = 'course'; renderPanel(); };
+    $('#tbCourse').onclick = () => { tab = IS_IOS_APP ? 'comm' : 'course'; renderPanel(); };   // 아이폰 앱에서 지도에 올리는 코스는 커뮤니티 코스예요
     $('#tbX').onclick = () => { courseOnMap = null; renderMap(); renderPanel(); };
     return;
   }
