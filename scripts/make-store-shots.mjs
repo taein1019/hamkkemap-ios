@@ -10,8 +10,9 @@ import { chromium } from 'playwright';
 const here = p => fileURLToPath(new URL(p, import.meta.url));
 const WWW = normalize(here('../www') + sep);
 const PHOTOS = normalize(here('../../Hamkkehaljido_GPS_Photos') + sep);
-const OUT = here('../../스토어자료/앱스토어/스크린샷/최종');
-const RAW = join(OUT, '원본캡처');
+const BASE = here('../../스토어자료/앱스토어/스크린샷/');
+const RAW = join(BASE, '최종/원본캡처');   // 앱 화면 캡처는 1안과 같이 써요
+const OUT = join(BASE, '최종B');   // 2안: 큰 문구 + 아래로 잘린 폰 + 튀어나온 카드 (다른 앱 소개 화면을 참고)
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const AI = [   // 파일, 위도, 경도 (photo_locations.csv)
   ['Busan/01_Busan_GPS.jpg', 35.1587, 129.1604], ['Busan/02_Busan_GPS.jpg', 35.0975, 129.0106],
@@ -20,13 +21,14 @@ const AI = [   // 파일, 위도, 경도 (photo_locations.csv)
   ['Seoul/07_Seoul_GPS.jpg', 37.5445, 127.0374], ['Seoul/08_Seoul_GPS.jpg', 37.5284, 126.9347],
   ['Gangneung/09_Gangneung_GPS.jpg', 37.7726, 128.9485], ['Gangneung/10_Gangneung_GPS.jpg', 37.8068, 128.9095],
   ['Jeonju/11_Jeonju_GPS.jpg', 35.8152, 127.153], ['Jeonju/12_Jeonju_GPS.jpg', 35.8151, 127.1499]];
-const SLIDES = [   // 탭, 파일 이름, 제목
-  { tab: '지도', name: '01_지도', title: ['사진을 올리면', '지도가 채워져요'] },
-  { tab: '홈', name: '02_홈', title: ['다녀온 곳이', '한눈에 보여요'] },
-  { tab: '기록', name: '03_기록', title: ['여행별로', '깔끔하게 정리돼요'] },
-  { tab: '계획', name: '04_가고싶은곳', title: ['가고 싶은 곳을', '함께 담아요'] },
-  { tab: '계획', seg: 'check', name: '05_체크리스트', title: ['챙길 것도', '같이 체크해요'] }];
-const W = 1206, H = 2622, K = 2.3, SCREEN_W = 402, SCREEN_H = 874, BAND = 54, FOOT = 30;   // 화면 논리 크기 402×874, 위 54 는 시계·다이내믹 아일랜드 띠
+// 탭, 파일 이름, 작은 윗줄, 제목, 배경색 3개, 튀어나온 카드(사진/글/위치)
+const SLIDES = [
+  { tab: '지도', name: '01_지도', kicker: '사진 한 장이면 충분해요', title: ['사진을 올리면', '지도가 채워져요'], bg: ['#efe4ff', '#c9acff', '#9266f0'], chip: { photo: 'Busan/01_Busan_GPS.jpg', text: '📍 사진 속 위치로 자동 표시', x: 40, y: 2060, rot: -5 } },
+  { tab: '홈', name: '02_홈', kicker: '둘이 함께 쓰는 지도', title: ['다녀온 곳이', '한눈에 보여요'], bg: ['#ffe6ef', '#ffb3cd', '#f0709f'], chip: { text: '💜 함께 채워 가는 중', x: 700, y: 1330, rot: 4 } },
+  { tab: '기록', name: '03_기록', kicker: '추억이 흩어지지 않게', title: ['여행별로', '깔끔하게 정리돼요'], bg: ['#e0efff', '#a9ccff', '#5d8fec'], chip: { photo: 'Jeju/03_Jeju_GPS.jpg', text: '🧳 여행 한 묶음', x: 60, y: 2330, rot: -4 } },
+  { tab: '계획', name: '04_가고싶은곳', kicker: '다음 여행 미리 준비', title: ['가고 싶은 곳을', '함께 담아요'], bg: ['#ddf6ee', '#9fe0c8', '#38b58f'], chip: { text: '＋ 가고 싶은 곳에 담기', x: 500, y: 2120, rot: 4 } },
+  { tab: '계획', seg: 'check', name: '05_체크리스트', kicker: '출발 전 마지막 확인', title: ['챙길 것도', '같이 체크해요'], bg: ['#fff0d8', '#ffd08a', '#f2a03d'], chip: { text: '✅ 같이 체크하는 중', x: 90, y: 2260, rot: -4 } }];
+const W = 1206, H = 2622, K = 2.62, SCREEN_W = 402, SCREEN_H = 874, BAND = 54, FOOT = 30;   // 화면 논리 크기 402×874, 위 54 는 시계·다이내믹 아일랜드 띠
 
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -70,11 +72,16 @@ try {
   await ctx.close();
 
   // 2) 아이폰 틀과 문구를 입혀 합친다
-  const BEZEL = 13, PHONE_W = Math.round(SCREEN_W * K) + BEZEL * 2, PHONE_H = Math.round(SCREEN_H * K) + BEZEL * 2, PX = Math.round((W - PHONE_W) / 2), PY = H - PHONE_H - 70;
+  const BEZEL = 13, PHONE_W = Math.round(SCREEN_W * K) + BEZEL * 2, PHONE_H = Math.round(SCREEN_H * K) + BEZEL * 2, PX = Math.round((W - PHONE_W) / 2), PY = 600;   // 폰 아래쪽이 화면 밖으로 잘려요
   const html = s => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/vendor/fonts.css"><style>
-  *{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;font-family:'Jua','Gowun Dodum',sans-serif;background:linear-gradient(165deg,#e9ddff 0%,#c5a8ff 55%,#9b72f2 100%);position:relative}
-  .t{position:absolute;left:0;right:0;top:120px;text-align:center;color:#2a1766;font-size:96px;line-height:1.28;letter-spacing:-1px}
-  .t b{color:#6a33e8;font-weight:400}
+  *{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;font-family:'Jua','Gowun Dodum',sans-serif;background:linear-gradient(165deg,${s.bg[0]} 0%,${s.bg[1]} 55%,${s.bg[2]} 100%);position:relative}
+  .k{position:absolute;left:0;right:0;top:110px;text-align:center;font-size:50px;letter-spacing:3px;color:color-mix(in srgb,${s.bg[2]} 45%,#1a1030)}
+  .t{position:absolute;left:0;right:0;top:190px;text-align:center;color:#1d1240;font-size:124px;line-height:1.18;letter-spacing:-2px}
+  .t b{color:color-mix(in srgb,${s.bg[2]} 62%,#1a1030);font-weight:400}
+  svg.route{position:absolute;left:0;top:0}
+  .chip{position:absolute;z-index:5;display:flex;align-items:center;gap:26px;padding:22px 40px 22px 22px;border-radius:64px;background:#fff;color:#1d1240;font-size:50px;white-space:nowrap;box-shadow:0 24px 60px rgba(30,12,80,.35)}
+  .chip.nophoto{padding-left:44px}
+  .chip img{width:150px;height:150px;border-radius:40px;object-fit:cover}
   .phone{position:absolute;left:${PX}px;top:${PY}px;width:${PHONE_W}px;height:${PHONE_H}px;border-radius:${Math.round(55 * K)}px;background:#15121c;padding:${BEZEL}px;box-shadow:0 40px 90px rgba(53,18,130,.45),inset 0 0 0 3px #3a3446}
   .scr{position:relative;width:${Math.round(SCREEN_W * K)}px;height:${Math.round(SCREEN_H * K)}px;border-radius:${Math.round(47 * K)}px;overflow:hidden;background:#fff}
   .band{position:absolute;left:0;right:0;top:0;height:${Math.round(BAND * K)}px}
@@ -84,13 +91,15 @@ try {
   img.app{position:absolute;left:0;top:${Math.round(BAND * K)}px;width:${Math.round(SCREEN_W * K)}px;height:${Math.round((SCREEN_H - BAND - FOOT) * K)}px}
   .foot{position:absolute;left:0;right:0;bottom:0;height:${Math.round(FOOT * K)}px}
   .home{position:absolute;left:50%;bottom:${Math.round(8 * K)}px;width:${Math.round(134 * K)}px;height:${Math.round(5 * K)}px;margin-left:${-Math.round(67 * K)}px;border-radius:9px;background:#1a1626;opacity:.85}
-  </style><div class="t">${s.title.map((l, i) => i ? `<b>${l}</b>` : l).join('<br>')}</div>
+  </style><div class="k">${s.kicker}</div><div class="t">${s.title.map((l, i) => i ? `<b>${l}</b>` : l).join('<br>')}</div>
+  <svg class="route" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none"><path d="M-40 980 C 220 760, 420 1180, 640 900 S 1040 640, 1260 880" stroke="#fff" stroke-opacity=".75" stroke-width="14" stroke-linecap="round" stroke-dasharray="4 38"/><circle cx="150" cy="880" r="26" fill="#fff" fill-opacity=".9"/><circle cx="1060" cy="720" r="26" fill="#fff" fill-opacity=".9"/><circle cx="640" cy="900" r="18" fill="#fff" fill-opacity=".7"/></svg>
   <div class="phone"><div class="scr"><div class="band" id="band"></div><div class="foot" id="foot"></div><img class="app" id="app" src="/__raw/${s.name}.png"><div class="island"></div>
   <div class="time">9:41</div>
   <div class="ic"><svg width="${Math.round(19 * K)}" height="${Math.round(12 * K)}" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#111"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#111"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#111"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#111"/></svg>
   <svg width="${Math.round(17 * K)}" height="${Math.round(12 * K)}" viewBox="0 0 17 12"><path d="M8.5 11.2l2.3-2.5a3.3 3.3 0 0 0-4.6 0zM3.7 6.1l1.4 1.5a5.4 5.4 0 0 1 6.8 0l1.4-1.5a7.6 7.6 0 0 0-9.6 0zM.7 3l1.4 1.5a9.9 9.9 0 0 1 12.8 0L16.3 3A12 12 0 0 0 .7 3z" fill="#111"/></svg>
   <svg width="${Math.round(27 * K)}" height="${Math.round(13 * K)}" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#111" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.2" fill="#111"/><rect x="24" y="4.2" width="2" height="4.6" rx="1" fill="#111" opacity=".5"/></svg></div>
   <div class="home"></div></div></div>
+  <div class="chip ${s.chip.photo ? '' : 'nophoto'}" style="left:${s.chip.x}px;top:${s.chip.y}px;transform:rotate(${s.chip.rot}deg)">${s.chip.photo ? `<img src="/__ai/${s.chip.photo}" alt="">` : ''}<span>${s.chip.text}</span></div>
   <script>const i=document.getElementById('app');const f=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(6,4,1,1).data;document.getElementById('band').style.background='rgb('+d[0]+','+d[1]+','+d[2]+')';const e=x.getImageData(c.width>>1,c.height-3,1,1).data;document.getElementById('foot').style.background='rgb('+e[0]+','+e[1]+','+e[2]+')';document.title='ready'};i.complete?f():i.onload=f;</script>`;
   const comp = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage();
   await comp.route('**/__compose/**', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html(SLIDES.find(s => r.request().url().endsWith('/' + encodeURIComponent(s.name)))) }));
