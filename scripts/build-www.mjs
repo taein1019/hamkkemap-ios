@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 import { writeIosLegal } from './make-ios-legal.mjs';
 
 const APP = fileURLToPath(new URL('..', import.meta.url));
-const ROOT_FILES = ['index.html', 'geo.js', 'lbl.js', 'demo-data.js', 'trip-plan.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico', 'icon.svg', 'account-delete.html', 'tour.json', 'emd.json', 'biz.json', 'food.json', 'onb-1.webp', 'onb-3.webp'];
+const ROOT_FILES = ['index.html', 'geo.js', 'lbl.js', 'demo-data.js', 'trip-plan.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico', 'icon.svg', 'account-delete.html', 'tour.json', 'emd.json', 'biz.json', 'food.json', 'onb-1.webp', 'onb-2.webp', 'onb-3.webp'];
 const ROOT_VENDOR = ['leaflet-1.9.4.min.js', 'topojson-3.0.2.min.js', 'supabase-2.119.2.js'];
 const NPM_VENDOR = [
   ['jszip/dist/jszip.min.js', 'jszip.min.js'], ['jszip/LICENSE.markdown', 'licenses/jszip.txt'],

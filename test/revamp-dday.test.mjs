@@ -68,7 +68,6 @@ describe('개편 5단계: D-day', () => {
   test('하루 전에는 지도 시트에 "내일은 100일이에요" 알림이 뜨고, 끄거나 닫으면 안 뜬다', async () => {
     await setAnnivForMilestone(page, '부산', 1 - 0);   // 아래에서 내일로 맞춘다
     await page.evaluate(() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 1 - 99); cfg.anniv = ymd(d); couple.anniv = cfg.anniv; localStorage.removeItem('annivRemind:' + couple.id); Object.keys(localStorage).filter(k => k.startsWith('annivSeen:')).forEach(k => localStorage.removeItem(k)); tab = 'home'; mapSel = null; renderPanel(); });
-    await page.click('#msHandle');
     assert.match(await page.locator('#mapSheet .msRemind').innerText(), /내일은 .*100일/);
     await page.click('#mapSheet .msRemindX');
     assert.equal(await page.locator('#mapSheet .msRemind').count(), 0);

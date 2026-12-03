@@ -16,10 +16,10 @@ async function pressCourseList(ios) {
   } finally { await app.close(); }
 }
 
-test('아이폰 앱: 지도 위 "코스 목록" 버튼은 커뮤니티로 간다', async () => {
-  assert.equal(await pressCourseList(true), 'comm');
+test('아이폰 앱: 지도 위 "코스 목록" 버튼도 코스 탭으로 간다', async () => {
+  assert.equal(await pressCourseList(true), 'course');
 });
 
-test('웹: 지도 위 "코스 목록" 버튼은 맞춤 코스로 간다', async () => {
+test('웹: 지도 위 "코스 목록" 버튼은 코스 탭으로 간다', async () => {
   assert.equal(await pressCourseList(false), 'course');
 });

@@ -9,21 +9,6 @@ import { PGlite } from '@electric-sql/pglite';
 import { makeNative } from '../src/native-core.js';
 import { openApp, enterSample, ROOT } from './ui-helpers.mjs';
 
-const MISSING = /커뮤니티에 올리기|코스 탭|코스를 만들/;
-
-test('iOS 커뮤니티의 글쓰기 창과 빈 목록은 없는 화면(코스 만들기)을 안내하지 않는다', async () => {
-  const app = await openApp({ ios: true });
-  try {
-    await enterSample(app.page);
-    await app.page.evaluate(() => { DEMO = false; openPost(); });
-    assert.doesNotMatch(await app.page.locator('#postDlg').innerText(), MISSING);
-    await app.page.evaluate(() => { document.querySelector('#postDlg').close(); tab = 'comm'; Object.assign(cm, { loaded: true, busy: false, on: true, err: '', list: [] }); document.body.dataset.tab = 'comm'; renderComm(document.querySelector('#panel')); });
-    const empty = await app.page.locator('#cmList').innerText();
-    assert.match(empty, /아직 올라온 글이 없어요/);
-    assert.doesNotMatch(empty, MISSING);
-  } finally { await app.close(); }
-});
-
 test('저장하는 중에 또 누르면 두 번째는 무시하고 첫 파일은 온전하다', async () => {
   const files = new Map(); let sharedBytes = null;
   const wait = () => new Promise(r => setTimeout(r, 5));

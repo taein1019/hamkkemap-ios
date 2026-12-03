@@ -23,17 +23,17 @@ test('화면에서 숨긴 기능의 정보는 "보관만 해요"로 적혀 있�
 test('취향 분석 행: 웹은 추천에 쓴다고, 아이폰은 보관만 한다고 적는다', async () => {
   const src = await read('privacy.html');
   assert.match(row(web(src), '취향 분석 답'), /새로 답할 수 없어요/);
-  assert.match(row(makeIosLegal(src), '취향 분석 답'), /보관만 해요/);
+  assert.match(row(makeIosLegal(src), '취향 분석 답'), /추천 코스/);   // 아이폰 1.1 부터 코스 받기가 있어요
 });
 
 test('공유한 코스 행에 기록한 장소는 대략 100m 단위로 올라간다고 적혀 있다', async () => {
   await both((h, n) => { const r = row(h, '공유한 코스'); assert.match(r, /대략 100m/, n); assert.match(r, /코스로 올리기/, n); });
 });
 
-test('저장한 코스 행은 웹에만 있다', async () => {
+test('저장한 코스 행은 웹과 아이폰 문서에 모두 있다', async () => {
   const src = await read('privacy.html');
   assert.match(row(web(src), '저장한 코스'), /코스 탭에서 마음에 든 코스를 저장해/);
-  assert.equal(row(makeIosLegal(src), '저장한 코스'), '');
+  assert.match(row(makeIosLegal(src), '저장한 코스'), /코스 탭에서 마음에 든 코스를 저장해/);
 });
 
 test('이용권 행은 예전 기록으로 바뀌었고 아이폰 문서에는 없다', async () => {

@@ -122,11 +122,8 @@ describe('개편 4단계: 코스 탭', () => {
     assert.equal(await page.evaluate(() => tab), 'course');
   });
 
-  test('지도 시트의 코스 카드는 안 가 본 곳 우선, 지역 시트는 그 시·도를 고른다', async () => {
+  test('지도의 지역 카드에서 코스 받기를 누르면 그 시·도가 골라진다', async () => {
     await page.evaluate(() => { filterTrip = ''; tab = 'home'; mapSel = null; renderPanel(); });
-    await page.click('#msHandle'); await page.click('#mapSheet .msGo');
-    assert.equal(await page.$eval('#crSido', s => s.value), '');
-    await page.evaluate(() => { tab = 'home'; renderPanel(); });
     await page.evaluate(() => regionLayer.eachLayer(l => l.feature.properties.c === '21' && l.fire('click')));
     await page.click('#mapSheet .rsCourse');
     assert.equal(await page.$eval('#crSido', s => s.value), '부산');

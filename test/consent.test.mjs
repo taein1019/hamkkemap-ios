@@ -98,11 +98,11 @@ test('설정에서 동의를 바꿀 수 있고, 웹 설정에는 이 항목이 �
   }
 });
 
-test('iOS 는 코스를 지도에 보여 줄 때 경로 서비스로 좌표를 보내지 않는다', async () => {
+test('iOS 1.1: 코스를 지도에 보여 줄 때는 코스 장소의 좌표만 경로 서비스에 보낸다 (사진 좌표 동의와 별개)', async () => {
   const app = await openApp({ ios: true });
   try {
     await enterSample(app.page);
     await app.page.evaluate(async () => { await showCourseOnMap({ r: { name: '부산' }, places: [{ name: 'a', lat: 35.1, lon: 129.0 }, { name: 'b', lat: 35.2, lon: 129.1 }], stops: [{}, {}] }); });
-    assert.deepEqual(app.requests.filter(u => u.includes('project-osrm')), []);
+    assert.deepEqual(app.requests.filter(u => u.includes('project-osrm')), ['https://router.project-osrm.org/route/v1/driving/129,35.1;129.1,35.2?overview=full&geometries=geojson']);
   } finally { await app.close(); }
 });

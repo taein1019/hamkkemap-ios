@@ -14,7 +14,7 @@ let files, html;
 before(async () => { await buildWww(); files = (await walk(WWW)).map(f => relative(WWW, f).split(sep).join('/')); html = await readFile(join(WWW, 'index.html'), 'utf8'); });
 
 test('www 에는 허용 목록 파일만 있다', () => {
-  for (const f of files) assert.doesNotMatch(f, /signing|\.sql$|\.keystore$|\.aab$|\.apk$|playstore-qr|onb-2|assetlinks|deploy|백업|probe|\.md$/i, f);
+  for (const f of files) assert.doesNotMatch(f, /signing|\.sql$|\.keystore$|\.aab$|\.apk$|playstore-qr|assetlinks|deploy|백업|probe|\.md$/i, f);
   for (const f of ['index.html', 'ios-native.js', 'ios/terms.html', 'ios/privacy.html', 'account-delete.html', 'vendor/jszip.min.js', 'vendor/exifr.full.umd.js', 'vendor/leaflet.css', 'vendor/fonts.css']) assert.ok(files.includes(f), '없음: ' + f);
 });
 

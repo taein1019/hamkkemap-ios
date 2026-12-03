@@ -11,8 +11,8 @@ const here = p => fileURLToPath(new URL(p, import.meta.url));
 const WWW = normalize(here('../www') + sep);
 const PHOTOS = normalize(here('../../Hamkkehaljido_GPS_Photos') + sep);
 const BASE = here('../../스토어자료/앱스토어/스크린샷/');
-const RAW = join(BASE, '최종/원본캡처');   // 앱 화면 캡처는 1안과 같이 써요
-const OUT = join(BASE, '최종B');   // 2안: 큰 문구 + 아래로 잘린 폰 + 튀어나온 카드 (다른 앱 소개 화면을 참고)
+const OUT = join(BASE, '최종_1.1');   // 큰 문구 + 아래로 잘린 폰 + 튀어나온 카드
+const RAW = join(OUT, '원본캡처');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const AI = [   // 파일, 위도, 경도 (photo_locations.csv)
   ['Busan/01_Busan_GPS.jpg', 35.1587, 129.1604], ['Busan/02_Busan_GPS.jpg', 35.0975, 129.0106],
@@ -21,13 +21,13 @@ const AI = [   // 파일, 위도, 경도 (photo_locations.csv)
   ['Seoul/07_Seoul_GPS.jpg', 37.5445, 127.0374], ['Seoul/08_Seoul_GPS.jpg', 37.5284, 126.9347],
   ['Gangneung/09_Gangneung_GPS.jpg', 37.7726, 128.9485], ['Gangneung/10_Gangneung_GPS.jpg', 37.8068, 128.9095],
   ['Jeonju/11_Jeonju_GPS.jpg', 35.8152, 127.153], ['Jeonju/12_Jeonju_GPS.jpg', 35.8151, 127.1499]];
-// 탭, 파일 이름, 작은 윗줄, 제목, 배경색 3개, 튀어나온 카드(사진/글/위치)
+// 화면(go), 파일 이름, 작은 윗줄, 제목, 배경색 3개, 튀어나온 카드(사진/글/위치)
 const SLIDES = [
-  { tab: '지도', name: '01_지도', kicker: '사진 한 장이면 충분해요', title: ['사진을 올리면', '지도가 채워져요'], bg: ['#efe4ff', '#c9acff', '#9266f0'], chip: { photo: 'Busan/01_Busan_GPS.jpg', text: '📍 사진 속 위치로 자동 표시', x: 40, y: 2060, rot: -5 } },
-  { tab: '홈', name: '02_홈', kicker: '둘이 함께 쓰는 지도', title: ['다녀온 곳이', '한눈에 보여요'], bg: ['#ffe6ef', '#ffb3cd', '#f0709f'], chip: { text: '💜 함께 채워 가는 중', x: 700, y: 1330, rot: 4 } },
-  { tab: '기록', name: '03_기록', kicker: '추억이 흩어지지 않게', title: ['여행별로', '깔끔하게 정리돼요'], bg: ['#e0efff', '#a9ccff', '#5d8fec'], chip: { photo: 'Jeju/03_Jeju_GPS.jpg', text: '🧳 여행 한 묶음', x: 60, y: 2330, rot: -4 } },
-  { tab: '계획', name: '04_가고싶은곳', kicker: '다음 여행 미리 준비', title: ['가고 싶은 곳을', '함께 담아요'], bg: ['#ddf6ee', '#9fe0c8', '#38b58f'], chip: { text: '＋ 가고 싶은 곳에 담기', x: 500, y: 2120, rot: 4 } },
-  { tab: '계획', seg: 'check', name: '05_체크리스트', kicker: '출발 전 마지막 확인', title: ['챙길 것도', '같이 체크해요'], bg: ['#fff0d8', '#ffd08a', '#f2a03d'], chip: { text: '✅ 같이 체크하는 중', x: 90, y: 2260, rot: -4 } }];
+  { go: 'map', name: '01_지도', kicker: '사진 한 장이면 충분해요', title: ['사진을 올리면', '지도가 채워져요'], bg: ['#efeafd', '#c6b6f5', '#7357cf'], chip: { photo: 'Busan/01_Busan_GPS.jpg', text: '사진 속 위치로 자동 표시', x: 40, y: 2060, rot: -5 } },
+  { go: 'course', name: '02_코스받기', kicker: '어디 갈지 고민될 때', title: ['안 가 본 곳으로', '하루 코스를'], bg: ['#e0efff', '#a9ccff', '#3f6fd0'], chip: { text: '이동시간까지 한눈에', x: 610, y: 2130, rot: 4 } },
+  { go: 'pin', name: '03_코스지도', kicker: '지도에서 바로 확인', title: ['번호를 누르면', '식당·카페까지'], bg: ['#ddf6ee', '#9fe0c8', '#23936f'], chip: { text: '누르면 지도 검색으로', x: 90, y: 2300, rot: -4 } },
+  { go: 'records', name: '04_기록', kicker: '추억이 흩어지지 않게', title: ['여행별로', '깔끔하게 남아요'], bg: ['#fff0d8', '#ffd08a', '#c77712'], chip: { photo: 'Jeju/03_Jeju_GPS.jpg', text: '여행 한 묶음', x: 60, y: 2330, rot: -4 } },
+  { go: 'dday', name: '05_기념일', kicker: '둘이 함께 쓰는 지도', title: ['기념일도', '잊지 않게'], bg: ['#ffe6ef', '#ffb3cd', '#d0487c'], chip: { text: '다가오는 날을 한눈에', x: 640, y: 2200, rot: 4 } }];
 const W = 1206, H = 2622, K = 2.62, SCREEN_W = 402, SCREEN_H = 874, BAND = 54, FOOT = 30;   // 화면 논리 크기 402×874, 위 54 는 시계·다이내믹 아일랜드 띠
 
 const server = createServer(async (req, res) => {
@@ -44,9 +44,11 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ channel: 'msedge' });
 try {
   await mkdir(RAW, { recursive: true });
+  // 지도 그림과 길 모양만 바깥에서 받아요 (샘플의 공개 장소 좌표만 나가요)
+  const OK = /^https:\/\/(tile\.openstreetmap\.de|router\.project-osrm\.org)\//;
   // 1) 샘플 화면에 AI 사진을 넣어 앱 화면을 찍는다 (402×820, 위 띠 54 는 아래에서 따로 그려요)
   const ctx = await browser.newContext({ viewport: { width: SCREEN_W, height: SCREEN_H - BAND - FOOT }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, serviceWorkers: 'block', locale: 'ko-KR' });
-  await ctx.route('**/*', r => r.request().url().startsWith(origin) ? r.continue() : r.abort());
+  await ctx.route('**/*', r => r.request().url().startsWith(origin) || OK.test(r.request().url()) ? r.continue() : r.abort());
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto(origin + '/?iosPreview=1');
@@ -62,10 +64,24 @@ try {
     renderHeader(); renderMap(); renderPanel();
   }, { AI });
   await page.waitForTimeout(2500);
+  const open = {
+    map: () => { filterTrip = ''; tab = 'home'; renderPanel(); renderMap(); fitAll(); },
+    course: () => { tab = 'course'; renderPanel(); },
+    pin: () => { document.querySelector('#panel .crActs [data-a="map"]').click(); },
+    records: () => { courseOnMap = null; filterTrip = ''; recView = 'trips'; tab = 'trips'; renderPanel(); renderMap(); document.getElementById('panel').scrollTop = 0; },
+    dday: () => { tab = 'dday'; renderPanel(); document.getElementById('panel').scrollTop = 0; }
+  };
   for (const s of SLIDES) {
-    await page.locator('button[data-t]', { hasText: s.tab }).first().click();
-    if (s.seg) await page.locator(`[data-seg="${s.seg}"]`).click();
-    await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(3500);
+    await page.evaluate(`(${open[s.go].toString()})()`);
+    if (s.go === 'course') {
+      await page.waitForSelector('#panel .crCard .crMap .crPin', { timeout: 40000 });
+      await page.evaluate(() => { const pn = document.getElementById('panel'), card = document.querySelector('#panel .crCard'); pn.scrollTop += card.getBoundingClientRect().top - pn.getBoundingClientRect().top - 8; });
+    }
+    if (s.go === 'pin') {   // 추천 카페가 붙은 번호를 연다
+      await page.waitForTimeout(3000);
+      await page.evaluate(() => { const m = []; routeLayer.eachLayer(l => { if (l.getPopup && l.getPopup()) m.push(l); }); const i = courseOnMap.pts.map(p => (p.near || []).length).lastIndexOf(Math.max(...courseOnMap.pts.map(p => (p.near || []).length))); m[i].openPopup(); });
+    }
+    await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(4500);
     await page.screenshot({ path: join(RAW, s.name + '.png') }); console.log('화면', s.name);
   }
   console.log('페이지 오류', errors);
@@ -74,10 +90,10 @@ try {
   // 2) 아이폰 틀과 문구를 입혀 합친다
   const BEZEL = 13, PHONE_W = Math.round(SCREEN_W * K) + BEZEL * 2, PHONE_H = Math.round(SCREEN_H * K) + BEZEL * 2, PX = Math.round((W - PHONE_W) / 2), PY = 600;   // 폰 아래쪽이 화면 밖으로 잘려요
   const html = s => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/vendor/fonts.css"><style>
-  *{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;font-family:'Jua','Gowun Dodum',sans-serif;background:linear-gradient(165deg,${s.bg[0]} 0%,${s.bg[1]} 55%,${s.bg[2]} 100%);position:relative}
+  *{box-sizing:border-box;margin:0}body{width:${W}px;height:${H}px;overflow:hidden;font-family:'Pretendard','Malgun Gothic',system-ui,sans-serif;font-weight:700;background:linear-gradient(165deg,${s.bg[0]} 0%,${s.bg[1]} 55%,${s.bg[2]} 100%);position:relative}
   .k{position:absolute;left:0;right:0;top:110px;text-align:center;font-size:50px;letter-spacing:3px;color:color-mix(in srgb,${s.bg[2]} 45%,#1a1030)}
-  .t{position:absolute;left:0;right:0;top:190px;text-align:center;color:#1d1240;font-size:124px;line-height:1.18;letter-spacing:-2px}
-  .t b{color:color-mix(in srgb,${s.bg[2]} 62%,#1a1030);font-weight:400}
+  .t{position:absolute;left:0;right:0;top:190px;text-align:center;color:#1d1240;font-size:118px;font-weight:800;line-height:1.2;letter-spacing:-4px}
+  .t b{color:color-mix(in srgb,${s.bg[2]} 62%,#1a1030);font-weight:800}
   svg.route{position:absolute;left:0;top:0}
   .chip{position:absolute;z-index:5;display:flex;align-items:center;gap:26px;padding:22px 40px 22px 22px;border-radius:64px;background:#fff;color:#1d1240;font-size:50px;white-space:nowrap;box-shadow:0 24px 60px rgba(30,12,80,.35)}
   .chip.nophoto{padding-left:44px}
@@ -106,6 +122,6 @@ try {
   for (const s of SLIDES) {
     await comp.goto(`${origin}/__compose/${encodeURIComponent(s.name)}`);
     await comp.waitForFunction(() => document.title === 'ready'); await comp.evaluate(() => document.fonts.ready); await comp.waitForTimeout(500);
-    await comp.screenshot({ path: join(OUT, s.name + '.png') }); console.log('완성', s.name);
+    await mkdir(OUT, { recursive: true }); await comp.screenshot({ path: join(OUT, s.name + '.png') }); console.log('완성', s.name);
   }
 } finally { await browser.close(); server.close(); }
