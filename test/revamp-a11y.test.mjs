@@ -98,7 +98,7 @@ describe('개편 6단계: 앱 화면', () => {
     ['코스', async p => { await p.evaluate(() => { filterTrip = ''; tab = 'course'; renderPanel(); }); await p.waitForSelector('#panel .crActs', { timeout: 30000 }); }],
     ['커뮤니티', p => p.evaluate(() => { tab = 'comm'; renderPanel(); })],
     ['D-day', p => p.evaluate(() => { tab = 'dday'; renderPanel(); })],
-    ['더보기', p => p.click('#setBtn')]
+    ['설정', p => p.evaluate(() => { DEMO = false; openSettings(); DEMO = true; })]
   ];
 
   test('눌러지는데 키보드로 못 가는 요소(onclick 만 있는 div·img)가 없다', async () => {

@@ -49,7 +49,7 @@ describe('개편 4단계: 코스 탭', () => {
     const t = await page.locator('#panel').innerText();
     assert.ok(!/이용권|30일|₩/.test(t), t.slice(0, 300));
     assert.equal(await page.locator('#panel .crown, #panel .passRow, #panel .crPassInfo').count(), 0);
-    await page.click('#setBtn'); await page.waitForSelector('#more[open]');
+    await page.evaluate(() => openMore()); await page.waitForSelector('#more[open]');
     assert.ok(!(await page.locator('#moreBody').innerText()).includes('이용권'));
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   });

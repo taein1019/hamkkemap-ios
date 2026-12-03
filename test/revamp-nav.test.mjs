@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { openApp, enterSample } from './ui-helpers.mjs';
 
 const tabLabels = page => page.$$eval('.tabs button[data-t]', bs => bs.filter(b => b.offsetParent).map(b => b.innerText.trim()));
-const openMore = async page => { await page.click('#setBtn'); await page.waitForSelector('#more[open]'); return page.locator('#moreBody').innerText(); };
+const openMore = async page => { await page.evaluate(() => openMore()); await page.waitForSelector('#more[open]'); return page.locator('#moreBody').innerText(); };
 const closeMore = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
 
 describe('개편 1단계: 폰 화면', () => {

@@ -1035,7 +1035,7 @@ body[data-tab="course"] #filterRow,body[data-tab="comm"] #filterRow,body[data-ta
   <h1>함께할지도</h1>
   <button class="btn ghost" id="grpBtn" title="커플 바꾸기 / 추가" style="padding:5px 10px;max-width:46vw;white-space:nowrap" hidden></button>
   <button type="button" class="dday" id="dday" title="기념일 달력 보기"></button>
-  <button class="btn ghost" id="setBtn" title="설정·더보기" aria-label="설정·더보기" style="padding:5px 12px;font-weight:800;letter-spacing:1px">⋯</button>
+  <button class="btn ghost" id="setBtn" title="설정" aria-label="설정" style="padding:5px 12px;font-weight:800;letter-spacing:1px">⋯</button>
   <input type="file" id="file" accept="image/*" multiple hidden>
  </header>
  <div id="demoBar" role="region" aria-label="샘플 안내" hidden><span>샘플 지도를 보고 있어요</span><button type="button" id="demoBarGo">가입하기</button></div>
@@ -5762,7 +5762,7 @@ function backupReminder() {   // 사진이 어느 정도 쌓였는데 백업한 
   if (photos.length < 20 || placing) return;
   const last = localStorage.getItem('lastBackup');
   const days = last ? Math.floor((Date.now() - new Date(last + 'T00:00:00')) / 864e5) : 999;
-  if (days > 45) toast('백업한 지 오래됐어요. 더보기(⋯) → 설정·백업에서 백업해 두세요');
+  if (days > 45) toast('백업한 지 오래됐어요. 설정(⋯) → 사진·데이터에서 백업해 두세요');
 }
 
 async function openBackup() {
@@ -6514,7 +6514,7 @@ function openSettings(startPage) {
    </details>
 
    <details class="sec">
-    <summary class="secH">💌 연결</summary>
+    <summary class="secH">💌 초대하기</summary>
     <div class="secB">
     ${joined
       ? `<div class="hint">${isCouple() ? '💞 두 사람이 모두 연결돼 있어요. 평소에는 초대 코드가 필요 없어요.' : `${THEME.icon} ${groupMax()}명이 모두 모였어요.`}</div><button class="mini" id="sShowCode" style="align-self:flex-start">초대 코드 보기</button><div id="sCodeBox"></div>`
@@ -6579,11 +6579,12 @@ function openSettings(startPage) {
     </div>
    </details>
 
-   <div class="hint" style="text-align:center"><a href="ios/terms.html" target="_blank" rel="noopener">이용 규칙</a> · <a href="ios/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="account-delete.html" target="_blank" rel="noopener">계정 삭제 안내</a><br>지도 데이터: 통계청 SGIS (공공누리 제1유형)<br>앱 버전 ${APP_VERSION}</div>
+   <div class="hint" style="text-align:center"><a href="ios/terms.html" target="_blank" rel="noopener">이용 규칙</a> · <a href="ios/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="account-delete.html" target="_blank" rel="noopener">계정 삭제 안내</a>${BIZ ? '<br><button type="button" class="lnk" id="sBiz">사업자 정보</button>' : ''}<br>지도 데이터: 통계청 SGIS (공공누리 제1유형)<br>앱 버전 ${APP_VERSION}</div>
 
    ${IS_IOS_APP ? '<div class="hint" style="text-align:center">문의·신고: taein.biz@gmail.com</div>' : ''}
    <div class="row"><span class="sp"></span><button class="btn ghost" id="sX">닫기</button></div>`;
   $('#sX').onclick = () => $('#settings').close();
+  if ($('#sBiz')) $('#sBiz').onclick = openBiz;
   drawBlocks();
   $('#sPwBtn').onclick = async () => {
     const pw = $('#sPw').value;
@@ -7265,7 +7266,8 @@ function openAddSheet() {   // + 버튼: 사진 추가 / 새 여행 만들기 / 
 $('#file').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
 $('#dday').onclick = ddayClick;
 if (FEATURES.stats) { const ms = $('#mapStat'); ms.tabIndex = 0; ms.setAttribute('role', 'button'); ms.onclick = () => { statsFromMap = true; tab = 'stats'; renderPanel(); }; ms.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ms.click(); } }; }   // 지도 오른쪽 위 "9 / 167 지역"을 누르면 지역 목록
-$('#setBtn').onclick = openMore;
+// ⋯ 는 설정을 바로 열어요. 꺼 둔 기능(FEATURES)을 다시 켜면 그 화면으로 가는 "더보기" 목록을 열어요.
+$('#setBtn').onclick = () => ['chat', 'notes', 'taste', 'stats', 'photoBrowse', 'shareMap', 'paywall'].some(k => FEATURES[k]) ? openMore() : openSettings();
 $('#modeBtn').querySelectorAll('button').forEach(x => x.onclick = () => setMapMode(x.dataset.mode));
 $('#tripFilter').onchange = e => { filterTrip = e.target.value; renderMap(); renderPanel(); fitAll(); };
 document.querySelectorAll('.tabs button[data-t]').forEach(b => b.onclick = () => { if (placing && b.dataset.t !== 'home') cancelPlacing(true); setTimeout(() => { try { renderStart(); } catch (e) { /* 무시 */ } }, 50); const want = b.dataset.t === 'plan' ? 'course' : b.dataset.t, same = tab === want || (want === 'course' && tab === 'plan'); tab = want; if (tab === 'home' && (filterTrip || courseOnMap)) { filterTrip = ''; courseOnMap = null; drill = { sido: drillRoot(), gu: null, view: drill.view }; renderHeader(); renderMap(); fitAll(); }   /* 하단 '지도' 탭은 늘 전체 보기로 시작해요 (여행별 보기는 '지도에서 경로 보기'로만) */
