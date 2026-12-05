@@ -2506,6 +2506,7 @@ function clearDrill() {
   drillView = null; const c = $('#crumb'); if (c) c.hidden = true;
   const lg = $('#dlegend'); if (lg) lg.hidden = true;
 }
+const regionKeyOf = (lv, sigun) => sigun ? p => { const r = regionOf(p.lat, p.lon); return r ? 'r' + r.i : ''; } : lv === 0 ? p => guOfPhoto(p).slice(0, 2) : p => guOfPhoto(p);   // 시·도 / 시·군 / 구·군 칸 코드
 function renderDrill(list) {
   if (regionLayer) map.removeLayer(regionLayer);
   if (drill.gu && !EMD) drill.gu = null;   // 동 지도가 아직 없으면 한 단계 위를 보여 줌
@@ -2514,7 +2515,7 @@ function renderDrill(list) {
   const sigun = lv === 0 && drill.view === 'sigun' && SCOPE === 'nation';
   const units = sigun ? sigunUnits() : lv === 0 ? [...sidoUnits().values()] : lv === 1 ? guOfSido(drill.sido) : (EMD.byGu.get(drill.gu) || []);
   const codes = new Set(units.map(u => u.code));
-  const keyOf = sigun ? p => { const r = regionOf(p.lat, p.lon); return r ? 'r' + r.i : ''; } : lv === 0 ? p => guOfPhoto(p).slice(0, 2) : lv === 1 ? p => guOfPhoto(p) : p => { if (guOfPhoto(p) !== drill.gu) return ''; const u = pointUnit(units, p.lon, p.lat); return u ? u.code : ''; };
+  const keyOf = lv < 2 ? regionKeyOf(lv, sigun) : p => { if (guOfPhoto(p) !== drill.gu) return ''; const u = pointUnit(units, p.lon, p.lat); return u ? u.code : ''; };
   const by = new Map();
   pts.forEach(p => { const k = keyOf(p); if (k && codes.has(k)) (by.get(k) || by.set(k, []).get(k)).push(p); });
   $('#stat').textContent = `${units.length}개 ${unitWord(lv)} 중 ${by.size}곳`;
@@ -2923,6 +2924,12 @@ function fitOf(u, b) {   // 사진 한 장을 맞출 자리: 본토 네모와 �
   const box = u.main || b, at = labOf(u).label, fx = lon => (lon - b[0]) / (b[2] - b[0]), fy = lat => (my(b[3]) - my(lat)) / (my(b[3]) - my(b[1]));
   return { x0: fx(box[0]), y0: fy(box[3]), x1: fx(box[2]), y1: fy(box[1]), ax: fx(at[0]), ay: fy(at[1]) };
 }
+function fitRect(fit, T, qr, fc) {   // 높이 1, 너비 T 인 칸에서 비율 qr 사진이 놓일 자리 (지도와 위젯 그림이 같이 써요)
+  const X0 = fit.x0 * T, X1 = fit.x1 * T, Ax = fit.ax * T, min = Math.max(fit.y1 - fit.y0, (X1 - X0) / qr);
+  const need = Math.max((Ax - X0) / (fc[0] * qr), (X1 - Ax) / ((1 - fc[0]) * qr), (fit.ay - fit.y0) / fc[1], (fit.y1 - fit.ay) / (1 - fc[1]));
+  const h = Math.max(min, Math.min(min * FIT_ZOOM, need)), w = h * qr;   // 얼굴이 구석에 있어도 지나치게 키우지 않아요
+  return { left: Math.min(X0, Math.max(X1 - w, Ax - fc[0] * w)), top: Math.min(fit.y0, Math.max(fit.y1 - h, fit.ay - fc[1] * h)), w, h };
+}
 function makeTile(p, k, cols, rows, T, key, withStripe, fit) {   // 사진 조각 하나: 칸을 꽉 채우고(cover) 사람이 가운데 오게
   const url = urlOf(p, 'thumb');   // 처음 그릴 때는 작은 사진(가볍게). 사진이 적은 칸은 잠시 뒤 큰 사진으로 바꿔요
   const tile = document.createElementNS(NS, 'svg');   // 타일 영역 밖은 잘라냄
@@ -2949,11 +2956,8 @@ function makeTile(p, k, cols, rows, T, key, withStripe, fit) {   // 사진 조�
   const place = () => {   // 사진 비율을 유지하며 타일을 꽉 채우기 (cover). 사람 위치(fc)가 조각 가운데에 오게
     if (qr == null) return;
     if (fit) {   // 사진 한 장: 얼굴이 칸 안쪽 한가운데에 오고 본토를 다 덮게. 계산은 높이 1, 너비 T 인 화면 비율로
-      const X0 = fit.x0 * T, X1 = fit.x1 * T, Ax = fit.ax * T, min = Math.max(fit.y1 - fit.y0, (X1 - X0) / qr);
-      const need = Math.max((Ax - X0) / (fc[0] * qr), (X1 - Ax) / ((1 - fc[0]) * qr), (fit.ay - fit.y0) / fc[1], (fit.y1 - fit.ay) / (1 - fc[1]));
-      const h = Math.max(min, Math.min(min * FIT_ZOOM, need)), w = h * qr;   // 얼굴이 구석에 있어도 지나치게 키우지 않아요
-      const left = Math.min(X0, Math.max(X1 - w, Ax - fc[0] * w)), top = Math.min(fit.y0, Math.max(fit.y1 - h, fit.ay - fc[1] * h));
-      img.setAttribute('x', left / T); img.setAttribute('y', top); img.setAttribute('width', w / T); img.setAttribute('height', h);
+      const r = fitRect(fit, T, qr, fc);
+      img.setAttribute('x', r.left / T); img.setAttribute('y', r.top); img.setAttribute('width', r.w / T); img.setAttribute('height', r.h);
       return;
     }
     const wf = qr > T ? qr / T : 1, hf = qr > T ? 1 : T / qr, tw = 1 / cols, th = 1 / rows, z = focusZoom(fc, 1 / wf, 1 / hf), iw = wf * tw * z, ih = hf * th * z;   // z: 얼굴이 작으면 확대
@@ -5821,6 +5825,60 @@ function openShare(init = {}) {
   $('#share').onclose = () => { gen++; if (prevUrl) URL.revokeObjectURL(prevUrl); shareCache.clear(); };   // 닫으면 메모리 정리
   $('#share').showModal();
   render();
+}
+
+// ---------- 홈 화면 위젯 그림 (아이폰) ----------
+// 앱 첫 화면과 같은 칸에 지역마다 사진 한 장. 여행·사람 거르기와는 상관없이 전체 사진으로 그려요.
+const WIDGET_MAX = 6, WIDGET_SIDE = 1200;
+function widgetPlan() {
+  const nation = SCOPE === 'nation', sigun = nation && drill.view === 'sigun';
+  const units = sigun ? sigunUnits() : nation ? [...sidoUnits().values()] : guOfSido(SIDO_CODE[SCOPE]);
+  const keyOf = regionKeyOf(nation ? 0 : 1, sigun), by = new Map();
+  photos.forEach(p => { if (p.lat == null) return; const k = keyOf(p); if (k) (by.get(k) || by.set(k, []).get(k)).push(p); });
+  return units.filter(u => by.has(u.code)).map(u => ({ u, list: tilePhotos(layoutKeyOf(u), by.get(u.code)).slice(0, WIDGET_MAX) }));
+}
+async function widgetPhoto(p) {   // 작은 사진과 얼굴 자리. 사진을 못 받으면 오류 (반쯤 빈 지도를 저장하지 않게)
+  const r = await fetch(urlOf(p, 'thumb')); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const img = await decodeImage(await r.blob());
+  let fc = focusCached(p);
+  if (!fc && faceCropOn() && !(p.id in focusStore().d)) fc = await focusOf(p);
+  return { img, fc: fc || [0.5, 0.4] };
+}
+async function buildWidgetImages(plan = widgetPlan(), stale = () => false) {   // JPEG 그림들. 그만두게 되면 null
+  if (!plan.length) return [];
+  const full = SHARE_FULL, mx = (full.LON1 - full.LON0) * .03, my = (full.LAT1 - full.LAT0) * .03;
+  const bd = { LON0: full.LON0 - mx, LON1: full.LON1 + mx, LAT0: full.LAT0 - my, LAT1: full.LAT1 + my };
+  const ratio = (bd.LON1 - bd.LON0) * Math.PI / 180 / (shareMy(bd.LAT1) - shareMy(bd.LAT0));
+  const W = ratio > 1 ? WIDGET_SIDE : Math.round(WIDGET_SIDE * ratio), H = ratio > 1 ? Math.round(WIDGET_SIDE / ratio) : WIDGET_SIDE;
+  const { pt } = shareProjection(0, 0, W, H, bd), th = SHARE_THEMES.light;
+  const lands = SCOPE === 'nation' ? [...sidoUnits().values()] : guOfSido(SIDO_CODE[SCOPE]);
+  const path = (g, u) => sharePath(g, { geometry: { coordinates: u.coords } }, pt);
+  const loaded = new Map();
+  const count = Math.min(WIDGET_MAX, Math.max(...plan.map(x => x.list.length))), out = [];
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.lineJoin = 'round'; g.imageSmoothingQuality = 'high';
+  for (let k = 0; k < count; k++) {
+    const need = plan.map(x => x.list[k % x.list.length]).filter(p => !loaded.has(p.id));
+    await runPool(need, 4, async p => { if (!stale()) loaded.set(p.id, await widgetPhoto(p)); });
+    await new Promise(r => setTimeout(r));   // 화면 조작을 막지 않게 한 번 쉬어요
+    if (stale()) return null;
+    g.fillStyle = th.sea; g.fillRect(0, 0, W, H);
+    lands.forEach(u => { path(g, u); g.fillStyle = th.land; g.fill('evenodd'); g.lineWidth = 1.3; g.strokeStyle = th.line; g.stroke(); });
+    plan.forEach(({ u, list }) => {
+      const { img, fc } = loaded.get(list[k % list.length].id), b = u.bbox;
+      const [x0, y0] = pt(b[0], b[3]), [x1, y1] = pt(b[2], b[1]), w = x1 - x0, h = y1 - y0, qr = img.naturalWidth / img.naturalHeight;
+      const r = fitRect(fitOf(u, b), w / h, qr, fc);
+      g.save(); path(g, u); g.clip('evenodd');
+      g.drawImage(img, x0, y0, w, h);   // 본토 밖의 섬이 하얗게 비지 않게 먼저 칸 전체에
+      g.drawImage(img, x0 + r.left * h, y0 + r.top * h, r.w * h, r.h * h);
+      g.restore();
+      path(g, u); g.lineWidth = 1.9; g.strokeStyle = th.line; g.stroke();
+    });
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    if (!blob) throw new Error('위젯 그림을 만들지 못했어요');
+    out.push(blob);
+  }
+  return stale() ? null : out;
 }
 
 // ---------- 저장 공간 ----------
