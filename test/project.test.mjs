@@ -20,10 +20,10 @@ test('권한 설명 문구는 설계와 같고, 기기 위치는 쓰는 동안�
   assert.equal(plistValue(s, 'CFBundleDisplayName'), '함께할지도');
 });
 
-test('아이폰 전용이고 번들 ID 가 맞다', async () => {
+test('아이폰 전용이고 번들 ID 는 앱과 위젯 둘이다', async () => {
   const s = await text('ios/App/App.xcodeproj/project.pbxproj');
   assert.deepEqual([...new Set([...s.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map(m => m[1]))], ['1']);
-  assert.deepEqual([...new Set([...s.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map(m => m[1]))], ['com.taeincompany.hamkkemap']);
+  assert.deepEqual([...new Set([...s.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map(m => m[1]))].sort(), ['com.taeincompany.hamkkemap', 'com.taeincompany.hamkkemap.widget']);
 });
 
 test('개인정보 매니페스트가 프로젝트에 들어 있고 추적하지 않는다', async () => {
@@ -69,4 +69,37 @@ test('앱에 App Group 권한과 위젯 저장 플러그인이 들어 있다', a
   assert.match(swift, /reloadAllTimelines/);
   assert.match(swift, /isExcludedFromBackup = true/);
   assert.match(await text('src/native.js'), /registerPlugin\('HomeWidget'\)/);
+});
+
+test('위젯 확장은 앱에 담기고 버전·그룹이 앱과 같다', async () => {
+  const proj = await text('ios/App/App.xcodeproj/project.pbxproj');
+  const only = re => [...new Set([...proj.matchAll(re)].map(m => m[1]))];
+  assert.match(proj, /productType = "com\.apple\.product-type\.app-extension";/);
+  assert.match(proj, /dstSubfolderSpec = 13;/);
+  assert.match(proj, /isa = PBXTargetDependency;/);
+  assert.deepEqual(only(/MARKETING_VERSION = ([^;]+);/g), ['1.3']);
+  assert.equal([...proj.matchAll(/MARKETING_VERSION = /g)].length, 4, '앱·위젯의 Debug·Release');
+  assert.deepEqual(only(/IPHONEOS_DEPLOYMENT_TARGET = ([^;]+);/g), ['15.0']);
+  assert.equal([...proj.matchAll(/CODE_SIGN_ENTITLEMENTS = MapWidget\/MapWidget\.entitlements;/g)].length, 2);
+  const group = s => (s.match(/<string>(group\.[^<]+)<\/string>/) || [])[1];
+  assert.equal(group(await text('ios/App/MapWidget/MapWidget.entitlements')), group(await text('ios/App/App/App.entitlements')));
+  // pbxproj 의 번호는 모두 정의가 하나씩 있어야 Xcode 가 열 수 있어요
+  const defined = [...proj.matchAll(/^\t\t([0-9A-F]{24}) (?:\/\*.*?\*\/ )?= \{/gm)].map(m => m[1]);
+  assert.equal(new Set(defined).size, defined.length, '번호 중복');
+  for (const id of new Set(proj.match(/\b[0-9A-F]{24}\b/g))) assert.ok(defined.includes(id), '정의 없는 번호 ' + id);
+  assert.equal([...proj.matchAll(/\{/g)].length, [...proj.matchAll(/\}/g)].length);
+  const plist = await text('ios/App/MapWidget/Info.plist');
+  assert.equal(plistValue(plist, 'NSExtensionPointIdentifier'), 'com.apple.widgetkit-extension');
+  assert.equal(plistValue(plist, 'CFBundleShortVersionString'), '$(MARKETING_VERSION)');
+  assert.equal(plistValue(plist, 'CFBundleVersion'), '$(CURRENT_PROJECT_VERSION)');
+});
+
+test('위젯은 큰 크기 하나, 3시간 간격, 이름과 빈 문구는 설계와 같고 서버에 접속하지 않는다', async () => {
+  const s = await text('ios/App/MapWidget/MapWidget.swift');
+  assert.match(s, /supportedFamilies\(\[\.systemLarge\]\)/);
+  assert.match(s, /10800/);
+  assert.ok(s.includes('함께할지도를 열면 우리 지도가 보여요'));
+  assert.match(s, /configurationDisplayName\("우리 지도"\)/);
+  assert.ok(s.includes('group.com.taeincompany.hamkkemap'));
+  assert.doesNotMatch(s, /URLSession|https?:/);
 });
