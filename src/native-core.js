@@ -23,6 +23,7 @@ export function makeWidget(plugin) {
       for (const b of blobs) images.push(base64(new Uint8Array(await b.arrayBuffer())));
       await plugin.save({ images });
     },
+    async count() { return (await plugin.count()).count; },
     async clear() { await plugin.clear(); }
   };
 }

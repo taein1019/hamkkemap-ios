@@ -8,6 +8,7 @@ const fake = () => {
   window.__w = []; window.__slow = 0;
   window.IOSNative = { widget: {
     save: async b => { __w.push(['save', b.length]); },
+    count: async () => window.__count ?? 1,
     clear: async () => { if (window.__hang) return new Promise(() => {}); await new Promise(r => setTimeout(r, window.__slow)); __w.push(['clear']); sessionStorage.setItem('cleared', String(1 + +(sessionStorage.getItem('cleared') || 0))); }
   } };
 };
@@ -96,6 +97,38 @@ describe('위젯 갱신', () => {
     assert.deepEqual(r, { same: 0, kept: 'a:1', calls: 1, owner: null });
   });
 
+  test('저장이 끝나기 전에도 "위젯에 누구 사진이 있을 수 있는지"를 적어 둔다 (그 사이 나가면 다음에 지우게)', async () => {
+    const r = await page.evaluate(async () => {
+      localStorage.removeItem('widgetOwner');
+      const keep = window.IOSNative.widget.save; window.IOSNative.widget.save = () => new Promise(res => { window.__finish = res; });
+      const a = syncWidget(); while (!window.__finish) await new Promise(r => setTimeout(r, 20));
+      const during = localStorage.getItem('widgetOwner'); __finish(); await a; window.__finish = null; window.IOSNative.widget.save = keep;
+      return during;
+    });
+    assert.equal(r, 'demo-me:demo-couple');
+  });
+
+  test('다른 계정·모임의 표시가 남아 있으면 저장 전에 먼저 지운다', async () => {
+    assert.deepEqual(await page.evaluate(async () => { localStorage.setItem('widgetOwner', 'a:old'); await syncWidget(); return __w; }), [['clear'], ['save', 1]]);
+  });
+
+  test('구성이 같아도 휴대폰에 그림이 없으면(백업 복원 뒤) 다시 만든다', async () => {
+    await page.evaluate(async () => { await syncWidget(); window.__count = 0; await syncWidget(); window.__count = undefined; });
+    assert.equal(await saves(page), 2);
+  });
+
+  test('없어진 사진 하나는 건너뛰고 저장하되, 다음에 다시 만든다', async () => {
+    const r = await page.evaluate(async () => {
+      __set([[37.5665, 126.978], [35.1796, 129.0756]]); photos[1].urls = { thumb: location.origin + '/no-such.jpg' };
+      await syncWidget(); return { calls: [...__w], sig: localStorage.getItem('widgetSig') };
+    });
+    assert.deepEqual(r, { calls: [['save', 1]], sig: null });
+  });
+
+  test('사진이 모두 없어졌으면 이전 그림을 그대로 둔다', async () => {
+    assert.deepEqual(await page.evaluate(async () => { photos[0].urls = { thumb: location.origin + '/no-such.jpg' }; await syncWidget(); return __w; }), []);
+  });
+
   test('모임이 하나도 없으면(내보내졌으면) 지운다', async () => {
     const r = await page.evaluate(async () => {
       const keep = { from: sb.from, showCouple: window.showCouple };
@@ -162,6 +195,19 @@ describe('로그아웃·나가기·바꾸기·탈퇴: 지운 뒤에 화면을 �
     await page.waitForSelector('#ask[open] #askIn:not([hidden])'); await page.evaluate(() => { $('#askIn').value = '삭제'; $('#askYes').click(); });
     await page.waitForFunction(() => /계정을 삭제했어요/.test($('#askMsg').textContent)); await page.evaluate(() => $('#askYes').click());
   })));
+  test('계정 삭제 때 지우기에 실패하면 다음에 다시 지울 표시를 남긴다', async () => {
+    const r = await run(async page => {
+      await page.evaluate(() => {
+        localStorage.setItem('widgetOwner', 'demo-me:demo-couple');
+        window.IOSNative.widget.clear = async () => { throw new Error('x'); };
+        addEventListener('pagehide', () => sessionStorage.setItem('atLeave', String(localStorage.getItem('widgetOwner'))));
+        openSettings(); $('#sDelAcct').click();
+      });
+      await yes(page);
+      await page.waitForSelector('#ask[open] #askIn:not([hidden])'); await page.evaluate(() => { $('#askIn').value = '삭제'; $('#askYes').click(); });
+    });
+    assert.equal(r.before, 'demo-me:demo-couple');
+  });
   test('지우기가 멈춰도 3초쯤 뒤에 로그아웃이 이어진다', async () => {
     const r = await run(async page => { await page.evaluate(() => { openSettings(); $('#sOut').click(); }); }, { hang: true });
     assert.ok(r.ms >= 2500 && r.ms < 8000, String(r.ms));

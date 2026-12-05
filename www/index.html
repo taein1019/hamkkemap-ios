@@ -5839,14 +5839,17 @@ function widgetPlan() {
   photos.forEach(p => { if (p.lat == null) return; const k = keyOf(p); if (k) (by.get(k) || by.set(k, []).get(k)).push(p); });
   return units.filter(u => by.has(u.code)).map(u => ({ u, list: tilePhotos(layoutKeyOf(u), by.get(u.code)).slice(0, WIDGET_MAX) }));
 }
-async function widgetPhoto(p) {   // 작은 사진과 얼굴 자리. 사진을 못 받으면 오류 (반쯤 빈 지도를 저장하지 않게)
-  const r = await fetch(urlOf(p, 'thumb')); if (!r.ok) throw new Error('HTTP ' + r.status);
-  const img = await decodeImage(await r.blob());
+async function widgetPhoto(p) {   // 작은 사진과 얼굴 자리. 잠깐 못 받으면(연결·서버) 오류, 그 사진 자체가 없거나 깨졌으면 null
+  let url; try { url = urlOf(p, 'thumb'); } catch (e) { return null; }
+  const r = await fetch(url); if (r.status >= 500 || r.status === 429) throw new Error('HTTP ' + r.status);
+  if (!r.ok) return null;
+  const blob = await r.blob();
+  let img; try { img = await decodeImage(blob); } catch (e) { return null; }
   let fc = focusCached(p);
   if (!fc && faceCropOn() && !(p.id in focusStore().d)) fc = await focusOf(p);
   return { img, fc: fc || [0.5, 0.4] };
 }
-async function buildWidgetImages(plan = widgetPlan(), stale = () => false) {   // JPEG 그림들. 그만두게 되면 null
+async function buildWidgetImages(plan = widgetPlan(), stale = () => false) {   // JPEG 그림들. 그만두게 되면 null, 건너뛴 사진이 있으면 .partial
   if (!plan.length) return [];
   const full = SHARE_FULL, mx = (full.LON1 - full.LON0) * .03, my = (full.LAT1 - full.LAT0) * .03;
   const bd = { LON0: full.LON0 - mx, LON1: full.LON1 + mx, LAT0: full.LAT0 - my, LAT1: full.LAT1 + my };
@@ -5855,13 +5858,18 @@ async function buildWidgetImages(plan = widgetPlan(), stale = () => false) {   /
   const { pt } = shareProjection(0, 0, W, H, bd), th = SHARE_THEMES.light;
   const lands = SCOPE === 'nation' ? [...sidoUnits().values()] : guOfSido(SIDO_CODE[SCOPE]);
   const path = (g, u) => sharePath(g, { geometry: { coordinates: u.coords } }, pt);
-  const loaded = new Map();
+  const loaded = new Map(), need = new Map();
+  plan.forEach(x => x.list.forEach(p => need.set(p.id, p)));
+  await runPool([...need.values()], 4, async p => { if (!stale()) loaded.set(p.id, await widgetPhoto(p)); });
+  if (stale()) return null;
+  const partial = [...loaded.values()].includes(null);
+  plan = plan.map(x => ({ u: x.u, list: x.list.filter(p => loaded.get(p.id)) })).filter(x => x.list.length);
+  if (!plan.length) throw new Error('위젯에 넣을 사진을 받지 못했어요');   // 이전 그림을 그대로 둬요
   const count = Math.min(WIDGET_MAX, Math.max(...plan.map(x => x.list.length))), out = [];
+  out.partial = partial;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'); g.lineJoin = 'round'; g.imageSmoothingQuality = 'high';
   for (let k = 0; k < count; k++) {
-    const need = plan.map(x => x.list[k % x.list.length]).filter(p => !loaded.has(p.id));
-    await runPool(need, 4, async p => { if (!stale()) loaded.set(p.id, await widgetPhoto(p)); });
     await new Promise(r => setTimeout(r));   // 화면 조작을 막지 않게 한 번 쉬어요
     if (stale()) return null;
     g.fillStyle = th.sea; g.fillRect(0, 0, W, H);
@@ -5901,14 +5909,24 @@ async function syncWidget() {
   let sig = null;
   try {
     const plan = widgetPlan(); sig = widgetSig(plan);
-    if (sig === widgetBusy || sig === localStorage.getItem('widgetSig')) return;
+    if (sig === widgetBusy) return;
     widgetBusy = sig;
+    // 구성이 같아도 휴대폰에 그림이 없으면(백업에서 복원한 폰 등) 다시 만들어요
+    if (sig === localStorage.getItem('widgetSig') && (!plan.length || await w.count() > 0)) return;
     const my = ++widgetGen, owner = me.id + ':' + couple.id, stale = () => my !== widgetGen;
     const blobs = await buildWidgetImages(plan, stale);
     if (!blobs || stale()) return;
-    await widgetCall(() => stale() ? null : blobs.length ? w.save(blobs) : w.clear());
+    await widgetCall(async () => {
+      if (stale()) return;
+      const old = localStorage.getItem('widgetOwner');
+      if (!blobs.length || (old && old !== owner)) await w.clear();
+      if (stale()) return;
+      if (!blobs.length) return localStorage.removeItem('widgetOwner');
+      localStorage.setItem('widgetOwner', owner);   // 저장을 시작하기 전에 적어요: 그 사이 화면이 다시 불려도 다음에 지울 수 있게
+      await w.save(blobs);
+    });
     if (stale()) return;
-    localStorage.setItem('widgetSig', sig); localStorage.setItem('widgetOwner', owner);
+    if (blobs.partial) localStorage.removeItem('widgetSig'); else localStorage.setItem('widgetSig', sig);   // 건너뛴 사진이 있으면 다음에 다시
   } catch (e) { console.warn('widget', e && e.message); }
   finally { if (widgetBusy === sig) widgetBusy = null; }
 }
@@ -7037,7 +7055,7 @@ function openSettings(startPage) {
     }
     await clearWidget();
     await sb.auth.signOut().catch(() => {});
-    try { localStorage.clear(); } catch (e) { /* 무시 */ }
+    try { const left = localStorage.getItem('widgetOwner'); localStorage.clear(); if (left) localStorage.setItem('widgetOwner', left); /* 위젯을 못 지웠으면 다음에 다시 */ } catch (e) { /* 무시 */ }
     await tell('계정을 삭제했어요. 그동안 함께해 주셔서 고마워요.'); location.reload();
   };
   $('#sLeave').onclick = async () => {

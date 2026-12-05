@@ -54,6 +54,10 @@ test('위젯 save 는 그림을 순서대로 base64 로 넘기고, clear 는 그
   assert.deepEqual(calls, [['save', ['aGk=', 'eW8=']], ['clear']]);
 });
 
+test('위젯 count 는 저장된 그림 수를 알려 준다', async () => {
+  assert.equal(await makeWidget({ count: async () => ({ count: 3 }) }).count(), 3);
+});
+
 test('위젯 플러그인이 실패하면 save·clear 도 실패를 알린다', async () => {
   const bad = async () => { throw new Error('no group'); }, w = makeWidget({ save: bad, clear: bad });
   await assert.rejects(w.save([new Blob(['x'])]), /no group/);

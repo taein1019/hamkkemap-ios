@@ -9,6 +9,7 @@ public class HomeWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "HomeWidget"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "count", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise)
     ]
 
@@ -43,6 +44,13 @@ public class HomeWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         WidgetCenter.shared.reloadAllTimelines()
         call.resolve()
+    }
+
+    // 저장된 그림 수. 앱이 "그림이 이미 있는지" 확인해요
+    @objc func count(_ call: CAPPluginCall) {
+        guard let dir = folders() else { return call.reject("앱 그룹 폴더를 열 수 없어요") }
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: dir.live.path)) ?? []
+        call.resolve(["count": files.filter { $0.hasSuffix(".jpg") }.count])
     }
 
     @objc func clear(_ call: CAPPluginCall) {

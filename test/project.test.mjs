@@ -103,3 +103,13 @@ test('위젯은 큰 크기 하나, 3시간 간격, 이름과 빈 문구는 설�
   assert.ok(s.includes('group.com.taeincompany.hamkkemap'));
   assert.doesNotMatch(s, /URLSession|https?:/);
 });
+
+test('저장 플러그인은 그림 수를 알려 주고, 위젯은 화면 크기에 맞게 줄여서 보여 준다', async () => {
+  const plugin = await text('ios/App/App/HomeWidgetPlugin.swift');
+  assert.match(plugin, /CAPPluginMethod\(name: "count"/);
+  const widget = await text('ios/App/MapWidget/MapWidget.swift');
+  assert.match(widget, /CGImageSourceCreateThumbnailAtIndex/);
+  assert.match(widget, /kCGImageSourceThumbnailMaxPixelSize/);
+  assert.match(widget, /context\.displaySize/);
+  assert.doesNotMatch(widget, /UIImage\(contentsOfFile/);
+});
