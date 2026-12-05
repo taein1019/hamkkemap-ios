@@ -49,7 +49,7 @@ test('개인정보 문서에 재설정 메일 발송 업체(Gmail)와 보낸 메
   for (const s of [web, ios]) { assert.match(row(s), /비밀번호 재설정 메일/); assert.match(row(s), /이메일 주소/); assert.match(row(s), /해외/); assert.match(row(s), /보낸 메일함/); }
   assert.match(row(web), /Google/);
   assert.doesNotMatch(row(ios), BANNED);
-  assert.match(web, /시행일: 2026년 12월 5일/);
+  assert.match(web, /시행일: 2026년 12월 6일/);
 });
 
 test('개인정보 문서에 맡긴 업체의 같은 수준 보호 문구가 웹과 아이폰용에 모두 있다', async () => {

@@ -12,7 +12,8 @@ const text = h => h.replace(/<[^>]+>/g, ' ');
 const row = (h, key) => (h.match(new RegExp('<tr><td>[^<]*' + key.replace(/[()]/g, m => '\\' + m) + '[\\s\\S]*?</tr>')) || [''])[0];
 const both = async fn => { const src = await read('privacy.html'); for (const [n, h] of [['웹', web(src)], ['아이폰', makeIosLegal(src)]]) fn(h, n); };
 
-test('방침 시행일이 2026년 12월 5일이다 (웹·아이폰)', async () => { await both((h, n) => assert.match(h, /시행일: 2026년 12월 5일 \(이전 시행일: 2026년 12월 3일\)/, n)); });
+test('방침 시행일이 2026년 12월 6일이다 (웹·아이폰)', async () => { await both((h, n) => assert.match(h, /시행일: 2026년 12월 6일 \(이전 시행일: 2026년 12월 5일\)/, n)); });
+test('방침: 현재 위치는 버튼을 누를 때 한 번만 읽는다고 적는다', async () => { await both((h, n) => assert.match(h, /<tr><td>휴대폰의 현재 위치 \("지금 있는 곳으로 저장"을 누른 경우에만\)<\/td><td>위치 없는 방금 찍은 사진의 자리 정하기\. 누를 때 한 번만 읽고, 따라다니며 기록하지 않아요\. 저장되는 것은 그 사진의 위치예요<\/td><\/tr>/, n)); });
 
 test('코스 지도의 네이버 지도 업체와 전달되는 정보가 적혀 있다 (웹·아이폰)', async () => {
   await both((h, n) => {

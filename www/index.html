@@ -446,6 +446,7 @@ body.zlOpen #crumb{visibility:hidden}   /* 표시 메뉴가 열리면 위의 토
 #placeBar{position:absolute;z-index:1300;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--r-card);padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.22)}
 #placeBar img{flex:none;width:44px;height:44px;border-radius:var(--r-inner);object-fit:cover}#placeBar>span{flex:1;min-width:0}#placeBar b{display:block;font-size:var(--fs-sm);line-height:1.3}#placeBar small{display:block;color:var(--sub);font-size:var(--fs-sm);margin-top:2px}#placeBar .mini{flex:none;white-space:nowrap}
 body.placing .leaflet-top{margin-top:72px}body.placing #crumb,body.placing #mapTools{transform:translateY(72px)}
+#placeBar.here{flex-wrap:wrap}#placeHere{flex:1 0 100%;min-height:44px}body.placeTall .leaflet-top{margin-top:124px}body.placeTall #crumb,body.placeTall #mapTools{transform:translateY(124px)}
 @media(max-width:480px){#placeBar small{display:none}#placeBar b{font-size:var(--fs-sm)}}
 .placePin{font-size:26px;line-height:30px;text-align:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:pinDrop .35s ease-out}@keyframes pinDrop{from{transform:translateY(-18px);opacity:0}to{transform:none;opacity:1}}
 #placeToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:9998;display:none;align-items:center;gap:12px;background:#3a2b2e;color:#fff;padding:10px 16px;border-radius:var(--r-pill);font-size:var(--fs-sm);max-width:calc(100vw - 24px)}#placeToast .lnk{color:#ffd7e0;font-weight:700;white-space:nowrap;min-height:36px}
@@ -1167,7 +1168,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.05-2234';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.06-0101';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -2033,6 +2034,7 @@ const ZLayer = L.Control.extend({   // 지도 왼쪽: "표시" 버튼 → 켜고
     const build = () => {
       menu.innerHTML = `${DESKTOP.matches ? '' : '<div class="zlT">지도 모양</div><div class="zmode" role="group" aria-label="지도 보기"><button type="button" data-mode="paint">색칠 지도</button><button type="button" data-mode="real">실제 지도</button></div>'}<div class="zlT">지도에 표시</div>
        <button type="button" role="menuitemcheckbox" aria-checked="${showPins}" class="zlRow ${showPins ? 'on' : ''}" data-l="pins"><i class="zlBox">${showPins ? '✓' : ''}</i><span>${mode === 'paint' ? '지역에 채운 사진' : '사진 핀'}</span></button>
+       ${mode === 'paint' && showPins && !filterTrip && !slideMotion.matches ? `<button type="button" role="menuitemcheckbox" aria-checked="${slideOn}" class="zlRow ${slideOn ? 'on' : ''}" data-l="slide"><i class="zlBox">${slideOn ? '✓' : ''}</i><span>사진 넘겨 보기</span></button>` : ''}
        ${mode === 'paint' && showPins && !filterTrip ? `<label class="zlFadeRow"><span>사진 연하기</span><output>${photoFade}%</output><input type="range" id="zlFade" min="0" max="80" step="10" value="${photoFade}" aria-label="사진 연하기"></label>` : ''}
        <button type="button" role="menuitemcheckbox" aria-checked="${!!filterTrip}" class="zlRow ${filterTrip ? 'on' : ''}" data-l="route"><i class="zlBox">${filterTrip ? '✓' : ''}</i><span>여행 경로${filterTrip ? '' : '<small>켜면 여행을 골라요</small>'}</span></button>
        ${filterTrip ? '<button type="button" class="zlRow zlSub" data-l="pick">다른 여행 고르기 <span aria-hidden="true">›</span></button>' : ''}
@@ -2049,7 +2051,7 @@ const ZLayer = L.Control.extend({   // 지도 왼쪽: "표시" 버튼 → 켜고
       });
       menu.querySelectorAll('[data-l]').forEach(r => r.onclick = ev => {
         L.DomEvent.stop(ev); const k = r.dataset.l; close();
-        if (k === 'pins') setPins(!showPins); else if (k === 'route') { if (filterTrip) clearTripView(); else openTripPicker(); } else openTripPicker();
+        if (k === 'pins') setPins(!showPins); else if (k === 'slide') setSlide(!slideOn); else if (k === 'route') { if (filterTrip) clearTripView(); else openTripPicker(); } else openTripPicker();
       });
     };
     btn.onclick = ev => { L.DomEvent.stop(ev); if (menu.hidden) { build(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); document.body.classList.add('zlOpen'); } else close(); };
@@ -2496,6 +2498,7 @@ function regionLike(guCode) {   // 시·군·구 하나를 추천·가고 싶은
   return { i: -1, codes: [guCode], name: g.full, short: g.full.replace(/^.+시 /, '').replace(/(시|군|구)$/, '') || g.full, sido: SIDO[guCode.slice(0, 2)] || '' };
 }
 function clearDrill() {
+  slideStop();
   if (drillLabelLayer) { map.removeLayer(drillLabelLayer); drillLabelLayer = null; }
   if (drillStampLayer) { map.removeLayer(drillStampLayer); drillStampLayer = null; }
   if (wishMarkLayer) { map.removeLayer(wishMarkLayer); wishMarkLayer = null; } wishMarkUnits = []; { const w = $('#wishChip'); if (w) w.hidden = true; }
@@ -2520,6 +2523,7 @@ function renderDrill(list) {
   if (FEATURES.wish && wishOn && lv < 2) wishes.forEach(w => { if (sigun) { const r = regionOfWish(w); if (r) wishCodes.add('r' + r.i); } else (w.region_codes || []).forEach(c => wishCodes.add(lv === 0 ? String(c).slice(0, 2) : String(c))); });
   const isWish = c => wishCodes.has(c) && !by.has(c);
   regionLayer = L.geoJSON({ type: 'FeatureCollection', features: units.map(u => ({ type: 'Feature', properties: { c: u.code }, geometry: { type: 'MultiPolygon', coordinates: u.coords } })) }, {
+    noClip: true,   // 화면 밖을 잘라 내면 칸 네모가 달라져 사진 속 인물 자리가 어긋나요
     style: f => { const c = f.properties.c; return isWish(c) ? { color: '#fff', weight: 1.5, fillColor: '#ffe9c7', fillOpacity: 1 } : lv === 2 && by.has(c) ? { color: authorFill(by.get(c)), weight: 3.5, fillColor: filterTrip ? THEME.soft2 : '#fff', fillOpacity: 1 } : { color: '#cfcbe3', weight: 1, fillColor: by.has(c) ? THEME.soft2 : '#ffffff', fillOpacity: 1 }; },
     onEachFeature: (f, l) => {
       const u = units.find(x => x.code === f.properties.c);
@@ -2539,15 +2543,24 @@ function renderDrill(list) {
     if (old) old.remove();
     svg.prepend(document.createElementNS(NS, 'defs'));
   }
+  slideStop();
   if (mosaic) {
+    const sliding = slideOn && !slideMotion.matches;
     regionLayer.eachLayer(l => {
       const c = l.feature.properties.c, ps = by.get(c);
       if (!ps || isWish(c)) return;
       const u = units.find(x => x.code === c);
-      makePattern('pat' + c, tilePhotos(layoutKeyOf(u), ps), u.bbox, { keepOrder: true, fade: photoFade / 100 });   // 기본은 원색, 연하기는 표시 메뉴에서 (둥근 타일은 쓰지 않아요: { round: true } 로 켤 수 있어요)
+      let list = tilePhotos(layoutKeyOf(u), ps), key;
+      if (sliding && list.length > 1) {   // 여러 장이면 한 장씩. 전국 화면은 작은 사진만 받아 데이터를 아껴요
+        key = lv === 0 ? 'thumb' : 'blob';
+        slides.push({ code: c, list, bbox: u.bbox, layer: l, key, fit: fitOf(u, u.bbox) });
+        list = [list[(slideAt.get(c) || 0) % list.length]];
+      }
+      makePattern('pat' + c, list, u.bbox, { keepOrder: true, fade: photoFade / 100, key, fit: fitOf(u, u.bbox) });   // 기본은 원색, 연하기는 표시 메뉴에서 (둥근 타일은 쓰지 않아요: { round: true } 로 켤 수 있어요)
       l._path.setAttribute('fill', `url(#pat${c})`);
     });
   }
+  slideSchedule();
   drillView = { lv, units, by, sigun, mosaic, all: [...by.values()].flat() };
   document.body.dataset.drill = lv;
   drillLabels(); renderCrumb(); renderLegend(); renderWishChip(); placeHint();
@@ -2623,6 +2636,43 @@ function tilePhotos(key, ps) {   // 이 칸에 띄울 사진 목록: 직접 정�
   const L = layouts.find(l => l.region_key === key);
   if (L) { const by = new Map(ps.map(p => [p.id, p])), list = (L.photo_ids || []).map(id => by.get(id)).filter(Boolean); if (list.length) return list; }
   return distinctPhotos(ps).slice(0, 80);   // 한 칸에 너무 많은 사진을 띄우면 무거워서 최근 80장까지
+}
+// ---------- 지역 사진 슬라이드쇼: 여러 장인 칸은 한 장씩, 한 번에 한 칸만 천천히 바꿔요 ----------
+const SLIDE_MS = 5000, SLIDE_MIN_MS = 1650, SLIDE_FADE_MS = 1200;
+let slideOn = true; try { slideOn = localStorage.getItem('slideshow') !== '0'; } catch (e) { /* 저장소를 못 쓰면 항상 넘겨요 */ }
+const slideMotion = matchMedia('(prefers-reduced-motion: reduce)');   // "동작 줄이기"를 켠 기기에서는 넘기지 않아요
+const slideAt = new Map();   // 칸마다 지금 보이는 사진 번호 (지도를 다시 그려도 이어서)
+let slides = [], slideTurn = 0, slideTimer = 0;
+const slideDelay = n => Math.max(SLIDE_MIN_MS, Math.round(SLIDE_MS / Math.max(1, n)));
+function setSlide(on) { slideOn = on; try { localStorage.setItem('slideshow', on ? '1' : '0'); } catch (e) { /* 무시 */ } renderMap(); }
+function slideStop() { clearTimeout(slideTimer); slides = []; }
+const slideShown = () => slides.filter(s => s.layer._map && map.getBounds().intersects(s.layer.getBounds()));   // 화면에 보이는 칸만
+const slideCanRun = () => !document.hidden && mode === 'paint' && !placing && !document.querySelector('dialog[open]') && !!map.getContainer().getClientRects().length && !map._animatingZoom;
+function slideStep() {
+  const vis = slideShown(); if (!vis.length) return;
+  const s = vis[slideTurn++ % vis.length], i = ((slideAt.get(s.code) || 0) + 1) % s.list.length, p = s.list[i], url = urlOf(p, 'thumb');
+  const im = new Image();
+  im.onload = () => {   // 사진을 받은 뒤에 겹쳐서 나타나게 (빈 칸이 번쩍이지 않게)
+    dimCache.set(url, im.naturalWidth / im.naturalHeight);
+    const grp = svgR && svgR._container.querySelector('#pat' + s.code + ' > g');
+    if (!grp || !slides.includes(s)) return;
+    const a = ((s.bbox[2] - s.bbox[0]) * Math.PI / 180) / (my(s.bbox[3]) - my(s.bbox[1]));
+    const tile = makeTile(p, 0, 1, 1, a, s.key, false, s.fit), old = [...grp.children], t0 = performance.now();
+    tile.setAttribute('opacity', 0); grp.appendChild(tile); slideAt.set(s.code, i);
+    const fade = t => {
+      const k = Math.min(1, Math.max(0, (t - t0) / SLIDE_FADE_MS));
+      tile.setAttribute('opacity', k);
+      if (k < 1 && grp.isConnected) return requestAnimationFrame(fade);
+      tile.removeAttribute('opacity'); old.forEach(o => o.remove());
+    };
+    requestAnimationFrame(fade);
+  };
+  im.src = url;
+}
+function slideSchedule() {
+  clearTimeout(slideTimer);
+  if (!slides.length) return;
+  slideTimer = setTimeout(() => { if (slideCanRun()) slideStep(); slideSchedule(); }, slideDelay(slideShown().length));
 }
 const USE_STAMPS = false;   // 시·도 화면의 지역 스탬프(우표 모양 틀 + 사진). 지금은 흐린 사진 모자이크를 써요
 const BOTH_COLOR = '#7a4fa3';   // 여러 사람이 다녀온 곳
@@ -2867,6 +2917,53 @@ function focusPump() {
 
 // 사진들로 bbox 영역을 채우는 모자이크 패턴을 만든다
 // o.stripe: 타일 아래에 올린 사람 색 띠 / o.round: 타일을 둥근 모서리 + 흰 틈으로 / o.fade(0~1): 사진을 연하게 (연한 분홍 바탕 위에 사진이 옅게 얹힘)
+const FIT_ZOOM = 1.35;
+function fitOf(u, b) {   // 사진 한 장을 맞출 자리: 본토 네모와 칸 안쪽 한가운데(이름표 자리). 값은 칸 전체 네모를 1로 본 비율
+  const box = u.main || b, at = labOf(u).label, fx = lon => (lon - b[0]) / (b[2] - b[0]), fy = lat => (my(b[3]) - my(lat)) / (my(b[3]) - my(b[1]));
+  return { x0: fx(box[0]), y0: fy(box[3]), x1: fx(box[2]), y1: fy(box[1]), ax: fx(at[0]), ay: fy(at[1]) };
+}
+function makeTile(p, k, cols, rows, T, key, withStripe, fit) {   // 사진 조각 하나: 칸을 꽉 채우고(cover) 사람이 가운데 오게
+  const url = urlOf(p, 'thumb');   // 처음 그릴 때는 작은 사진(가볍게). 사진이 적은 칸은 잠시 뒤 큰 사진으로 바꿔요
+  const tile = document.createElementNS(NS, 'svg');   // 타일 영역 밖은 잘라냄
+  tile.setAttribute('x', (k % cols) / cols); tile.setAttribute('y', Math.floor(k / cols) / rows);
+  tile.setAttribute('width', 1 / cols); tile.setAttribute('height', 1 / rows);
+  const img = document.createElementNS(NS, 'image');
+  img.setAttribute('preserveAspectRatio', 'none');
+  img.setAttribute('width', 1 / cols); img.setAttribute('height', 1 / rows);
+  img.setAttribute('href', url);
+  if (key === 'blob') setTimeout(() => { const full = urlOf(p, 'blob'); if (!full || full === url) return; const im = new Image(); im.onload = () => img.setAttribute('href', full); im.src = full; }, 2500 + (k % 5) * 300);
+  if (fit) {   // 본토 밖의 섬이 하얗게 비지 않게, 같은 사진을 칸 전체에 먼저 깔아요
+    const back = img.cloneNode(); back.setAttribute('class', 'back'); tile.appendChild(back);
+  }
+  tile.appendChild(img);
+  if (withStripe) {
+    const stripe = Math.min(0.12 / rows, 0.03);   // 타일이 크면 얇게, 작으면 타일의 12%
+    const bar = document.createElementNS(NS, 'rect');
+    bar.setAttribute('x', 0); bar.setAttribute('y', 1 / rows - stripe);
+    bar.setAttribute('width', 1 / cols); bar.setAttribute('height', stripe);
+    bar.setAttribute('fill', AUTH_COLORS[p.author] || '#999');
+    tile.appendChild(bar);
+  }
+  let qr = null, fc = [0.5, 0.4];   // 얼굴을 못 찾으면 위쪽 쪽(사람 얼굴이 있을 만한 곳)을 기준으로
+  const place = () => {   // 사진 비율을 유지하며 타일을 꽉 채우기 (cover). 사람 위치(fc)가 조각 가운데에 오게
+    if (qr == null) return;
+    if (fit) {   // 사진 한 장: 얼굴이 칸 안쪽 한가운데에 오고 본토를 다 덮게. 계산은 높이 1, 너비 T 인 화면 비율로
+      const X0 = fit.x0 * T, X1 = fit.x1 * T, Ax = fit.ax * T, min = Math.max(fit.y1 - fit.y0, (X1 - X0) / qr);
+      const need = Math.max((Ax - X0) / (fc[0] * qr), (X1 - Ax) / ((1 - fc[0]) * qr), (fit.ay - fit.y0) / fc[1], (fit.y1 - fit.ay) / (1 - fc[1]));
+      const h = Math.max(min, Math.min(min * FIT_ZOOM, need)), w = h * qr;   // 얼굴이 구석에 있어도 지나치게 키우지 않아요
+      const left = Math.min(X0, Math.max(X1 - w, Ax - fc[0] * w)), top = Math.min(fit.y0, Math.max(fit.y1 - h, fit.ay - fc[1] * h));
+      img.setAttribute('x', left / T); img.setAttribute('y', top); img.setAttribute('width', w / T); img.setAttribute('height', h);
+      return;
+    }
+    const wf = qr > T ? qr / T : 1, hf = qr > T ? 1 : T / qr, tw = 1 / cols, th = 1 / rows, z = focusZoom(fc, 1 / wf, 1 / hf), iw = wf * tw * z, ih = hf * th * z;   // z: 얼굴이 작으면 확대
+    img.setAttribute('width', iw); img.setAttribute('height', ih);
+    img.setAttribute('x', Math.max(tw - iw, Math.min(0, tw / 2 - fc[0] * iw))); img.setAttribute('y', Math.max(th - ih, Math.min(0, th / 2 - fc[1] * ih)));
+  };
+  const cached = focusCached(p); if (cached) fc = cached;   // 얼굴 위치를 먼저 읽어요 (사진 크기를 이미 알면 dims 가 바로 자리를 잡아서)
+  dims(url, q => { qr = q; place(); });
+  if (!cached && faceCropOn() && !(p.id in focusStore().d)) focusOf(p).then(f => { if (f) { fc = f; place(); } });
+  return tile;
+}
 function makePattern(id, ps, b, o = {}) {   // o.keepOrder: ps 순서를 그대로 쓴다 (사진 배치를 직접 정했을 때)
   const defs = svgR._container.querySelector('defs');
   [id, 'cp_' + id].forEach(x => { const prev = defs.querySelector('#' + x); if (prev) prev.remove(); });
@@ -2875,7 +2972,7 @@ function makePattern(id, ps, b, o = {}) {   // o.keepOrder: ps 순서를 그대�
   const n = sorted.length;
   const cols = Math.min(n, Math.max(1, Math.round(Math.sqrt(n * a)))), rows = Math.ceil(n / cols);
   const T = a * rows / cols;   // 타일 한 칸의 가로/세로 비율
-  const key = n <= 4 ? 'blob' : 'thumb';
+  const key = o.key || (n <= 4 ? 'blob' : 'thumb');
   const pat = document.createElementNS(NS, 'pattern');
   pat.setAttribute('id', id); pat.setAttribute('width', 1); pat.setAttribute('height', 1);
   pat.setAttribute('patternUnits', 'objectBoundingBox'); pat.setAttribute('patternContentUnits', 'objectBoundingBox');
@@ -2900,37 +2997,7 @@ function makePattern(id, ps, b, o = {}) {   // o.keepOrder: ps 순서를 그대�
     }
     defs.appendChild(cp); grp.setAttribute('clip-path', 'url(#cp_' + id + ')');
   }
-  for (let k = 0; k < cols * rows; k++) {
-    const p = sorted[k % n], url = urlOf(p, 'thumb');   // 처음 그릴 때는 작은 사진(가볍게). 사진이 적은 칸은 잠시 뒤 큰 사진으로 바꿔요
-    const tile = document.createElementNS(NS, 'svg');   // 타일 영역 밖은 잘라냄
-    tile.setAttribute('x', (k % cols) / cols); tile.setAttribute('y', Math.floor(k / cols) / rows);
-    tile.setAttribute('width', 1 / cols); tile.setAttribute('height', 1 / rows);
-    const img = document.createElementNS(NS, 'image');
-    img.setAttribute('preserveAspectRatio', 'none');
-    img.setAttribute('width', 1 / cols); img.setAttribute('height', 1 / rows);
-    img.setAttribute('href', url);
-    if (key === 'blob') setTimeout(() => { const full = urlOf(p, 'blob'); if (!full || full === url) return; const im = new Image(); im.onload = () => img.setAttribute('href', full); im.src = full; }, 2500 + (k % 5) * 300);
-    tile.appendChild(img);
-    if (o.stripe) {
-      const stripe = Math.min(0.12 / rows, 0.03);   // 타일이 크면 얇게, 작으면 타일의 12%
-      const bar = document.createElementNS(NS, 'rect');
-      bar.setAttribute('x', 0); bar.setAttribute('y', 1 / rows - stripe);
-      bar.setAttribute('width', 1 / cols); bar.setAttribute('height', stripe);
-      bar.setAttribute('fill', AUTH_COLORS[p.author] || '#999');
-      tile.appendChild(bar);
-    }
-    grp.appendChild(tile);
-    let qr = null, fc = [0.5, 0.4];   // 얼굴을 못 찾으면 위쪽 쪽(사람 얼굴이 있을 만한 곳)을 기준으로
-    const place = () => {   // 사진 비율을 유지하며 타일을 꽉 채우기 (cover). 사람 위치(fc)가 조각 가운데에 오게
-      if (qr == null) return;
-      const wf = qr > T ? qr / T : 1, hf = qr > T ? 1 : T / qr, tw = 1 / cols, th = 1 / rows, z = focusZoom(fc, 1 / wf, 1 / hf), iw = wf * tw * z, ih = hf * th * z;   // z: 얼굴이 작으면 확대
-      img.setAttribute('width', iw); img.setAttribute('height', ih);
-      img.setAttribute('x', Math.max(tw - iw, Math.min(0, tw / 2 - fc[0] * iw))); img.setAttribute('y', Math.max(th - ih, Math.min(0, th / 2 - fc[1] * ih)));
-    };
-    dims(url, q => { qr = q; place(); });
-    const cached = focusCached(p); if (cached) fc = cached;
-    else if (faceCropOn() && !(p.id in focusStore().d)) focusOf(p).then(f => { if (f) { fc = f; place(); } });
-  }
+  for (let k = 0; k < cols * rows; k++) grp.appendChild(makeTile(sorted[k % n], k, cols, rows, T, key, o.stripe, n === 1 ? o.fit : null));
   pat.appendChild(grp);
   defs.appendChild(pat);
 }
@@ -6572,7 +6639,7 @@ function placeToastShow(msg, undo) {   // "영천시에 놓았어요 · 되돌�
 function cancelPlacing(silent) {   // 다른 탭으로 가거나 그만둘 때: 남은 사진은 위치 없음으로 남아요 (사진 상세의 [위치]에서 나중에 지정)
   if (!placing) return;
   const left = placing.queue.length; map.off('click', placing.onClick); const bar = $('#placeBar'); if (bar) bar.remove();
-  document.body.classList.remove('placing'); const cb = placing.onDone; placing = null; drillLabels();
+  document.body.classList.remove('placing', 'placeTall'); const cb = placing.onDone; placing = null; drillLabels();
   if (!silent) toast('위치 지정을 마쳤어요');
   else if (left) toast(`위치를 못 정한 사진 ${left}장은 사진을 열고 [위치]에서 지정할 수 있어요`, 3500);
   if (cb) cb();
@@ -6607,10 +6674,24 @@ function placeNarrow(ll) {
   });
   return true;
 }
+const HERE_MS = 10 * 60000, HERE_ACC = 500;   // 10분 안에 찍은 사진에만 "지금 있는 곳으로 저장". 오차가 500m보다 크면 저장하지 않아요
+const placeRecent = p => p.lat == null && !!p.takenAt && Math.abs(Date.now() - p.takenAt) <= HERE_MS;
+const HERE_LABEL = '지금 있는 곳으로 저장';
+function placeHere(btn, save) {   // 누를 때에만 위치를 한 번 읽어요
+  const cur = placing;
+  const fail = why => { if (placing !== cur) return; btn.disabled = false; btn.textContent = HERE_LABEL; toast(why + ' 지도에서 직접 골라 주세요', 3500); };
+  if (!navigator.geolocation) return fail('이 기기에서는 현재 위치를 알 수 없어요.');
+  btn.disabled = true; btn.textContent = '위치를 확인하는 중…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    if (placing !== cur) return;   // 그사이 건너뛰었거나 지도에서 골랐으면 쓰지 않아요
+    const c = pos.coords; if (c.accuracy > HERE_ACC) return fail('현재 위치가 정확하지 않아요.');
+    save(L.latLng(c.latitude, c.longitude));
+  }, err => fail(err && err.code === 1 ? '위치 권한이 꺼져 있어요.' : '현재 위치를 가져오지 못했어요.'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+}
 function startPlacing(queue, opt = {}) {
   if (!requireAccount('photo')) return;
   if (placing) { map.off('click', placing.onClick); const ob = $('#placeBar'); if (ob) ob.remove(); }
-  if (!queue.length) { const cb = (placing && placing.onDone) || opt.onDone; placing = null; document.body.classList.remove('placing'); drillLabels(); if (cb) cb(); return; }
+  if (!queue.length) { const cb = (placing && placing.onDone) || opt.onDone; placing = null; document.body.classList.remove('placing', 'placeTall'); drillLabels(); if (cb) cb(); return; }
   const total = opt.total || (placing && placing.total) || queue.length, idx = total - queue.length + 1, onDone = opt.onDone || (placing && placing.onDone);
   const p = queue[0];
   placing = { queue, total, idx, onDone, onClick: null };
@@ -6620,20 +6701,22 @@ function startPlacing(queue, opt = {}) {
   if (map) map.invalidateSize();
   const bar = document.createElement('div'); bar.id = 'placeBar'; bar.setAttribute('role', 'status');
   bar.innerHTML = `<img src="${esc(urlOf(p, 'thumb'))}" alt=""><span><b></b><small>확대는 + / − 버튼으로</small></span><button type="button" class="mini" id="placeSkip">건너뛰기</button>`;
+  const recent = placeRecent(p);
+  if (recent) { bar.className = 'here'; bar.insertAdjacentHTML('beforeend', `<button type="button" class="btn" id="placeHere">${HERE_LABEL}</button>`); }
+  document.body.classList.toggle('placeTall', recent);
   $('#map').parentElement.appendChild(bar);
   placeHint(); drillLabels();
   const next = () => startPlacing(queue.slice(1), { total, onDone });
   $('#placeSkip').onclick = next;
-  const onClick = async e => {
-    if (placeBusy || placeNarrow(e.latlng)) return;
-    placeBusy = true;
+  const save = async latlng => {
+    if (placeBusy) return; placeBusy = true;
     const prev = { lat: p.lat, lon: p.lon, place: p.place };
-    p.lat = e.latlng.lat; p.lon = e.latlng.lng;
+    p.lat = latlng.lat; p.lon = latlng.lng;
     try { p.place = await placeName(p.lat, p.lon); await DB.put('photos', p); }
     catch (err) { Object.assign(p, prev); placeBusy = false; return tell('위치를 저장하지 못했어요: ' + (err.message || err)); }
     const r = regionOf(p.lat, p.lon), g = EMD && guUnits().get(guOfPhoto(p)), dong = g && pointUnit(EMD.byGu.get(g.code) || [], p.lon, p.lat);
     const where = dong ? `${g.full.replace(/^.+시 /, '')} ${dong.name}` : r ? r.name : (p.place || '그 위치');
-    const pin = L.marker(e.latlng, { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="placePin">📍</div>' }), interactive: false }).addTo(map);
+    const pin = L.marker(latlng, { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="placePin">📍</div>' }), interactive: false }).addTo(map);
     setTimeout(() => pin.remove(), 4000);
     placeToastShow(`${where}에 놓았어요`, async () => {   // 되돌리기: 위치를 다시 지우고, 이 사진을 다시 지정 대기열 맨 앞으로
       try { p.lat = null; p.lon = null; p.place = ''; await DB.put('photos', p); await reload(); } catch (err) { return tell('되돌리지 못했어요: ' + (err.message || err)); }
@@ -6644,6 +6727,8 @@ function startPlacing(queue, opt = {}) {
     next();   // 다음 사진으로 (다 끝나면 안내 줄이 닫혀요). 지도 다시 그리기는 뒤에서
     reload();
   };
+  const onClick = e => { if (!placeBusy && !placeNarrow(e.latlng)) save(e.latlng); };
+  if (recent) $('#placeHere').onclick = ev => placeHere(ev.currentTarget, save);
   placing.onClick = onClick;
   map.on('click', onClick);
 }

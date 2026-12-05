@@ -8,12 +8,13 @@ const text = async p => (await read(p)).toString('utf8');
 const plistValue = (s, key) => { const m = s.match(new RegExp(`<key>${key}</key>\\s*(?:<string>([^<]*)</string>|<(true|false)\\s*/>)`)); return m && (m[1] ?? m[2]); };
 const png = b => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20), colorType: b[25] });
 
-test('권한 설명 문구는 설계와 같고, 기기 위치 권한은 없다', async () => {
+test('권한 설명 문구는 설계와 같고, 기기 위치는 쓰는 동안만 묻는다', async () => {
   const s = await text('ios/App/App/Info.plist');
   assert.equal(plistValue(s, 'NSPhotoLibraryUsageDescription'), '고른 사진을 지도에 올리고, 사진에 담긴 촬영 위치와 시각으로 자리를 정하기 위해 필요해요.');
   assert.equal(plistValue(s, 'NSPhotoLibraryAddUsageDescription'), '만든 지도 이미지를 사진 앱에 저장하기 위해 필요해요.');
   assert.equal(plistValue(s, 'NSCameraUsageDescription'), '찍은 사진을 지도에 올리기 위해 필요해요.');
-  assert.doesNotMatch(s, /NSLocation\w*UsageDescription/);
+  assert.equal(plistValue(s, 'NSLocationWhenInUseUsageDescription'), '방금 찍은 위치 없는 사진에서 "지금 있는 곳으로 저장"을 누를 때 자리를 정하기 위해 필요해요.');
+  assert.doesNotMatch(s, /NSLocationAlways\w*UsageDescription/);
   assert.equal(plistValue(s, 'ITSAppUsesNonExemptEncryption'), 'false');
   assert.equal(plistValue(s, 'CFBundleDevelopmentRegion'), 'ko');
   assert.equal(plistValue(s, 'CFBundleDisplayName'), '함께할지도');
