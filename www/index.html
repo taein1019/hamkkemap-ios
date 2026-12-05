@@ -255,7 +255,6 @@ dialog#addSheet[open]{animation:shUp .22s ease-out}@keyframes shUp{from{transfor
 .rlabel.sub{font-size:12px;font-weight:700;color:#4a3a3f}
 .rlabel.sub.dong{font-size:11px;font-weight:600}
 .rlabel.sub.has{color:#34252a;font-weight:700}
-.rlabel.sub.has.onphoto{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.7)}
 .rlabel.vis{color:#fff;text-shadow:0 1px 4px #000,0 0 3px #000}
 .magnify{filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3a2b2e;color:#fff;padding:9px 16px;border-radius:var(--r-pill);z-index:9999;display:none;font-size:var(--fs-sm)}
@@ -455,7 +454,6 @@ body.placing .leaflet-top{margin-top:72px}body.placing #crumb,body.placing #mapT
 #cele .celeIc{font-size:2.125rem;line-height:1.1}#cele b{display:block;font-size:var(--fs-xl);margin-top:4px}#cele small{display:block;color:var(--sub);font-size:var(--fs-sm);margin-top:2px}#cele .btn{width:100%}
 #cele .confetti{position:absolute;inset:0;overflow:hidden}#cele .confetti i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;opacity:.95;animation:confFall linear 2 forwards}@keyframes confFall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
 .rgPop{animation:rgPop .9s ease-in-out 3}@keyframes rgPop{0%,100%{stroke:var(--region-line);stroke-width:1}50%{stroke:var(--brand);stroke-width:7}}
-.rgBadge{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(115,87,207,.45);background:#eee;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#cele .confetti,.rgPop,.placePin{animation:none}}
 #startCard,#startCard.one{top:auto !important;left:12px !important;right:12px !important;bottom:calc(92px + env(safe-area-inset-bottom)) !important;max-width:none !important;z-index:1000}
 @media(min-width:761px){#startCard,#startCard.one{left:calc(var(--side-w) + 16px) !important;right:auto !important;bottom:18px !important;max-width:380px !important}}
@@ -1161,7 +1159,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.05-1543';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.05-1644';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -1705,7 +1703,6 @@ async function init(prefetched, extras) {   // prefetched: 로그인 단계에�
   map.on('zoomstart', () => unmagnify());
   map.on('zoomend', updateLabels);
   map.on('zoomend moveend', drillLabels);
-  map.on('zoomend moveend', updateBadges);
   new ZLayer().addTo(map); updateModeCtl();
   map.on('click', e => {   // 폰: 지역 밖(바다 등)을 누르면 돋보기 닫기
     const t = e.originalEvent && e.originalEvent.target;
@@ -2010,10 +2007,12 @@ function openTripPicker() {   // 지도 왼쪽의 "여행" 버튼: 여행을 고
 }
 let showPins = true; try { showPins = localStorage.getItem('showPins') !== '0'; } catch (e) { /* 저장소를 못 쓰면 항상 보여요 */ }
 function setPins(on) { showPins = on; try { localStorage.setItem('showPins', on ? '1' : '0'); } catch (e) { /* 무시 */ } renderMap(); }
+const NAME_FADE = 50;   // 사진 연하기가 이 값 이상이면 사진 있는 곳에도 지역 이름을 보여요
 let photoFade = 0; try { photoFade = Math.max(0, Math.min(80, +localStorage.getItem('photoFade') || 0)); } catch (e) { /* 저장소를 못 쓰면 원색 */ }
 function setPhotoFade(v) {   // 0 = 원색, 80 = 아주 연하게. 지도를 다시 그리지 않고 사진 묶음의 투명도만 바꿔요
   photoFade = v; try { localStorage.setItem('photoFade', v); } catch (e) { /* 이번만 */ }
   if (svgR && svgR._container) svgR._container.querySelectorAll('pattern > g').forEach(g => v ? g.setAttribute('opacity', 1 - v / 100) : g.removeAttribute('opacity'));
+  drillLabels();   // 50%를 넘나들 때 이름을 넣고 빼요
 }
 const ZLayer = L.Control.extend({   // 지도 왼쪽: "표시" 버튼 → 켜고 끄는 체크 메뉴 (사진 핀 / 여행 경로). 색칠|실제는 위쪽 세그먼트가 맡아요
   options: { position: 'topleft' },
@@ -2487,31 +2486,7 @@ function regionLike(guCode) {   // 시·군·구 하나를 추천·가고 싶은
   const g = guUnits().get(guCode); if (!g) return null;
   return { i: -1, codes: [guCode], name: g.full, short: g.full.replace(/^.+시 /, '').replace(/(시|군|구)$/, '') || g.full, sido: SIDO[guCode.slice(0, 2)] || '' };
 }
-let drillBadgeLayer = null;
-function updateBadges() {   // 화면에서 작은 지역(가로나 세로가 40px 미만)은 채운 사진을 둥근 배지로 지역 위에 같이 보여요. 확대해서 커지면 배지는 사라져요
-  if (drillBadgeLayer) { map.removeLayer(drillBadgeLayer); drillBadgeLayer = null; }
-  if (placing || mode !== 'paint' || !drillView || !drillView.mosaic || !regionLayer) return;
-  const grp = L.layerGroup(), mr = map.getContainer().getBoundingClientRect();
-  const labs = [...document.querySelectorAll('.rlabel')].map(e => e.getBoundingClientRect()), taken = [];   // 이름표와 이미 놓은 배지 자리
-  const overlap = (x, y) => { const L0 = mr.left + x - 17, T0 = mr.top + y - 17, R0 = L0 + 34, B0 = T0 + 34; return [...labs, ...taken].filter(r => L0 < r.right && r.left < R0 && T0 < r.bottom && r.top < B0).length; };
-  regionLayer.eachLayer(l => {
-    const c = l.feature.properties.c, ps = drillView.by.get(c); if (!ps || !ps.length) return;
-    const bd = l.getBounds(), a = map.latLngToContainerPoint(bd.getNorthWest()), z = map.latLngToContainerPoint(bd.getSouthEast());
-    const bw = Math.abs(z.x - a.x), bh = Math.abs(z.y - a.y);
-    if (Math.min(bw, bh) >= 40 && bw * bh >= 3200) return;   // 가로나 세로가 40px 미만이거나 넓이가 작은 지역(제주처럼 섬이 길게 잡히는 곳 포함)만
-    const p = ps[ps.length - 1], fc = focusCached(p) || [0.5, 0.4], u = drillView.units.find(x => x.code === c);
-    // 배지 자리: 기본은 지역 위쪽. 이웃 지역 이름표(울산 등)를 가리면 옆·아래 후보 중 안 가리는 자리로 옮겨요
-    const cp = map.latLngToContainerPoint(bd.getCenter());
-    let best = [0, -23], bestN = 1e9;
-    for (const o of [[0, -23], [-26, -22], [26, -22], [-30, 2], [30, 2], [0, 25], [-26, 24], [26, 24], [-46, -10], [46, -10], [0, -40], [0, 42], [-42, 22], [42, 22], [-38, 40], [38, 40]]) { const n = overlap(cp.x + o[0], cp.y + o[1]); if (n < bestN) { bestN = n; best = o; if (!n) break; } }
-    taken.push({ left: mr.left + cp.x + best[0] - 17, top: mr.top + cp.y + best[1] - 17, right: mr.left + cp.x + best[0] + 17, bottom: mr.top + cp.y + best[1] + 17 });
-    const icon = L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17 - best[0], 17 - best[1]], html: `<img class="rgBadge" alt="" src="${esc(urlOf(p, 'thumb'))}" style="object-position:${Math.round(fc[0] * 100)}% ${Math.round(fc[1] * 100)}%">` });
-    L.marker(bd.getCenter(), { icon, keyboard: false }).addTo(grp).on('click', () => drillTap(u, ps));
-  });
-  drillBadgeLayer = grp.addTo(map);
-}
 function clearDrill() {
-  if (drillBadgeLayer) { map.removeLayer(drillBadgeLayer); drillBadgeLayer = null; }
   if (drillLabelLayer) { map.removeLayer(drillLabelLayer); drillLabelLayer = null; }
   if (drillStampLayer) { map.removeLayer(drillStampLayer); drillStampLayer = null; }
   if (wishMarkLayer) { map.removeLayer(wishMarkLayer); wishMarkLayer = null; } wishMarkUnits = []; { const w = $('#wishChip'); if (w) w.hidden = true; }
@@ -2566,7 +2541,7 @@ function renderDrill(list) {
   }
   drillView = { lv, units, by, sigun, mosaic, all: [...by.values()].flat() };
   document.body.dataset.drill = lv;
-  drillLabels(); renderCrumb(); renderLegend(); updateBadges(); renderWishChip();
+  drillLabels(); renderCrumb(); renderLegend(); renderWishChip();
   const mapEl = $('#map'); if (mapEl) { mapEl.setAttribute('role', 'region'); mapEl.setAttribute('aria-label', `우리 지도, ${units.length}개 ${unitWord(lv)} 중 ${by.size}곳 채움`); }
   const rl = $('#mapRegionList'); if (rl) {   // 지도를 못 보거나 키보드로 쓰는 사람을 위한 채운 지역 목록 (누르면 지역 시트가 열려요)
     rl.innerHTML = units.filter(u => by.has(u.code)).map(u => `<li><button type="button" data-c="${esc(u.code)}">${esc(u.region ? u.region.name : (u.full || u.name))}</button></li>`).join('');
@@ -2659,6 +2634,7 @@ function drillLabels() {   // 지역 스탬프와 이름표. 사진 있는 칸�
   const { lv, units, by, sigun, mosaic } = drillView, grp = L.layerGroup(), stamps = L.layerGroup(), pxDeg = 256 * Math.pow(2, map.getZoom()) / 360 * 1.236, placed = [];
   const order = units.map(u => ({ u, lab: labOf(u), has: by.has(u.code) })).sort((a, b) => (b.has - a.has) || (b.lab.rad - a.lab.rad));
   order.forEach(({ u, lab, has }) => {
+    if (has && mosaic && photoFade < NAME_FADE) return;   // 사진이 진할 때는 이름을 빼고 사진만 보여요. "사진 연하기"를 50% 이상으로 하면 나와요
     const w = lv === 0 && !sigun ? u.name.length * 11 + 2 : u.name.length * (lv === 2 ? 11 : 12) + 6, h = 16;
     let ll = [lab.label[1], lab.label[0]];
     if (has && mosaic && lv > 0) {   // 사진이 채워진 칸: 이름을 칸 안쪽 아래로 조금 내려서 가운데에 오는 얼굴을 덮지 않게 (칸 밖으로 나가면 그대로)
@@ -2684,7 +2660,7 @@ function drillLabels() {   // 지역 스탬프와 이름표. 사진 있는 칸�
       if (!box) box = [pt.x - w / 2, pt.y - h / 2, w, h];
     }
     placed.push(box);
-    grp.addLayer(L.tooltip({ permanent: true, direction: stamp ? 'bottom' : 'center', offset: stamp ? [off[0], off[1] - 8] : off, className: 'rlabel sub ' + (lv === 2 ? 'dong ' : '') + (has ? 'has ' : '') + (has && mosaic && lv > 0 ? 'onphoto' : ''), interactive: false, opacity: 1 }).setLatLng(ll).setContent(esc(u.name)));
+    grp.addLayer(L.tooltip({ permanent: true, direction: stamp ? 'bottom' : 'center', offset: stamp ? [off[0], off[1] - 8] : off, className: 'rlabel sub ' + (lv === 2 ? 'dong ' : '') + (has ? 'has ' : ''), interactive: false, opacity: 1 }).setLatLng(ll).setContent(esc(u.name)));
   });
   drillStampLayer = stamps.addTo(map);
   drillLabelLayer = grp.addTo(map);

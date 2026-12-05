@@ -33,9 +33,31 @@ describe('디자인 개편 (375px)', () => {
     assert.ok(r.empty.length > 3, '안 가 본 지역');
     assert.ok(r.empty.every(([c, w]) => c === '#cfcbe3' && w === 1), JSON.stringify(r.empty[0]));
     assert.equal(r.dim, 0); assert.equal(r.over, 0);
+    await page.evaluate(() => { setPhotoFade(50); });
     const lab = await page.$$eval('.rlabel.sub.has', es => es.map(e => { const c = getComputedStyle(e); return [c.backgroundColor, c.color, c.textShadow !== 'none']; }));
     assert.ok(lab.length > 0);
     assert.deepEqual(lab[0], ['rgba(0, 0, 0, 0)', 'rgb(52, 37, 42)', true]);   // 대표님 결정(2026-12-05): 흰 알약 없이 예전 글자 모양
+    await page.evaluate(() => { setPhotoFade(0); });
+  });
+
+  test('작은 지역의 둥근 사진 배지가 없고, 사진 있는 곳 이름은 연하기 50%부터 보인다', async () => {
+    await go(page, 'home'); await page.waitForTimeout(400);
+    const names = async () => (await page.waitForTimeout(400), page.evaluate(() => {   // 지도 이름표는 사라질 때 잠깐 남아 있어요
+      const shown = [...document.querySelectorAll('.rlabel.sub')].map(e => e.textContent);
+      const visited = drillView.units.filter(u => drillView.by.has(u.code)).map(u => u.name);
+      return { visited: visited.filter(n => shown.includes(n)).length, total: visited.length, others: shown.length - visited.filter(n => shown.includes(n)).length, badges: document.querySelectorAll('.rgBadge').length, white: document.querySelectorAll('.rlabel.onphoto').length };
+    }));
+    const a = await names();
+    assert.ok(a.total >= 3 && a.others > 3, JSON.stringify(a));
+    assert.deepEqual([a.visited, a.badges], [0, 0], '처음(0%)에는 사진 있는 곳 이름이 없어요');
+    await page.click('.zlbtn');
+    const r = page.locator('.zlmenu #zlFade');
+    await r.fill('40'); assert.equal((await names()).visited, 0);
+    await r.fill('50'); const b = await names(); assert.equal(b.visited, b.total, JSON.stringify(b)); assert.equal(b.white, 0, '연한 사진 위에는 진한 글자');
+    await r.fill('0'); assert.equal((await names()).visited, 0);
+    await page.click('.zlbtn');
+    await page.evaluate(() => setPins(false)); const c = await names(); assert.equal(c.visited, c.total, '사진을 끄면 이름이 보여요');
+    await page.evaluate(() => setPins(true)); assert.equal((await names()).visited, 0);
   });
 
   test('표시 메뉴의 "사진 연하기" 막대: 바로 바뀌고, 기억하고, 처음엔 원색', async () => {
