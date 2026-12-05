@@ -1167,7 +1167,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.05-1730';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.05-2234';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -1710,6 +1710,7 @@ async function init(prefetched, extras) {   // prefetched: 로그인 단계에�
   tiles = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 18 });
   map.on('zoomstart', () => unmagnify());
   map.on('zoomend', updateLabels);
+  map.on('zoomend', () => placeHint());
   map.on('zoomend moveend', drillLabels);
   new ZLayer().addTo(map); updateModeCtl();
   map.on('click', e => {   // 폰: 지역 밖(바다 등)을 누르면 돋보기 닫기
@@ -1861,7 +1862,7 @@ function renderMap() {
   });
   if (filterTrip) drawRoute(list);
   if (courseOnMap && !filterTrip) drawCourse(false);
-  renderTripBar(); fpSync();
+  renderTripBar(); fpSync(); placeHint();
 }
 
 // ---------- 여행 후기·별점 ----------
@@ -2549,7 +2550,7 @@ function renderDrill(list) {
   }
   drillView = { lv, units, by, sigun, mosaic, all: [...by.values()].flat() };
   document.body.dataset.drill = lv;
-  drillLabels(); renderCrumb(); renderLegend(); renderWishChip();
+  drillLabels(); renderCrumb(); renderLegend(); renderWishChip(); placeHint();
   const mapEl = $('#map'); if (mapEl) { mapEl.setAttribute('role', 'region'); mapEl.setAttribute('aria-label', `우리 지도, ${units.length}개 ${unitWord(lv)} 중 ${by.size}곳 채움`); }
   const rl = $('#mapRegionList'); if (rl) {   // 지도를 못 보거나 키보드로 쓰는 사람을 위한 채운 지역 목록 (누르면 지역 시트가 열려요)
     rl.innerHTML = units.filter(u => by.has(u.code)).map(u => `<li><button type="button" data-c="${esc(u.code)}">${esc(u.region ? u.region.name : (u.full || u.name))}</button></li>`).join('');
@@ -2642,7 +2643,7 @@ function drillLabels() {   // 지역 스탬프와 이름표. 사진 있는 칸�
   const { lv, units, by, sigun, mosaic } = drillView, grp = L.layerGroup(), stamps = L.layerGroup(), pxDeg = 256 * Math.pow(2, map.getZoom()) / 360 * 1.236, placed = [];
   const order = units.map(u => ({ u, lab: labOf(u), has: by.has(u.code) })).sort((a, b) => (b.has - a.has) || (b.lab.rad - a.lab.rad));
   order.forEach(({ u, lab, has }) => {
-    if (has && mosaic && photoFade < NAME_FADE) return;   // 사진이 진할 때는 이름을 빼고 사진만 보여요. "사진 연하기"를 50% 이상으로 하면 나와요
+    if (has && mosaic && photoFade < NAME_FADE && !placing) return;   // 사진이 진할 때는 이름을 빼고 사진만 보여요. "사진 연하기"를 50% 이상으로 하면 나와요
     const w = lv === 0 && !sigun ? u.name.length * 11 + 2 : u.name.length * (lv === 2 ? 11 : 12) + 6, h = 16;
     let ll = [lab.label[1], lab.label[0]];
     if (has && mosaic && lv > 0) {   // 사진이 채워진 칸: 이름을 칸 안쪽 아래로 조금 내려서 가운데에 오는 얼굴을 덮지 않게 (칸 밖으로 나가면 그대로)
@@ -6337,6 +6338,7 @@ async function handleFiles(files) {
    <div id="uGrpRow" hidden><button class="btn ghost" id="uGrpBtn" style="width:100%">자동으로 여행 묶기</button></div>
    <div class="bar"><i id="uBar" style="width:0%"></i></div>
    <div class="hint" id="uStat">사진 준비 중… 0 / ${files.length}</div>
+   <div class="hint" id="uNoGps" hidden>📍 <b>바로 찍으면 위치가 빠질 수 있어요.</b> 카메라 앱으로 먼저 찍은 뒤 사진첩에서 골라 주세요. 카메라의 위치 저장이 켜져 있는지도 확인해 주세요.</div>
    <div class="ugrid" id="uGrid">${items.map(x => `<div class="ut" data-i="${x.i}"><span class="st">⏳</span></div>`).join('')}</div>
    <div class="hint" id="uDupRow" hidden>이미 올린 것 같은 사진 <b id="uDupN"></b>장은:
     <select id="uDupMode" style="margin-top:4px"><option value="skip">건너뛰기</option><option value="replace">기존 사진은 그대로 두고 고화질로 교체</option><option value="new">그대로 또 올리기</option></select></div>
@@ -6417,6 +6419,7 @@ async function handleFiles(files) {
   const good = items.filter(x => x.state === 'ready'), noGps = good.filter(x => x.lat == null).length, bad = items.length - good.length, dups = good.filter(x => x.dup).length;
   $('#uBar').style.width = '0%'; $('#uBar').parentElement.hidden = true;   // 진행 막대는 준비·업로드 중에만
   $('#uStat').textContent = `위치 확인 ${good.length - noGps}장` + (noGps ? ` · 위치 없음 ${noGps}장 (올린 뒤 지도에서 직접 지정)` : '') + (bad ? ` · 읽을 수 없는 사진 ${bad}장 제외` : '');
+  $('#uNoGps').hidden = !noGps;
   if (dups) {
     $('#uDupRow').hidden = false; $('#uDupN').textContent = dups;
     const apply = () => {
@@ -6508,7 +6511,7 @@ async function handleFiles(files) {
   const startUpload = async list => {
     if (IS_IOS_APP && geoConsent() === null && list.some(x => x.lat != null)) { $('#uGo').disabled = true; await askGeoConsent(); }
     phase = 'upload'; uploading = true; $('#uBar').parentElement.hidden = false;
-    $('#uGo').disabled = true; $('#uTrip').disabled = true; $('#uNew').disabled = true; $('#uDupRow').hidden = true; $('#uGrpRow').hidden = true;
+    $('#uGo').disabled = true; $('#uTrip').disabled = true; $('#uNew').disabled = true; $('#uDupRow').hidden = true; $('#uGrpRow').hidden = true; $('#uNoGps').hidden = true;
     let cancelled = false, finished = 0, okN = 0, failN = 0;
     const ac = new AbortController(); uploadSignal = ac.signal;
     $('#uCancel').textContent = '중단';
@@ -6569,34 +6572,67 @@ function placeToastShow(msg, undo) {   // "영천시에 놓았어요 · 되돌�
 function cancelPlacing(silent) {   // 다른 탭으로 가거나 그만둘 때: 남은 사진은 위치 없음으로 남아요 (사진 상세의 [위치]에서 나중에 지정)
   if (!placing) return;
   const left = placing.queue.length; map.off('click', placing.onClick); const bar = $('#placeBar'); if (bar) bar.remove();
-  document.body.classList.remove('placing'); const cb = placing.onDone; placing = null;
+  document.body.classList.remove('placing'); const cb = placing.onDone; placing = null; drillLabels();
   if (!silent) toast('위치 지정을 마쳤어요');
   else if (left) toast(`위치를 못 정한 사진 ${left}장은 사진을 열고 [위치]에서 지정할 수 있어요`, 3500);
   if (cb) cb();
 }
+const PLACE_ZOOM = 14;   // 실제 지도에서는 이만큼 확대한 뒤에 눌러야 저장해요 (그보다 넓으면 한 번 누른 점이 동네를 벗어나요)
+let placeGoing = false;
+function placeHint() {   // 안내 줄: 지금 단계에서 무엇을 눌러야 하는지
+  const el = placing && document.querySelector('#placeBar b'); if (!el) return;
+  let msg = '찍은 곳을 눌러 주세요';
+  if (mode !== 'paint') { if (map.getZoom() < PLACE_ZOOM) msg = '지도를 눌러 확대해 주세요'; }
+  else {
+    const lv = drillLevel(), g = drill.gu && guUnits().get(drill.gu);
+    if (lv < 2 && !placing.noDong) { const w = unitWord(lv); msg = `${w}${w === '시·도' ? '를' : '을'} 눌러 주세요`; }
+    else if (lv === 2 && g) msg = `${g.full.replace(/^.+시 /, '')}에서 찍은 곳을 눌러 주세요`;
+  }
+  el.textContent = `${msg} · ${placing.idx}/${placing.total}`;
+}
+// 아직 넓게 보는 중이면 저장하지 않고 한 단계 들어가요. true 면 이번 누름은 저장하지 않아요
+function placeNarrow(ll) {
+  if (mode !== 'paint') {
+    if (map.getZoom() >= PLACE_ZOOM) return false;
+    map.setView(ll, Math.min(PLACE_ZOOM, Math.round(map.getZoom()) + 4)); return true;
+  }
+  const lv = drillLevel(); if (lv >= 2 || !drillView || placing.noDong) return false;
+  if (placeGoing) return true;
+  const u = pointUnit(drillView.units, ll.lng, ll.lat);
+  if (!u) { toast('지역 안쪽을 눌러 주세요'); return true; }
+  const cur = placing; placeGoing = true;
+  drillInto(u).catch(e => console.warn(e)).then(() => {
+    placeGoing = false;
+    if (placing === cur && lv === 1 && drillLevel() < 2) { cur.noDong = true; toast('동 지도를 못 불러왔어요. 한 번 더 누르면 그 자리에 저장해요', 3500); placeHint(); }
+  });
+  return true;
+}
 function startPlacing(queue, opt = {}) {
   if (!requireAccount('photo')) return;
   if (placing) { map.off('click', placing.onClick); const ob = $('#placeBar'); if (ob) ob.remove(); }
-  if (!queue.length) { const cb = (placing && placing.onDone) || opt.onDone; placing = null; document.body.classList.remove('placing'); if (cb) cb(); return; }
+  if (!queue.length) { const cb = (placing && placing.onDone) || opt.onDone; placing = null; document.body.classList.remove('placing'); drillLabels(); if (cb) cb(); return; }
   const total = opt.total || (placing && placing.total) || queue.length, idx = total - queue.length + 1, onDone = opt.onDone || (placing && placing.onDone);
   const p = queue[0];
-  placing = { queue, total, onDone, onClick: null };
+  placing = { queue, total, idx, onDone, onClick: null };
   document.body.classList.add('placing');
   if (tab !== 'home') { tab = 'home'; renderHeader(); renderPanel(); }   // 위치 지정은 지도 탭에서만 해요
   if (window.sheetSet) sheetSet('min');
   if (map) map.invalidateSize();
   const bar = document.createElement('div'); bar.id = 'placeBar'; bar.setAttribute('role', 'status');
-  bar.innerHTML = `<img src="${esc(urlOf(p, 'thumb'))}" alt=""><span><b>지도를 눌러 위치를 지정해 주세요 · ${idx}/${total}</b><small>확대는 + / − 버튼으로</small></span><button type="button" class="mini" id="placeSkip">건너뛰기</button>`;
+  bar.innerHTML = `<img src="${esc(urlOf(p, 'thumb'))}" alt=""><span><b></b><small>확대는 + / − 버튼으로</small></span><button type="button" class="mini" id="placeSkip">건너뛰기</button>`;
   $('#map').parentElement.appendChild(bar);
+  placeHint(); drillLabels();
   const next = () => startPlacing(queue.slice(1), { total, onDone });
   $('#placeSkip').onclick = next;
   const onClick = async e => {
-    if (placeBusy) return; placeBusy = true;
+    if (placeBusy || placeNarrow(e.latlng)) return;
+    placeBusy = true;
     const prev = { lat: p.lat, lon: p.lon, place: p.place };
     p.lat = e.latlng.lat; p.lon = e.latlng.lng;
     try { p.place = await placeName(p.lat, p.lon); await DB.put('photos', p); }
     catch (err) { Object.assign(p, prev); placeBusy = false; return tell('위치를 저장하지 못했어요: ' + (err.message || err)); }
-    const r = regionOf(p.lat, p.lon), where = r ? r.name : (p.place || '그 위치');
+    const r = regionOf(p.lat, p.lon), g = EMD && guUnits().get(guOfPhoto(p)), dong = g && pointUnit(EMD.byGu.get(g.code) || [], p.lon, p.lat);
+    const where = dong ? `${g.full.replace(/^.+시 /, '')} ${dong.name}` : r ? r.name : (p.place || '그 위치');
     const pin = L.marker(e.latlng, { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="placePin">📍</div>' }), interactive: false }).addTo(map);
     setTimeout(() => pin.remove(), 4000);
     placeToastShow(`${where}에 놓았어요`, async () => {   // 되돌리기: 위치를 다시 지우고, 이 사진을 다시 지정 대기열 맨 앞으로
