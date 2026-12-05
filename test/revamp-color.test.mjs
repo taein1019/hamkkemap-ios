@@ -22,7 +22,7 @@ describe('포인트 색', () => {
   test('버튼 색이 아이콘 색조이고 흰 글자·연한 바탕 글자가 4.5:1 이상이다', async () => {
     await page.evaluate(() => { tab = 'course'; renderPanel(); });
     await page.waitForSelector('#crGo');
-    const v = await page.evaluate(() => { const r = getComputedStyle(document.documentElement), b = getComputedStyle(document.getElementById('crGo')); return { acc: r.getPropertyValue('--acc').trim(), tint: r.getPropertyValue('--pink2').trim(), bg: b.backgroundColor, fg: b.color }; });
+    const v = await page.evaluate(() => { const r = getComputedStyle(document.documentElement), b = getComputedStyle(document.getElementById('crGo')); return { acc: r.getPropertyValue('--brand').trim(), tint: r.getPropertyValue('--brand-soft').trim(), bg: b.backgroundColor, fg: b.color }; });
     assert.equal(v.acc.toLowerCase(), '#7357cf');
     assert.deepEqual(rgb(v.bg), [115, 87, 207]);
     assert.ok(contrast(v.bg, v.fg) >= 4.5, `버튼 ${contrast(v.bg, v.fg).toFixed(2)}`);

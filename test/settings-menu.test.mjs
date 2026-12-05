@@ -18,7 +18,7 @@ for (const ios of [false, true]) describe(`${ios ? '아이폰 앱' : '웹'}: ⋯
   after(async () => { await app.close(); });
 
   test('⋯ 를 누르면 설정이 바로 열리고 초대하기 줄이 있다', async () => {
-    assert.equal(await page.getAttribute('#setBtn', 'aria-label'), '설정');
+    assert.equal(await page.getAttribute('#setBtn', 'aria-label'), '더보기');
     await pressDots(page);
     await page.waitForSelector('#settings[open]');
     assert.equal(await page.locator('#more[open]').count(), 0);

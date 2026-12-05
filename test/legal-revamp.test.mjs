@@ -12,7 +12,15 @@ const text = h => h.replace(/<[^>]+>/g, ' ');
 const row = (h, key) => (h.match(new RegExp('<tr><td>[^<]*' + key.replace(/[()]/g, m => '\\' + m) + '[\\s\\S]*?</tr>')) || [''])[0];
 const both = async fn => { const src = await read('privacy.html'); for (const [n, h] of [['웹', web(src)], ['아이폰', makeIosLegal(src)]]) fn(h, n); };
 
-test('방침 시행일이 2026년 12월 3일이다 (웹·아이폰)', async () => { await both((h, n) => assert.match(h, /시행일: 2026년 12월 3일 \(이전 시행일: 2026년 12월 1일\)/, n)); });
+test('방침 시행일이 2026년 12월 5일이다 (웹·아이폰)', async () => { await both((h, n) => assert.match(h, /시행일: 2026년 12월 5일 \(이전 시행일: 2026년 12월 3일\)/, n)); });
+
+test('코스 지도의 네이버 지도 업체와 전달되는 정보가 적혀 있다 (웹·아이폰)', async () => {
+  await both((h, n) => {
+    const r = row(h, '네이버 클라우드');
+    for (const re of [/코스 결과의 작은 지도/, /IP 주소/, /브라우저 정보/, /지도 범위/, /사진과 사진의 위치는 보내지 않아요/]) assert.match(r, re, n);
+    assert.match(row(h, 'OpenStreetMap 타일'), /네이버 지도를 못 불러올 때/, n);
+  });
+});
 
 test('방침에 후기 대신 한 줄 메모가 적혀 있다', async () => { await both((h, n) => { assert.match(h, /한 줄 메모/, n); assert.doesNotMatch(h, /여행 후기/, n); }); });
 

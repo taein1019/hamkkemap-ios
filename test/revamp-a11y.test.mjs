@@ -143,7 +143,10 @@ describe('개편 6단계: 사진 올리기 미리보기', () => {
   const day = (m, d, h) => new Date(2026, m - 1, d, h).getTime();
 
   test('여행이 여러 개로 나뉘면 새 기록 / 있는 기록에 더하기가 날짜·D+·장수와 함께 보인다', async () => {
-    await mk(page, [['a1.jpg', day(11, 21, 12), 36.35, 127.38], ['a2.jpg', day(11, 21, 13), 36.351, 127.381], ['b1.jpg', day(12, 1, 12), 35.16, 126.85], ['b2.jpg', day(12, 1, 13), 35.161, 126.851]]);
+    // 샘플 여행 날짜는 오늘 기준이라, 가장 최근 샘플 여행의 첫날(더하기)과 그 열흘 뒤(새 기록)를 써요
+    const base = await page.evaluate(() => { const t = new Date(Math.max(...trips.map(t => tripPhotos(t.id)[0].takenAt))); t.setHours(12, 0, 0, 0); return t.getTime(); });
+    const H = 36e5, later = base + 10 * 24 * H;
+    await mk(page, [['a1.jpg', base, 36.35, 127.38], ['a2.jpg', base + H, 36.351, 127.381], ['b1.jpg', later, 35.16, 126.85], ['b2.jpg', later + H, 35.161, 126.851]]);
     await page.waitForSelector('#uGo:not([disabled])', { timeout: 30000 });
     await page.waitForSelector('#uGrpInfo .uPrevRow');
     assert.equal(await page.locator('#uGrpInfo').isVisible(), true);

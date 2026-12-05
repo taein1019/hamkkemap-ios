@@ -15,7 +15,7 @@ before(async () => { await buildWww(); files = (await walk(WWW)).map(f => relati
 
 test('www 에는 허용 목록 파일만 있다', () => {
   for (const f of files) assert.doesNotMatch(f, /signing|\.sql$|\.keystore$|\.aab$|\.apk$|playstore-qr|assetlinks|deploy|백업|probe|\.md$/i, f);
-  for (const f of ['index.html', 'ios-native.js', 'ios/terms.html', 'ios/privacy.html', 'account-delete.html', 'vendor/jszip.min.js', 'vendor/exifr.full.umd.js', 'vendor/leaflet.css', 'vendor/fonts.css']) assert.ok(files.includes(f), '없음: ' + f);
+  for (const f of ['index.html', 'ios-native.js', 'ios/terms.html', 'ios/privacy.html', 'account-delete.html', 'vendor/jszip.min.js', 'vendor/exifr.full.umd.js', 'vendor/leaflet.css']) assert.ok(files.includes(f), '없음: ' + f);
 });
 
 test('원격 실행 코드·스타일을 쓰지 않는다', () => {
@@ -24,13 +24,6 @@ test('원격 실행 코드·스타일을 쓰지 않는다', () => {
   assert.match(html, /const LIB_ZIP = 'vendor\/jszip\.min\.js';/);
   assert.match(html, /const LIB_EXIF = 'vendor\/exifr\.full\.umd\.js';/);
   assert.ok(html.indexOf('ios-native.js') < html.indexOf('vendor/leaflet-1.9.4.min.js'));
-});
-
-test('글꼴 CSS 가 가리키는 파일이 모두 있다', async () => {
-  const css = await readFile(join(WWW, 'vendor/fonts.css'), 'utf8');
-  const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => 'vendor/' + m[1].replace(/['"]|^\.\//g, ''));
-  assert.ok(urls.length > 2);
-  for (const u of urls) assert.ok(files.includes(u), u);
 });
 
 test('iOS 안내 문서에 금지어가 없고 링크가 앱 안에서 열린다', async () => {
@@ -56,7 +49,7 @@ test('개인정보 문서에 재설정 메일 발송 업체(Gmail)와 보낸 메
   for (const s of [web, ios]) { assert.match(row(s), /비밀번호 재설정 메일/); assert.match(row(s), /이메일 주소/); assert.match(row(s), /해외/); assert.match(row(s), /보낸 메일함/); }
   assert.match(row(web), /Google/);
   assert.doesNotMatch(row(ios), BANNED);
-  assert.match(web, /시행일: 2026년 12월 3일/);
+  assert.match(web, /시행일: 2026년 12월 5일/);
 });
 
 test('개인정보 문서에 맡긴 업체의 같은 수준 보호 문구가 웹과 아이폰용에 모두 있다', async () => {

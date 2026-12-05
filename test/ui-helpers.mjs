@@ -25,6 +25,7 @@ export async function openApp({ ios, dir = ROOT, init, userAgent, query = '', vi
   const requests = [], errors = [];
   await context.route('**/*', route => {
     const url = route.request().url();
+    if (url.startsWith(origin + '/map-key.json')) return route.fulfill({ contentType: 'application/json', body: '{"naverClientId":""}' });   // 실제 키 파일과 상관없이 시험해요
     if (url.startsWith(origin)) return route.continue();
     requests.push(url); return route.abort();
   });

@@ -11,22 +11,19 @@ const ROOT_VENDOR = ['leaflet-1.9.4.min.js', 'topojson-3.0.2.min.js', 'supabase-
 const NPM_VENDOR = [
   ['jszip/dist/jszip.min.js', 'jszip.min.js'], ['jszip/LICENSE.markdown', 'licenses/jszip.txt'],
   ['exifr/dist/full.umd.js', 'exifr.full.umd.js'],
-  ['leaflet/dist/leaflet.css', 'leaflet.css'], ['leaflet/LICENSE', 'licenses/leaflet.txt'],
-  ['@fontsource/jua/LICENSE', 'licenses/jua.txt'], ['@fontsource/gowun-dodum/LICENSE', 'licenses/gowun-dodum.txt']
+  ['leaflet/dist/leaflet.css', 'leaflet.css'], ['leaflet/LICENSE', 'licenses/leaflet.txt']
 ];
 
 // 원격에서 받던 것을 앱에 든 파일로 바꾼다. 바꿀 곳을 못 찾으면 원본이 바뀐 것이니 멈춘다.
-export function buildIosHtml(html) {
+export function buildIosHtml(html, version) {
   const swap = (s, from, to) => {
     const out = s.replace(from, () => to);
     if (out === s) throw new Error('바꿀 곳을 찾지 못했어요: ' + from);
     return out;
   };
   let s = html;
+  if (version) s = swap(s, /const IOS_APP_VERSION = '[^']*';/, `const IOS_APP_VERSION = '${version}';`);   // 업데이트 팝업이 비교할 내 버전
   s = swap(s, /<link[^>]+href="https:\/\/cdnjs\.cloudflare\.com\/[^"]*leaflet[^"]*\.css"[^>]*>/, '<link rel="stylesheet" href="vendor/leaflet.css">');
-  s = swap(s, /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">.*$/m, '<link rel="stylesheet" href="vendor/fonts.css">');
-  s = swap(s, /<link href="https:\/\/fonts\.googleapis\.com\/[^\n]*\r?\n/, '');
-  s = swap(s, /<noscript><link href="https:\/\/fonts\.googleapis\.com\/[^\n]*\r?\n/, '');
   s = swap(s, /const LIB_ZIP = '[^']*';/, "const LIB_ZIP = 'vendor/jszip.min.js';");
   s = swap(s, /const LIB_EXIF = '[^']*';/, "const LIB_EXIF = 'vendor/exifr.full.umd.js';");
   s = swap(s, '<script src="vendor/leaflet-1.9.4.min.js"></script>', '<script src="ios-native.js"></script>\n<script src="vendor/leaflet-1.9.4.min.js"></script>');
@@ -34,27 +31,19 @@ export function buildIosHtml(html) {
   return s;
 }
 
-async function fontsCss(out) {
-  let css = '';
-  for (const name of ['gowun-dodum', 'jua']) {
-    const dir = join(APP, 'node_modules', '@fontsource', name), src = await readFile(join(dir, '400.css'), 'utf8');
-    for (const m of src.matchAll(/url\(\.\/files\/([^)]+\.woff2)\)/g)) await copyFile(join(dir, 'files', m[1]), join(out, 'vendor', 'files', m[1]));
-    css += src.replace(/,\s*url\([^)]+\.woff\)\s*format\('woff'\)/g, '');   // 아이폰은 woff2 만 있으면 돼요
-  }
-  await writeFile(join(out, 'vendor', 'fonts.css'), css);
-}
-
 export async function buildWww({ root = resolve(APP, '..'), out = join(APP, 'www') } = {}) {
   const index = await readFile(join(root, 'index.html'), 'utf8');   // 원본이 없으면 기존 www 를 지우기 전에 멈춘다
-  const html = buildIosHtml(index);
+  const pbx = await readFile(join(APP, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj'), 'utf8');
+  const version = (pbx.match(/MARKETING_VERSION = ([\d.]+);/) || [])[1];
+  if (!version) throw new Error('App Store 버전(MARKETING_VERSION)을 찾지 못했어요');
+  const html = buildIosHtml(index, version);
   await rm(out, { recursive: true, force: true });
-  for (const d of ['vendor/licenses', 'vendor/files']) await mkdir(join(out, d), { recursive: true });
+  for (const d of ['vendor/licenses']) await mkdir(join(out, d), { recursive: true });
   for (const f of ROOT_FILES) if (f !== 'index.html') await copyFile(join(root, f), join(out, f));
   await writeFile(join(out, 'index.html'), html);
   for (const f of ROOT_VENDOR) await copyFile(join(root, 'vendor', f), join(out, 'vendor', f));
   for (const [from, to] of NPM_VENDOR) await copyFile(join(APP, 'node_modules', from), join(out, 'vendor', to));
   await cp(join(APP, 'node_modules', 'leaflet', 'dist', 'images'), join(out, 'vendor', 'images'), { recursive: true });
-  await fontsCss(out);
   await writeIosLegal(root, join(out, 'ios'));
   await build({ entryPoints: [join(APP, 'src', 'native.js')], bundle: true, format: 'iife', outfile: join(out, 'ios-native.js'), logLevel: 'warning' });
   return out;
