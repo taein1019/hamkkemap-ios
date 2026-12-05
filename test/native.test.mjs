@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeBlobInChunks, makeNative } from '../src/native-core.js';
+import { writeBlobInChunks, makeNative, makeWidget } from '../src/native-core.js';
 import { openApp, enterSample } from './ui-helpers.mjs';
 
 // 가짜 파일 저장소: 쓴 조각(base64)을 그대로 모은다
@@ -46,6 +46,18 @@ test('쓰기에 실패하면 임시 파일을 지우고 오류를 알린다', as
   const fs = fakeFs({ failAt: 3 }), n = makeNative({ fs, share: { share: async () => {} }, browser: {} });
   await assert.rejects(n.shareBlob(new Blob([bytes(5 * 1024 * 1024)]), 'big.zip'), /disk full/);
   assert.equal(fs.files.size, 0);
+});
+
+test('위젯 save 는 그림을 순서대로 base64 로 넘기고, clear 는 그대로 부른다', async () => {
+  const calls = [], w = makeWidget({ save: async o => { calls.push(['save', o.images]); }, clear: async () => { calls.push(['clear']); } });
+  await w.save([new Blob(['hi']), new Blob(['yo'])]); await w.clear();
+  assert.deepEqual(calls, [['save', ['aGk=', 'eW8=']], ['clear']]);
+});
+
+test('위젯 플러그인이 실패하면 save·clear 도 실패를 알린다', async () => {
+  const bad = async () => { throw new Error('no group'); }, w = makeWidget({ save: bad, clear: bad });
+  await assert.rejects(w.save([new Blob(['x'])]), /no group/);
+  await assert.rejects(w.clear(), /no group/);
 });
 
 // ----- 화면: 가짜 IOSNative 를 넣고 확인 -----

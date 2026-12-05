@@ -15,6 +15,18 @@ export async function writeBlobInChunks(fs, blob, path, chunk = CHUNK, directory
   }
 }
 
+// 홈 화면 위젯: 지도 그림을 앱 그룹 폴더에 저장·삭제 (아이폰 HomeWidget 플러그인)
+export function makeWidget(plugin) {
+  return {
+    async save(blobs) {
+      const images = [];
+      for (const b of blobs) images.push(base64(new Uint8Array(await b.arrayBuffer())));
+      await plugin.save({ images });
+    },
+    async clear() { await plugin.clear(); }
+  };
+}
+
 const canceled = e => /cancel/i.test(String((e && e.message) || e));
 
 export function makeNative({ fs, share, browser }) {

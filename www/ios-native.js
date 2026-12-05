@@ -1272,6 +1272,18 @@
       await (at === 0 ? fs.writeFile({ path, data, directory }) : fs.appendFile({ path, data, directory }));
     }
   }
+  function makeWidget(plugin) {
+    return {
+      async save(blobs) {
+        const images = [];
+        for (const b of blobs) images.push(base64(new Uint8Array(await b.arrayBuffer())));
+        await plugin.save({ images });
+      },
+      async clear() {
+        await plugin.clear();
+      }
+    };
+  }
   var canceled = (e) => /cancel/i.test(String(e && e.message || e));
   function makeNative({ fs, share, browser }) {
     const send = async (options) => {
@@ -1311,6 +1323,7 @@
   // src/native.js
   if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios") {
     window.IOSNative = makeNative({ fs: Filesystem, share: Share, browser: Browser2 });
+    window.IOSNative.widget = makeWidget(registerPlugin("HomeWidget"));
   }
 })();
 /*! Bundled license information:

@@ -28,6 +28,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 // WKWebView 는 액자에서도 "bridge" 로 메시지를 보낼 수 있어서, 앱 화면(맨 바깥 화면)에서 온 것만 Capacitor 에 넘겨요.
 final class MapViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(HomeWidgetPlugin())   // 홈 화면 위젯 그림 저장
         guard let webView = webView, let handler = webView.navigationDelegate as? WebViewDelegationHandler else { return }
         let controller = webView.configuration.userContentController
         controller.removeScriptMessageHandler(forName: "bridge")

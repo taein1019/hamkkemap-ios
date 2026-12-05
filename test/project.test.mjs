@@ -55,3 +55,18 @@ test('출시 빌드는 저장소의 www 를 쓰고 진단 화면을 만들지 �
   assert.match(release, /npx cap sync ios/);
   assert.doesNotMatch(await text('www/index.html'), /실기기 진단/);
 });
+
+test('앱에 App Group 권한과 위젯 저장 플러그인이 들어 있다', async () => {
+  const group = 'group.com.taeincompany.hamkkemap';
+  assert.ok((await text('ios/App/App/App.entitlements')).includes(`<string>${group}</string>`));
+  const proj = await text('ios/App/App.xcodeproj/project.pbxproj');
+  assert.equal([...proj.matchAll(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g)].length, 2, 'Debug·Release');
+  assert.match(proj, /HomeWidgetPlugin\.swift in Sources \*\/,/);
+  assert.match(await text('ios/App/App/SceneDelegate.swift'), /registerPluginInstance\(HomeWidgetPlugin\(\)\)/);
+  const swift = await text('ios/App/App/HomeWidgetPlugin.swift');
+  assert.ok(swift.includes(group));
+  assert.match(swift, /jsName = "HomeWidget"/);
+  assert.match(swift, /reloadAllTimelines/);
+  assert.match(swift, /isExcludedFromBackup = true/);
+  assert.match(await text('src/native.js'), /registerPlugin\('HomeWidget'\)/);
+});
