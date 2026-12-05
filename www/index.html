@@ -513,14 +513,8 @@ button.dRc{border:0;padding:0;text-align:left;font:inherit;color:inherit}.dPh.dC
 .crWhy{color:var(--sub);font-size:var(--fs-sm);margin-top:2px;line-height:1.35}
 .passRow{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:var(--r-inner);padding:8px 14px;margin:0 0 10px;font-size:var(--fs-sm);color:var(--sub)}.passRow .lnk{margin:0;font-size:var(--fs-sm)}
 .crTaste{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.chip2{background:var(--brand-soft);border:0;color:var(--brand);border-radius:var(--r-inner);padding:4px 10px;font-size:var(--fs-sm);font-weight:700;cursor:default;user-select:none;pointer-events:none}   /* 누르는 버튼이 아니라 보여 주기만 하는 태그 */.crTaste .lnk{margin-left:auto;font-size:var(--fs-sm)}
-.crSum{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px;margin:0 0 10px;box-shadow:0 3px 12px rgba(115,87,207,.07)}
-.crSumT{text-align:center;margin:2px 0 10px}.crSumT b{display:block;font-size:var(--fs-lg)}.crSumT small{color:var(--sub);font-size:var(--fs-sm)}
-.crSumR{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--sub);margin-bottom:10px}.crSumR .lnk{flex:none}
 .crOptBox{display:none;border-top:1px dashed var(--line);padding-top:10px;margin:-2px 0 10px}.crOptBox.open{display:block}.crOptBox .crPick{margin:0 0 8px}
 .crGoBtn{width:100%;padding:12px}
-.crMore{width:100%;border:0;background:#f3eeff;color:var(--brand);border-radius:var(--r-inner);padding:10px;margin-top:8px;font:inherit;font-size:var(--fs-sm);cursor:pointer}
-.crCaut{font-size:var(--fs-sm);color:var(--sub);margin:8px 2px 0;text-align:center}
-.crCard:not(.open) .crDet,.crCard:not(.open) .crSg,.crCard:not(.open) .crDet2{display:none}
 .crToComm{margin-top:14px}
 .selBtn{margin-left:auto;flex:none}.selBtn[aria-pressed=true]{background:var(--brand);color:#fff}
 .item,.th{position:relative}.item.sel,.th.sel{outline:3px solid var(--brand);outline-offset:-3px;border-radius:var(--r-inner);background:var(--brand-soft)}
@@ -542,8 +536,6 @@ button.dRc{border:0;padding:0;text-align:left;font:inherit;color:inherit}.dPh.dC
 .crMealMore{display:none;flex-wrap:wrap;gap:6px;width:100%}.crMealMore.open{display:flex}
 .crFree{color:var(--brand)}
 .crActs{display:flex;gap:8px;margin-top:12px}.crActs .btn{flex:1}
-.crShareMenu{display:none;justify-content:center;gap:16px;margin-top:4px}.crShareMenu.open{display:flex}
-.crLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-top:6px}
 .crInfoBtn{display:block;margin:12px auto 4px;font-size:var(--fs-sm)}.crInfoBox{display:none;margin-top:6px}.crInfoBox.open{display:block}
 .crLk{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:5px}.crLk a,.crLk button{border:0;background:none;padding:0;font:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--brand);text-decoration:none;cursor:pointer}
 .crAlt{display:none;margin:6px 0 2px;padding:6px 10px;background:var(--brand-soft);border-radius:var(--r-inner)}.crAlt.open{display:block}
@@ -996,8 +988,24 @@ button.lnk,button.mini,.stEdit,.crBack,.calnav{min-width:44px}
 .crMood{min-height:44px;padding:0 16px;border:1px solid #b9aedb;background:#fff;color:var(--ink);border-radius:var(--r-pill);font:inherit;cursor:pointer}
 .crMood[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
 .crGoBtn{width:100%;min-height:50px;margin-bottom:10px}
-.crActs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0 4px}.crActs .btn{min-height:46px;padding:0 6px}
-.crShare{margin:2px 0}
+.crActs{display:grid;grid-template-columns:1fr 1fr 52px;gap:8px;margin:12px 0 4px}.crActs .btn{min-height:46px;padding:0 6px}
+.crSum{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:6px 12px;margin:4px 0 10px;background:#fff;border:1px solid var(--line-strong);border-radius:var(--r-inner);font:inherit;font-size:var(--fs-sm);color:inherit;text-align:left;cursor:pointer}
+.crSum b{flex:none;color:var(--brand);font-weight:700}
+#crForm[hidden]{display:none}
+.crSt{border-bottom:1px solid var(--line)}
+.crStHd{width:100%;min-height:52px;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.crStTx{flex:1;min-width:0}
+.crTag{flex:none;font-size:var(--fs-sm);color:var(--brand);background:var(--brand-soft);border-radius:var(--r-pill);padding:1px 8px}
+.crChev{flex:none;color:var(--sub);transition:transform .15s}
+.crSt.open>.crStHd .crChev,.crNoteBtn[aria-expanded="true"] .crChev{transform:rotate(180deg)}
+.crSt:not(.open)>.crBody{display:none}
+.crBody,.crLead{margin:0 0 8px 38px}.crBody .crMv,.crLead .crMv{margin-left:0}.crBody .crMeal,.crLead .crMeal{margin-left:0}
+.crInfo{color:var(--sub);font-size:var(--fs-sm)}.crBody .rate{flex-wrap:wrap}.crBody .rate .rs{min-width:44px;min-height:44px;padding:0}
+.crNoteBtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:0 2px;border:0;background:none;font:inherit;font-size:var(--fs-sm);color:var(--sub);text-align:left;cursor:pointer}
+.crNoteBox:not(.open){display:none}.crNoteBox .crNote{margin-top:0}.crNoteBox .crNote>b{display:none}
+.crMenu{display:none}.crMenu.open{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-inner);overflow:hidden}
+.crMenu>*{display:flex;align-items:center;min-height:46px;padding:0 14px;border:0;background:#fff;font:inherit;font-size:var(--fs-sm);color:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.crMenu>*+*{border-top:1px solid var(--line)}
 .crSavedBtn{display:block;width:100%;text-align:left;min-height:48px;margin-top:10px;font-weight:700}
 .svRow{border-bottom:1px solid var(--line);padding:12px 2px}.svRow small{display:block;color:var(--sub)}
 .svStops{margin:6px 0 8px;padding-left:20px}.svStops li{margin:2px 0}.svStops li span{color:var(--sub);margin-right:6px}
@@ -1159,7 +1167,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.05-1644';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.05-1730';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -3173,7 +3181,8 @@ function foodNear(F, codes, lat, lon, cafe, n) {   // 이 위치에서 8km 안�
   for (const x of list) { if (out.length >= n) break; if (!out.includes(x)) out.push(x); }
   return out;
 }
-let crScrollTo = '', crOptOpen = false, crInfoOpen = false, crOpenCards = new Set();   // 코스 화면: 옵션 펼침, 안내 펼침, 자세히 열어 둔 코스
+let crScrollTo = '', crOptOpen = false, crInfoOpen = false, crCondOpen = false;   // 코스 화면: 옵션 펼침, 안내 펼침, 조건 입력칸 펼침
+const crStopOpen = new Map(), crNoteOpen = new Set();   // 누른 장소(처음에는 코스의 첫 장소만 열려요)와 펼친 확인 사항
 let crSido = '', crRes = null, crBusy = false, courseOnMap = null, crIndoor = false;
 let crSidoAuto = true, crSaved = false, savedCourses = [], savedOn = true;   // 어디: 안 가 본 곳 우선(자동) / 저장한 코스 화면 / 저장한 코스
 // 분위기·시간대·날씨 취향을 장소에 맞춰 보는 규칙. 장소 데이터에는 이름과 종류(예: 사찰, 해변, 전망대)만 있어서, 그 글자로 "어울리는지"를 어림해요.
@@ -3407,13 +3416,13 @@ function altsFor(c, d, si) {   // 이 장소 대신 갈 만한 곳: 코스에 �
 function dayHTML(c, ci, d, di, vis) {
   const tr = c.o && c.o.mode === 'transit', multi = c.days.length > 1, ev = d.plan ? d.plan.days[0].events : null, clock = m => TripPlan.clockText(Math.round(m / 5) * 5);   // 시각은 5분 단위로 (11:02 같은 어중간한 분이 안 보이게)
   let visitNo = 0;   // 장소는 방문 순서 번호로 보여 줘요
-  const stopRow = (si, time, prevSi) => {
+  const stopParts = (si, prevSi) => {
     const s = d.stops[si], k = CAT[catOf(s)] || CAT.walk, why = whyStop(s, prevSi == null ? null : d.stops[prevSi], vis), key = `${ci}:${di}:${si}`, alts = altsFor(c, d, si);
     crAlts[key] = alts;
-    return `<div class="crStop"><span class="crT">${time || ''}</span><span class="crI">${++visitNo}</span><div><b>${esc(s.name)}</b><small>${esc(k.label)}${s.desc ? ' · ' + esc(s.desc) : ''} · 약 ${(d.places[si] && d.places[si].stay) || STAY[catOf(s)] || 60}분</small>
-      <div class="crDet">${why ? `<div class="crWhy">${esc(why)}</div>` : ''}${starsHTML(s.name, catOf(s))}
+    return { key, name: s.name, cat: k.label, no: ++visitNo, tags: [], body: `<div class="crInfo">${esc(k.label)}${s.desc ? ' · ' + esc(s.desc) : ''} · 약 ${(d.places[si] && d.places[si].stay) || STAY[catOf(s)] || 60}분</div>
+      ${why ? `<div class="crWhy">${esc(why)}</div>` : ''}${starsHTML(s.name, catOf(s))}
       <div class="crLk"><a href="${esc(kakaoTo(s))}" target="_blank" rel="noopener">길찾기</a><a href="${esc(naverQ(s))}" target="_blank" rel="noopener">영업시간·후기</a>${alts.length ? `<button type="button" data-alt="${key}">대안 ${alts.length}곳</button>` : ''}${FEATURES.chat ? `<button type="button" data-cs="${key}">이야기로 보내기</button>` : ''}</div>
-      ${alts.length ? `<div class="crAlt" data-altbox="${key}">${alts.map((a, ai) => { const ak = CAT[catOf(a)] || CAT.walk; return `<div class="crAltRow"><div><b>${esc(a.name)}</b><small>${esc(ak.label)}${a.desc ? ' · ' + esc(a.desc) : ''} · 여기서 ${fmtDist(distM(s.lat, s.lon, a.lat, a.lon))}</small></div><button type="button" class="mini" data-sw="${key}:${ai}">바꾸기</button></div>`; }).join('')}</div>` : ''}</div></div></div>`;
+      ${alts.length ? `<div class="crAlt" data-altbox="${key}">${alts.map((a, ai) => { const ak = CAT[catOf(a)] || CAT.walk; return `<div class="crAltRow"><div><b>${esc(a.name)}</b><small>${esc(ak.label)}${a.desc ? ' · ' + esc(a.desc) : ''} · 여기서 ${fmtDist(distM(s.lat, s.lon, a.lat, a.lon))}</small></div><button type="button" class="mini" data-sw="${key}:${ai}">바꾸기</button></div>`; }).join('')}</div>` : ''}` };
   };
   const chipHTML = (x, at) => `<a class="crChip" href="${esc(foodLink(x))}" target="_blank" rel="noopener">${esc(x.n)}<small>${esc(FOOD_KIND[x.k] || '')} · ${esc(at.name)}에서 ${fmtDist(x.d)}</small></a>`;
   const sugg = (list, title, at, key) => {   // 추천 1곳(이름·종류·거리)은 바로 보이고, 나머지 후보는 "다른 식당 보기"를 눌러야 보여요
@@ -3421,21 +3430,33 @@ function dayHTML(c, ci, d, di, vis) {
     const top = list[0], rest = list.slice(1), mk = `${ci}:${di}:${key}`;
     return `<div class="crMeal"><span class="crMealT">${title}</span>${chipHTML(top, at)}${rest.length ? `<button type="button" class="lnk crMealBtn" data-meal="${mk}">다른 ${key === 'cafe' ? '카페' : '식당'} 보기 (${rest.length}곳)</button><div class="crMealMore" data-mealbox="${mk}">${rest.map(x => chipHTML(x, at)).join('')}</div>` : ''}</div>`;
   };
-  let body = '';
+  // 방문마다 한 묶음: 그 장소 다음의 이동·자유 시간·식사·카페는 그 장소를 눌러야 보여요
+  const items = [];
+  let lead = '';
+  const add = (html, tag) => { const it = items[items.length - 1]; if (!it) { lead += html; return; } it.body += html; if (tag && html && !it.tags.includes(tag)) it.tags.push(tag); };
+  const visit = (si, time, prevSi) => { const it = stopParts(si, prevSi); it.time = time; items.push(it); };
   if (ev) {
     let cur = null;
     ev.forEach(e => {
-      if (e.type === 'visit') { body += stopRow(e.point, clock(e.start), cur); cur = e.point; }
-      else if (e.type === 'travel') body += `<div class="crMv">${tr ? '대중교통 약 ' + (e.end - e.start) + '분 (예상)' : '자동차 약 ' + (e.end - e.start) + '분'}${cur != null && e.to != null ? ` · <a href="${esc(kakaoLeg(d.stops[cur], d.stops[e.to], c.o.mode))}" target="_blank" rel="noopener">구간 길찾기</a>` : ''}</div>`;
-      else if (e.type === 'wait') body += `<div class="crMv crFree">자유 시간 ${clock(e.start)}~${clock(e.end)} · 점심 전에 쉬거나 주변을 둘러봐요</div>`;
-      else if (e.type === 'lunch') body += `<div class="crMv">점심 ${clock(e.start)}~${clock(e.end)}${d.lunch && d.lunch.length ? '' : ' (식당은 근처에서 골라 주세요)'}</div>` + sugg(d.lunch, '추천 식당', d.lunchAt, 'lunch');
+      if (e.type === 'visit') { visit(e.point, clock(e.start), cur); cur = e.point; }
+      else if (e.type === 'travel') add(`<div class="crMv">${tr ? '대중교통 약 ' + (e.end - e.start) + '분 (예상)' : '자동차 약 ' + (e.end - e.start) + '분'}${cur != null && e.to != null ? ` · <a href="${esc(kakaoLeg(d.stops[cur], d.stops[e.to], c.o.mode))}" target="_blank" rel="noopener">구간 길찾기</a>` : ''}</div>`);
+      else if (e.type === 'wait') add(`<div class="crMv crFree">자유 시간 ${clock(e.start)}~${clock(e.end)} · 점심 전에 쉬거나 주변을 둘러봐요</div>`);
+      else if (e.type === 'lunch') add(`<div class="crMv">점심 ${clock(e.start)}~${clock(e.end)}${d.lunch && d.lunch.length ? '' : ' (식당은 근처에서 골라 주세요)'}</div>` + sugg(d.lunch, '추천 식당', d.lunchAt, 'lunch'), '점심');
     });
-    if (!ev.some(e => e.type === 'lunch') && d.lunch && d.lunch.length && d.plan.days[0].finish - TripPlan.toMinutes(c.o.start || '10:00') >= 120) body += `<div class="crMv">${TripPlan.toMinutes(c.o.start || '10:00') >= 15 * 60 ? '저녁 식사' : '식사'}는 근처에서 골라 보세요</div>` + sugg(d.lunch, '추천 식당', d.lunchAt, 'lunch');   // 점심 시간대를 지난 코스(저녁·야경)는 식당 후보를 저녁으로 보여 줘요
-    if (d.cafe && d.cafe.length) body += `<div class="crMv">마무리 카페 ${clock(d.plan.days[0].finish)}쯤</div>` + sugg(d.cafe, '추천 카페', d.cafeAt, 'cafe');
-  } else body = d.stops.map((s, i) => stopRow(i, '', i ? i - 1 : null)).join('') + sugg(d.lunch, '추천 식당', d.lunchAt, 'lunch') + sugg(d.cafe, '추천 카페', d.cafeAt, 'cafe') + '<div class="hint">이동시간을 계산하지 못해서 순서만 보여 드려요.</div>';
+    if (!ev.some(e => e.type === 'lunch') && d.lunch && d.lunch.length && d.plan.days[0].finish - TripPlan.toMinutes(c.o.start || '10:00') >= 120) add(`<div class="crMv">${TripPlan.toMinutes(c.o.start || '10:00') >= 15 * 60 ? '저녁 식사' : '식사'}는 근처에서 골라 보세요</div>` + sugg(d.lunch, '추천 식당', d.lunchAt, 'lunch'), '식당');   // 점심 시간대를 지난 코스(저녁·야경)는 식당 후보를 저녁으로 보여 줘요
+    if (d.cafe && d.cafe.length) add(`<div class="crMv">마무리 카페 ${clock(d.plan.days[0].finish)}쯤</div>` + sugg(d.cafe, '추천 카페', d.cafeAt, 'cafe'), '카페');
+  } else {
+    d.stops.forEach((_, i) => visit(i, '', i ? i - 1 : null));
+    add(sugg(d.lunch, '추천 식당', d.lunchAt, 'lunch'), '식당'); add(sugg(d.cafe, '추천 카페', d.cafeAt, 'cafe'), '카페');
+  }
+  const body = items.map((it, n) => {
+    const open = crStopOpen.has(it.key) ? crStopOpen.get(it.key) : di === 0 && n === 0;
+    return `<div class="crSt${open ? ' open' : ''}"><button type="button" class="crStop crStHd" data-st="${it.key}" aria-expanded="${open}"><span class="crI">${it.no}</span><span class="crStTx"><b>${esc(it.name)}</b><small>${it.time ? it.time + ' · ' : ''}${esc(it.cat)}</small></span>${it.tags.map(t => `<span class="crTag">${t}</span>`).join('')}<span class="crChev" aria-hidden="true">▾</span></button><div class="crBody">${it.body}</div></div>`;
+  }).join('');
+  const rows = (lead ? `<div class="crLead">${lead}</div>` : '') + body + (ev ? '' : '<div class="hint">이동시간을 계산하지 못해서 순서만 보여 드려요.</div>');
   const order = d.plan ? d.plan.order : d.stops.map((_, i) => i), pts = order.map(i => d.places[i]);
   const last = d.stops[order[order.length - 1]];
-  return `<div class="crDay">${multi ? `<div class="crDayH"><b>${di + 1}일차</b><small>${mdOf(d.date)} (${dayName(d.date)})</small></div>` : ''}${body}
+  return `<div class="crDay">${multi ? `<div class="crDayH"><b>${di + 1}일차</b><small>${mdOf(d.date)} (${dayName(d.date)})</small></div>` : ''}${rows}
    ${multi && di < c.days.length - 1 ? `<div class="crLk" style="margin:6px 0 0 4px"><a href="${esc(naverQ({ name: last.name + ' 숙소', addr: '' }))}" target="_blank" rel="noopener">${esc(last.name)} 근처 숙소 찾기</a></div>` : ''}</div>`;
 }
 function courseNotes(c) {   // 현실성 점검: 시간표에서 계산할 수 있는 것과 꼭 확인해야 하는 것
@@ -3526,20 +3547,18 @@ function courseCard(c, ci) {
   const sp = wishFor(c.r), allIn = c.stops.every(s => { const r0 = regionOf(s.lat, s.lon) || c.r, w0 = wishFor(r0); return w0 && (w0.spots || []).includes(s.name); });
   const dupN = crRes ? crRes.list.filter(x => x.r.name === c.r.name).length : 1, dupI = crRes ? crRes.list.filter(x => x.r.name === c.r.name).indexOf(c) : 0;
   let total = 0, trv = 0; c.days.forEach(d => { if (d.plan) { const pl = d.plan.days[0]; total += pl.finish - TripPlan.toMinutes(c.o.start || '10:00'); trv += d.plan.totalTravel; } });
-  const sub = multi ? `${c.days.length}일 · ${c.stops.length}곳` : c.plan ? `약 ${Math.floor(total / 60)}시간 ${total % 60 ? total % 60 + '분' : ''} · 이동 ${trv}분` : `${c.stops.length}곳`;
+  const from = courseStart(c), to = from && c.plan ? TripPlan.clockText(Math.round(c.days[0].plan.days[0].finish / 5) * 5) : '';
+  const sub = multi ? `${c.days.length}일 · ${c.stops.length}곳` : to ? `${from}~${to} · ${c.stops.length}곳 · 이동 ${trv}분` : `${c.stops.length}곳`;
   const ds = new Set(c.days.map(d => d.date)), wx = (c.wx || []).filter(d => ds.has(d.date));
   const wxRow = c.wx && c.wx.length ? `<div class="crWx">${wx.length ? wx.slice(0, 3).map(d => `<span>${d.icon} ${mdOf(d.date)}${d.min != null ? ' ' + d.min + '~' + d.max + '°' : ''}${d.pop >= 30 ? ' · 비 ' + d.pop + '%' : ''}</span>`).join('') : '<span>선택한 날짜는 아직 날씨 예보 범위 밖이에요</span>'}</div>` : '';
-  const open = crOpenCards.has(ci);
-  return `<div class="crCard${open ? ' open' : ''}"><div class="crHd"><b>${esc(c.r.name)} ${multi ? c.days.length - 1 + '박 ' + c.days.length + '일' : DAY_WORD} 코스${dupN > 1 ? ' ' + '①②③'[dupI] : ''}</b><small>${sub}</small></div>${wxRow}
+  const notes = courseNotes(c), warn = notes.split('<li>').length - 2 - (c.o && c.o.mode === 'transit' ? 1 : 0),   /* 늘 붙는 영업시간·대중교통 안내는 빼요 */ noteOpen = crNoteOpen.has(ci);
+  return `<div class="crCard"><div class="crHd"><b>${esc(c.r.name)} ${multi ? c.days.length - 1 + '박 ' + c.days.length + '일' : DAY_WORD} 코스${dupN > 1 ? ' ' + '①②③'[dupI] : ''}</b><small>${sub}</small></div>${wxRow}
    <div class="crMap" data-map="${ci}" role="img" aria-label="코스 지도: ${esc(coursePoints(c).map((p, i) => `${i + 1} ${p.name}`).join(', '))}"></div>
    ${c.days.map((d, di) => dayHTML(c, ci, d, di, vis)).join('')}
-   <button type="button" class="crMore" data-ct="${ci}">${open ? '접기 ▴' : '장소별 이유·길찾기 보기 ▾'}</button>
-   <div class="crCaut">영업시간·휴무는 가기 전에 꼭 확인해 주세요</div>
-   <div class="crDet2">${courseNotes(c)}</div>
-   <div class="crActs"><button type="button" class="btn" data-ci="${ci}" data-a="save">저장</button><button type="button" class="btn ghost" data-ci="${ci}" data-a="map">지도로 보기</button><button type="button" class="btn ghost" data-ci="${ci}" data-a="again">다시 받기</button></div>
-   <div class="crShare"><button type="button" class="lnk" data-sh="${ci}" aria-expanded="false">공유 ▾</button></div>
-   <div class="crShareMenu" data-shm="${ci}">${FEATURES.chat ? `<button type="button" class="lnk" data-ci="${ci}" data-a="chat">이야기로 보내기</button>` : ''}${multi || c.stops.length > 8 ? '' : `<button type="button" class="lnk" data-ci="${ci}" data-a="share">커뮤니티에 올리기</button>`}</div>
-   <div class="crLinks">${IS_IOS_APP ? '' : c.days.map((d, di) => { const order = d.plan ? d.plan.order : d.stops.map((_, i) => i); return `<a class="lnk" href="${esc(googleDay(order.map(i => d.places[i]), c.o && c.o.mode))}" target="_blank" rel="noopener">${multi ? (di + 1) + '일차 ' : ''}구글지도로 열기</a>`; }).join('')}</div></div>`;
+   <button type="button" class="crNoteBtn" data-nt="${ci}" aria-expanded="${noteOpen}"><span>가기 전에 확인하세요${warn > 0 ? ` (${warn})` : ' · 영업시간·휴무'}</span><span class="crChev" aria-hidden="true">▾</span></button>
+   <div class="crNoteBox${noteOpen ? ' open' : ''}">${notes}</div>
+   <div class="crActs"><button type="button" class="btn" data-ci="${ci}" data-a="save">저장</button><button type="button" class="btn ghost" data-ci="${ci}" data-a="again">다시 받기</button><button type="button" class="btn ghost" data-mn="${ci}" aria-expanded="false" aria-label="코스 더보기">⋯</button></div>
+   <div class="crMenu" data-mnb="${ci}"><button type="button" data-ci="${ci}" data-a="map">지도로 보기</button>${FEATURES.chat ? `<button type="button" data-ci="${ci}" data-a="chat">이야기로 보내기</button>` : ''}${multi || c.stops.length > 8 ? '' : `<button type="button" data-ci="${ci}" data-a="share">커뮤니티에 올리기</button>`}${IS_IOS_APP ? '' : c.days.map((d, di) => { const order = d.plan ? d.plan.order : d.stops.map((_, i) => i); return `<a href="${esc(googleDay(order.map(i => d.places[i]), c.o && c.o.mode))}" target="_blank" rel="noopener">${multi ? (di + 1) + '일차 ' : ''}구글지도로 열기</a>`; }).join('')}</div></div>`;
 }
 async function swapStop(spec) {   // 대안으로 바꾸면 그날 시간표와 식당·카페 후보를 다시 짜요
   if (crSwap) return;
@@ -3551,6 +3570,7 @@ async function swapStop(spec) {   // 대안으로 바꾸면 그날 시간표와 
     let plan = null; try { plan = await planDay(places, c.o, d.date); } catch (e) { console.warn('swap', e && e.message); }
     const F = await loadFood(), codes = regions.filter(r => r.sido === crRes.sido).flatMap(r => r.codes);
     Object.assign(d, { stops, places, plan }, mealsFor(F, codes, places, plan, crIndoor)); courseFlat(c);
+    crStopOpen.set(`${ci}:${di}:${si}`, true);   // 순서가 바뀌어도 바꾼 장소는 열어 둬요
   } finally { crSwap = false; }
   if (tab === 'course') renderCourse($('#panel'));
 }
@@ -3645,7 +3665,7 @@ const pickUnvisitedSido = () => { const l = computeStats().sido.slice().sort((a,
 function paintCourse(el, html) {
   const next = document.createElement('template'); next.innerHTML = html;
   const out = next.content.querySelector('#crOut'), old = el.querySelector(':scope > #crOut');
-  const sig = out ? out.innerHTML.replace(/crCard open/g, 'crCard').replace(/접기 ▴|장소별 이유·길찾기 보기 ▾/g, '') + THEME.accent : '';   // 펼침 상태는 비교에서 빼요
+  const sig = out ? out.innerHTML.replace(/(crSt|crNoteBox) open/g, '$1').replace(/ aria-expanded="(true|false)"/g, '') + THEME.accent : '';   // 펼침 상태는 비교에서 빼요
   if (old && out && old._sig === sig && old.querySelector('.crMap')) {
     [...el.childNodes].forEach(n => { if (n !== old) n.remove(); });
     let before = true;
@@ -3675,7 +3695,11 @@ function renderCourse(el) {
     ? `<div class="crBan">비 오는 날을 위한 <b>실내 위주 코스</b>예요${here.some(c => c.stops.some(s => ['museum', 'street', 'fun'].includes(catOf(s)))) ? '' : '<br>이 지역은 실내 관광지가 적어서, 대신 쉬어 갈 식당·카페 추천을 더 많이 보여 드려요'} <button type="button" class="lnk" id="crOutdoor">원래대로 보기</button></div>`
     : wet ? `<div class="crBan">${wet.icon} ${mdOf(wet.date)}에 ${wet.wx === 'snow' ? '눈' : '비'} 소식이 있어요 (${wet.pop}%) <button type="button" class="lnk" id="crIndoorBtn">실내 위주로 다시 짜기</button></div>` : '';
   const times = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+  const got = !crBusy && crRes && crRes.sido === crSido && crRes.list.length ? crRes.list[0] : null;   // 코스가 보이면 입력칸은 한 줄로 접어요. 한 줄은 "지금 보이는 코스"의 조건이에요
+  const formOpen = !got || crCondOpen;
+  const sum = got ? `<button type="button" class="crSum" id="crCondBtn" aria-expanded="${formOpen}" aria-controls="crForm"><span>${esc([mdKo(got.days[0].date), crRes.sido, got.o.start || '10:00', got.o.mode === 'transit' ? '대중교통' : '자동차'].join(' · '))}</span><b>${formOpen ? '접기' : '조건 바꾸기'}</b></button>` : '';
   const html = `${courseTabs('course')}
+   ${sum}<div id="crForm"${formOpen ? '' : ' hidden'}>
    <div class="crCond">
     <div class="crF"><label for="crDate">언제</label><div class="crDateBox"><span class="crDateTx" aria-hidden="true">${mdKo(crOpt.date)}</span><input type="date" id="crDate" value="${esc(crOpt.date)}" min="${ymdOf(new Date())}"></div></div>
     <div class="crF"><label for="crSido">어디</label><select id="crSido"><option value="" ${crSidoAuto ? 'selected' : ''}>안 가 본 곳 우선</option>${sidos.map(s => `<option ${!crSidoAuto && s === crSido ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
@@ -3684,7 +3708,7 @@ function renderCourse(el) {
    </div>
    <div class="crMoods" role="group" aria-label="분위기">${MOODS.map(([k, l]) => `<button type="button" class="crMood" data-mood="${k}" aria-pressed="${crMood.has(k)}">${l}</button>`).join('')}</div>
    ${crOpt.mode === 'transit' ? '<div class="hint" style="margin:6px 0 0">대중교통은 이동이 느리니 장소를 3곳 안팎, 가까운 곳 위주로 짜요. 시간은 어림값이에요.</div>' : ''}
-   <button class="btn crGoBtn" id="crGo" ${crBusy ? 'disabled' : ''}>${crBusy ? '짜는 중…' : '코스 받기'}</button>
+   <button class="btn crGoBtn" id="crGo" ${crBusy ? 'disabled' : ''}>${crBusy ? '짜는 중…' : '코스 받기'}</button></div>
    ${DEMO ? '<div class="crBan"><b>샘플은 부산 코스만 보여요.</b> 가입하면 고른 지역·날짜·분위기로 직접 받을 수 있어요.</div>' : ''}${crBanner}
    <div id="crOut">${crBusy ? '<div class="hint">코스를 짜고 이동시간을 계산하고 있어요… (몇 초 걸려요)</div>' : crRes && crRes.sido === crSido ? (crRes.list.length ? crRes.list.map(courseCard).join('') : `<div class="empty">이 지역에서는 맞는 코스를 만들지 못했어요.<br>위치가 있는 장소가 적어서예요. 다른 지역을 골라 보세요.</div>`) : ''}</div>
    ${!crBusy && !(crRes && crRes.sido === crSido) ? crHomeHTML() : ''}
@@ -3704,8 +3728,10 @@ function renderCourse(el) {
   el.querySelectorAll('.svCard').forEach(b => b.onclick = () => { crScrollTo = b.dataset.sv; crSaved = true; renderCourse(el); });
   el.querySelectorAll('.crRec').forEach(b => b.onclick = () => { crSido = b.dataset.s; crSidoAuto = false; renderCourse(el); toast(`'어디'를 ${crSido}(으)로 골랐어요`); $('#crGo').scrollIntoView({ block: 'nearest' }); });
   $('#crInfo').onclick = () => { crInfoOpen = !crInfoOpen; $('#crInfoBox').classList.toggle('open', crInfoOpen); };
-  el.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { const ci = +b.dataset.ct, card = b.closest('.crCard'), on = !card.classList.contains('open'); card.classList.toggle('open', on); on ? crOpenCards.add(ci) : crOpenCards.delete(ci); b.textContent = on ? '접기 ▴' : '장소별 이유·길찾기 보기 ▾'; });
-  el.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { const m = el.querySelector(`[data-shm="${b.dataset.sh}"]`), on = !m.classList.contains('open'); m.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); });   // 공유 ▾
+  if ($('#crCondBtn')) $('#crCondBtn').onclick = () => { crCondOpen = !crCondOpen; $('#crForm').hidden = !crCondOpen; const b = $('#crCondBtn'); b.setAttribute('aria-expanded', String(crCondOpen)); b.querySelector('b').textContent = crCondOpen ? '접기' : '조건 바꾸기'; };
+  el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const on = b.parentElement.classList.toggle('open'); crStopOpen.set(b.dataset.st, on); b.setAttribute('aria-expanded', String(on)); });
+  el.querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { const box = b.nextElementSibling, on = box.classList.toggle('open'), ci = +b.dataset.nt; on ? crNoteOpen.add(ci) : crNoteOpen.delete(ci); b.setAttribute('aria-expanded', String(on)); });
+  el.querySelectorAll('[data-mn]').forEach(b => b.onclick = () => { const on = el.querySelector(`[data-mnb="${b.dataset.mn}"]`).classList.toggle('open'); b.setAttribute('aria-expanded', String(on)); });   // ⋯
   el.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => { const bx = el.querySelector(`[data-mealbox="${b.dataset.meal}"]`); if (bx) bx.classList.toggle('open'); b.style.display = 'none'; });   // 다른 식당 보기
   el.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => { const box = el.querySelector(`[data-altbox="${b.dataset.alt}"]`); if (box) box.classList.toggle('open'); });
   el.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => swapStop(b.dataset.sw));
@@ -3715,7 +3741,7 @@ function renderCourse(el) {
     if (crBusy) return;
     if (DEMO) return demoGate('course');   // 샘플에서는 가입 안내
     if (crSidoAuto) crSido = pickUnvisitedSido() || crSido;
-    const s = crSido; crBusy = true; crOpenCards = new Set(); renderCourse(el);
+    const s = crSido; crBusy = true; crCondOpen = false; crStopOpen.clear(); crNoteOpen.clear(); renderCourse(el);
     try { crRes = { sido: s, list: await buildCourses(s, { indoor: crIndoor || moodHas('indoor') }) }; } catch (e) { crRes = null; tell(e.message || '코스를 만들지 못했어요'); }
     crBusy = false; if (tab === 'course') renderCourse($('#panel'));
   };

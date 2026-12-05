@@ -34,7 +34,8 @@ describe('아이폰 앱의 코스 받기', () => {
 
   test('코스 결과를 펼쳐도 금지어와 구글 링크가 없고 카카오 길찾기는 있다', async () => {
     await page.waitForSelector('#panel .crActs', { timeout: 30000 });
-    await page.locator('#panel .crMore').first().click();
+    await page.locator('#panel .crStHd').nth(1).click();
+    await page.locator('#panel [data-mn]').first().click();
     await page.waitForTimeout(300);
     assert.match(await page.locator('#panel .crCard .crHd b').first().innerText(), /하루 코스/);
     assert.equal(await page.locator('#panel a[href*="google"]').count(), 0);
@@ -43,7 +44,7 @@ describe('아이폰 앱의 코스 받기', () => {
   });
 
   test('길찾기 링크는 앱의 바깥 열기로 연다', async () => {
-    await page.locator('#panel .crCard.open a[href^="https://map.kakao.com/"]').first().click();
+    await page.locator('#panel .crSt.open a[href^="https://map.kakao.com/"]').first().click();
     assert.match((await page.evaluate(() => window.__opened)).at(-1), /^https:\/\/map\.kakao\.com\//);
   });
 
@@ -55,7 +56,8 @@ describe('아이폰 앱의 코스 받기', () => {
   });
 
   test('지도로 보기: 웹처럼 길 모양을 길찾기 서비스에 묻는다', async () => {
-    await page.locator('#panel .crActs [data-a="map"]').first().click();
+    if (!await page.locator('#panel .crMenu').first().isVisible()) await page.locator('#panel [data-mn]').first().click();
+    await page.locator('#panel .crMenu [data-a="map"]').first().click();
     await page.waitForFunction(() => tab === 'home' && !!courseOnMap);
     await page.waitForTimeout(500);
     assert.ok(app.requests.some(u => u.startsWith('https://router.project-osrm.org/route/')), app.requests.join('\n'));

@@ -3,7 +3,7 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { openApp, enterSample } from './ui-helpers.mjs';
 
-const goCourse = page => page.evaluate(() => { filterTrip = ''; tab = 'course'; renderPanel(); });
+const goCourse = page => page.evaluate(() => { filterTrip = ''; tab = 'course'; crCondOpen = true; renderPanel(); });   // 조건 입력칸을 펼친 채로
 const waitResult = page => page.waitForSelector('#panel .crActs', { timeout: 30000 });
 
 describe('개편 4단계: 코스 탭', () => {
@@ -68,18 +68,19 @@ describe('개편 4단계: 코스 탭', () => {
   });
 
   test('실내 칩을 켜면 실내 코스로 요청한다', async () => {
-    await page.evaluate(() => { DEMO = false; window.__build = null; crMood = new Set(['indoor']); renderPanel(); });
+    await page.evaluate(() => { DEMO = false; window.__build = null; crMood = new Set(['indoor']); crCondOpen = true; renderPanel(); });
     await page.click('#crGo');
     await page.waitForFunction(() => !!window.__build);
     assert.equal(await page.evaluate(() => window.__build[1].indoor), true);
     await page.evaluate(() => { DEMO = true; crMood = new Set(); });
   });
 
-  test('결과에는 저장 · 지도로 보기 · 다시 받기가 있다', async () => {
-    await page.evaluate(() => { window.__demoCrTried = false; crRes = null; });
+  test('결과에는 저장 · 다시 받기가 있고 지도로 보기는 더보기 안에 있다', async () => {
+    await page.evaluate(() => { window.__demoCrTried = false; crRes = null; crCondOpen = false; });
     await goCourse(page); await waitResult(page);
     const acts = await page.$$eval('#panel .crActs button[data-a]', bs => bs.map(b => [b.dataset.a, b.innerText.trim()]));
-    assert.deepEqual(acts.slice(0, 3), [['save', '저장'], ['map', '지도로 보기'], ['again', '다시 받기']]);
+    assert.deepEqual(acts, [['save', '저장'], ['again', '다시 받기']]);
+    assert.equal(await page.locator('#panel .crMenu [data-a="map"]').count(), 1);
   });
 
   test('저장: 모임에 코스가 담기고 "저장한 코스 N개"가 늘어난다', async () => {

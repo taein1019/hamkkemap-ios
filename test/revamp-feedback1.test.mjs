@@ -9,7 +9,7 @@ describe('폰 화면 의견 반영', () => {
   after(async () => { await app.close(); });
 
   test('코스 조건 칸이 서로 겹치지 않는다 (좁은 폰, 날짜 칸 포함)', async () => {
-    await page.evaluate(() => { filterTrip = ''; tab = 'course'; renderPanel(); });
+    await page.evaluate(() => { filterTrip = ''; tab = 'course'; crCondOpen = true; renderPanel(); });   // 조건 입력칸을 펼친 채로
     await page.waitForSelector('#crDate');
     const r = await page.evaluate(() => ['#crDate', '#crSido', '#crStart', '#crMode'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; }));
     const [date, sido, start, mode] = r;

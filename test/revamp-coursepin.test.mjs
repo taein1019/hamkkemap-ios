@@ -21,7 +21,7 @@ describe('코스 지도의 번호 누르기', () => {
       const c = crRes.list[0], d = c.days[0], pts = coursePoints(c);
       return { n: pts.length, names: pts.map(p => p.name), cafes: d.cafe.slice(0, 3).map(x => x.n), cafeAt: pts.findIndex(p => p.name === d.cafeAt.name) + 1, lunch: d.lunch.slice(0, 3).map(x => x.n), lunchAt: pts.findIndex(p => p.name === d.lunchAt.name) + 1 };
     });
-    await page.click('#panel .crActs [data-a="map"]');
+    await page.click('#panel [data-mn]'); await page.click('#panel .crMenu [data-a="map"]');
     await page.waitForFunction(() => tab === 'home' && !!courseOnMap);
     await page.waitForTimeout(800);
   });
@@ -78,7 +78,7 @@ describe('코스 지도의 번호 누르기', () => {
     await page.click('#tbX');
     assert.equal(await page.locator('#fab').isVisible(), true);
     await page.evaluate(() => { tab = 'course'; renderPanel(); });
-    await page.waitForSelector('#panel .crActs'); await page.click('#panel .crActs [data-a="map"]'); await page.waitForTimeout(600);
+    await page.waitForSelector('#panel .crActs'); await page.click('#panel [data-mn]'); await page.click('#panel .crMenu [data-a="map"]'); await page.waitForTimeout(600);
   });
 
   test('저장했거나 남이 올린 코스처럼 추천이 없으면 장소 이름만 뜬다', async () => {

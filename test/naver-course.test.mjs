@@ -39,8 +39,8 @@ describe('코스 지도 칸의 네이버 지도', () => {
       const a = await page.$eval('.crMap iframe', f => [f.getAttribute('src'), f.getAttribute('sandbox'), f.getAttribute('tabindex'), f.title, getComputedStyle(f).pointerEvents]);
       assert.deepEqual(a, ['naver-map.html', 'allow-scripts allow-same-origin', '-1', '네이버 지도', 'none']);
       const before = seen.sdk;
-      await page.locator('.crMore').first().click(); await page.waitForTimeout(500);
-      await page.locator('.crMore').first().click(); await page.waitForTimeout(500);
+      await page.locator('.crStHd').nth(1).click(); await page.waitForTimeout(500);
+      await page.locator('#crCondBtn').click(); await page.waitForTimeout(500);
       assert.equal(seen.sdk, before, '펼치기·접기로 지도를 다시 불러왔어요');
       await page.waitForTimeout(8500);
       assert.equal(await frames(page) >= 1, true, '그려진 지도는 8초 뒤에도 남아요');
@@ -59,14 +59,15 @@ describe('코스 지도 칸의 네이버 지도', () => {
       await page.$eval('.crMap iframe', f => { window.__f = f; });
       const same = () => page.evaluate(() => window.__f.isConnected && document.querySelector('.crMap iframe') === window.__f);
       const before = seen.sdk;
-      await page.locator('.crMore').first().click();
+      await page.locator('.crStHd').nth(1).click();
+      await page.locator('#crCondBtn').click();
       await page.locator('.crMood').nth(3).click();
       await page.selectOption('#crMode', 'transit');
       await page.evaluate(() => renderPanel());
       await page.waitForTimeout(800);
       assert.equal(await same(), true, '지도 칸이 새로 만들어졌어요');
       assert.equal(seen.sdk, before);
-      assert.equal(await page.locator('.crCard.open').count(), 1, '펼친 상태 유지');
+      assert.equal(await page.locator('.crSt.open').count(), 2, '펼친 상태 유지');
       assert.equal(await page.locator('#crMode').inputValue(), 'transit');
       await page.locator('.crMood').nth(3).click();
       assert.equal(await page.locator('.crMood').nth(3).getAttribute('aria-pressed'), 'false', '다시 그린 뒤의 버튼도 동작');
