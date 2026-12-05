@@ -445,6 +445,7 @@ body.zlOpen #crumb{visibility:hidden}   /* 표시 메뉴가 열리면 위의 토
 .passBox{background:var(--brand-soft);border-radius:var(--r-inner);padding:12px 14px;text-align:center}.passBox b{display:block;font-size:var(--fs-xl)}.passBox small{color:var(--sub)}
 #placeBar{position:absolute;z-index:1300;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--r-card);padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.22)}
 #placeBar img{flex:none;width:44px;height:44px;border-radius:var(--r-inner);object-fit:cover}#placeBar>span{flex:1;min-width:0}#placeBar b{display:block;font-size:var(--fs-sm);line-height:1.3}#placeBar small{display:block;color:var(--sub);font-size:var(--fs-sm);margin-top:2px}#placeBar .mini{flex:none;white-space:nowrap}
+.uHereLb{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.uHereLb input{flex:none;width:22px;height:22px;accent-color:var(--brand)}.uHereLb span{display:flex;flex-direction:column}.uHereLb small{color:var(--sub);font-size:var(--fs-sm)}.uHereLb i{font-style:normal}
 body.placing .leaflet-top{margin-top:72px}body.placing #crumb,body.placing #mapTools{transform:translateY(72px)}
 #placeBar.here{flex-wrap:wrap}#placeHere{flex:1 0 100%;min-height:44px}body.placeTall .leaflet-top{margin-top:124px}body.placeTall #crumb,body.placeTall #mapTools{transform:translateY(124px)}
 @media(max-width:480px){#placeBar small{display:none}#placeBar b{font-size:var(--fs-sm)}}
@@ -1168,7 +1169,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.06-0101';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.06-0120';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -6406,6 +6407,7 @@ async function handleFiles(files) {
    <div class="bar"><i id="uBar" style="width:0%"></i></div>
    <div class="hint" id="uStat">사진 준비 중… 0 / ${files.length}</div>
    <div class="hint" id="uNoGps" hidden>📍 <b>바로 찍으면 위치가 빠질 수 있어요.</b> 카메라 앱으로 먼저 찍은 뒤 사진첩에서 골라 주세요. 카메라의 위치 저장이 켜져 있는지도 확인해 주세요.</div>
+   <div id="uHereRow" hidden><label class="uHereLb"><input type="checkbox" id="uHere"><span><b>지금 있는 곳으로 저장</b><small>방금 찍은 위치 없는 사진 <i id="uHereN"></i>장</small></span></label><div class="hint" id="uHereMsg" role="status"></div></div>
    <div class="ugrid" id="uGrid">${items.map(x => `<div class="ut" data-i="${x.i}"><span class="st">⏳</span></div>`).join('')}</div>
    <div class="hint" id="uDupRow" hidden>이미 올린 것 같은 사진 <b id="uDupN"></b>장은:
     <select id="uDupMode" style="margin-top:4px"><option value="skip">건너뛰기</option><option value="replace">기존 사진은 그대로 두고 고화질로 교체</option><option value="new">그대로 또 올리기</option></select></div>
@@ -6433,7 +6435,25 @@ async function handleFiles(files) {
       (x.url ? `<span class="tag">${x.lat != null ? '📍' : '위치없음'}${x.dup ? ' · 중복?' : ''}</span>` : '');
   };
   const count = () => items.filter(x => x.include && x.state === 'ready').length;
-  const updateGo = () => { const n = count(); $('#uGo').textContent = n ? `${n}장 올리기` : '올릴 사진이 없어요'; $('#uGo').disabled = !n; if (phase === 'ready') preview(); };
+  let here = null, hereBusy = false;   // 올리기 창에서 "지금 있는 곳으로 저장"을 골랐을 때의 위치
+  const recentLost = () => items.filter(x => x.include && x.state === 'ready' && !x.replaceOf && placeRecent(x));
+  const updateGo = () => {
+    const n = count(), r = phase === 'ready' ? recentLost().length : 0;
+    $('#uGo').textContent = n ? `${n}장 올리기` : '올릴 사진이 없어요'; $('#uGo').disabled = !n || hereBusy;
+    $('#uHereRow').hidden = !r; $('#uHereN').textContent = r;
+    if (phase === 'ready') preview();
+  };
+  $('#uHere').onchange = e => {
+    const box = e.target, msg = $('#uHereMsg'); $('#uNoGps').hidden = box.checked; here = null; hereBusy = box.checked; msg.textContent = box.checked ? '위치를 확인하는 중…' : ''; updateGo();
+    if (!box.checked) return;
+    const done = text => { hereBusy = false; msg.textContent = text; updateGo(); };
+    readHere(async c => {
+      if (!box.isConnected || !box.checked) return;
+      const name = await whereName(c.latitude, c.longitude);
+      if (!box.checked) return;
+      here = { lat: c.latitude, lon: c.longitude }; done(`${name || '지금 위치'}에 저장돼요. 다른 곳이면 체크를 풀어 주세요`);
+    }, why => { if (!box.isConnected || !box.checked) return; box.checked = false; $('#uNoGps').hidden = false; done(why + ' 올린 뒤 지도에서 직접 골라 주세요'); });
+  };
   // "이렇게 기록할게요": 올릴 사진이 어느 기록으로 가는지 (새 기록 / 있는 기록에 더하기, 날짜·D+·장수)를 늘 보여 줘요
   let dialogGrouped = false;
   const mdU = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
@@ -6576,6 +6596,8 @@ async function handleFiles(files) {
     return grp.tidP;
   };
   const startUpload = async list => {
+    if (here && $('#uHere').checked) list.filter(x => recentLost().includes(x)).forEach(x => { x.lat = here.lat; x.lon = here.lon; });
+    $('#uHereRow').hidden = true;
     if (IS_IOS_APP && geoConsent() === null && list.some(x => x.lat != null)) { $('#uGo').disabled = true; await askGeoConsent(); }
     phase = 'upload'; uploading = true; $('#uBar').parentElement.hidden = false;
     $('#uGo').disabled = true; $('#uTrip').disabled = true; $('#uNew').disabled = true; $('#uDupRow').hidden = true; $('#uGrpRow').hidden = true; $('#uNoGps').hidden = true;
@@ -6677,16 +6699,21 @@ function placeNarrow(ll) {
 const HERE_MS = 10 * 60000, HERE_ACC = 500;   // 10분 안에 찍은 사진에만 "지금 있는 곳으로 저장". 오차가 500m보다 크면 저장하지 않아요
 const placeRecent = p => p.lat == null && !!p.takenAt && Math.abs(Date.now() - p.takenAt) <= HERE_MS;
 const HERE_LABEL = '지금 있는 곳으로 저장';
-function placeHere(btn, save) {   // 누를 때에만 위치를 한 번 읽어요
+function readHere(ok, fail) {   // 누를 때에만 휴대폰의 현재 위치를 한 번 읽어요
+  if (!navigator.geolocation) return fail('이 기기에서는 현재 위치를 알 수 없어요.');
+  navigator.geolocation.getCurrentPosition(pos => pos.coords.accuracy > HERE_ACC ? fail('현재 위치가 정확하지 않아요.') : ok(pos.coords),
+    err => fail(err && err.code === 1 ? '위치 권한이 꺼져 있어요.' : '현재 위치를 가져오지 못했어요.'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+}
+async function whereName(lat, lon) {   // "수영구 민락동"처럼 동까지 (동 지도를 못 받으면 시·군·구까지)
+  await loadEmd();
+  const p = { lat, lon }, r = regionOf(lat, lon), g = EMD && guUnits().get(guOfPhoto(p)), dong = g && pointUnit(EMD.byGu.get(g.code) || [], lon, lat);
+  return dong ? `${g.full.replace(/^.+시 /, '')} ${dong.name}` : r ? r.name : '';
+}
+function placeHere(btn, save) {
   const cur = placing;
   const fail = why => { if (placing !== cur) return; btn.disabled = false; btn.textContent = HERE_LABEL; toast(why + ' 지도에서 직접 골라 주세요', 3500); };
-  if (!navigator.geolocation) return fail('이 기기에서는 현재 위치를 알 수 없어요.');
   btn.disabled = true; btn.textContent = '위치를 확인하는 중…';
-  navigator.geolocation.getCurrentPosition(pos => {
-    if (placing !== cur) return;   // 그사이 건너뛰었거나 지도에서 골랐으면 쓰지 않아요
-    const c = pos.coords; if (c.accuracy > HERE_ACC) return fail('현재 위치가 정확하지 않아요.');
-    save(L.latLng(c.latitude, c.longitude));
-  }, err => fail(err && err.code === 1 ? '위치 권한이 꺼져 있어요.' : '현재 위치를 가져오지 못했어요.'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+  readHere(c => { if (placing === cur) save(L.latLng(c.latitude, c.longitude)); }, fail);   // 그사이 건너뛰었거나 지도에서 골랐으면 쓰지 않아요
 }
 function startPlacing(queue, opt = {}) {
   if (!requireAccount('photo')) return;

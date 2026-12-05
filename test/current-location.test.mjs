@@ -78,3 +78,67 @@ describe('지금 있는 곳으로 저장 (375px)', () => {
     assert.deepEqual(app.errors, []);
   });
 });
+
+describe('올리기 창에서 바로 고르기', () => {
+  let app, page;
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  before(async () => {
+    app = await openApp({ viewport: { width: 375, height: 740 } }); page = app.page;
+    await enterSample(page);
+    await page.evaluate(() => {
+      window.requireAccount = () => true; window.__saved = [];
+      DB.put = async (k, v) => { if (k === 'photos') window.__saved.push([v.lat, v.lon]); };
+      DB.setPlace = async () => {}; window.reload = async () => {}; window.placeName = async () => ''; window.celebrateUpload = () => {};
+      window.__asked = []; navigator.geolocation.getCurrentPosition = (ok, no) => window.__asked.push({ ok, no });
+      window.exifr = { gps: async f => f.name === 'gps.png' ? { latitude: 35.1, longitude: 129.1 } : null, parse: async f => f.name === 'old.png' ? { DateTimeOriginal: new Date(Date.now() - 3600e3) } : null };
+      mode = 'paint';
+    });
+  });
+  after(async () => { await app.close(); });
+  const pick = async (...names) => {
+    await page.evaluate(() => { if (placing) cancelPlacing(true); window.__saved = []; window.__asked = []; });
+    await page.setInputFiles('#file', names.map(name => ({ name, mimeType: 'image/png', buffer: png })));
+    await page.waitForFunction(() => /위치 (확인|없음)/.test(document.querySelector('#uStat')?.textContent || ''));
+  };
+  const row = () => page.locator('#uHereRow'), box = () => page.locator('#uHere');
+  const answer = acc => page.evaluate(acc => window.__asked[0].ok({ coords: { latitude: 35.1558, longitude: 129.129, accuracy: acc } }), acc);
+  const upload = async () => { await page.click('#uGo'); await page.waitForFunction(() => !document.querySelector('#upload').open); await page.waitForTimeout(200); };
+
+  test('방금 찍은 위치 없는 사진이 있을 때만 보이고, 처음에는 꺼져 있다', async () => {
+    await pick('now.png', 'gps.png');
+    assert.equal(await row().isVisible(), true);
+    assert.match((await row().innerText()).replace(/\s+/g, ' '), /지금 있는 곳으로 저장.*방금 찍은 위치 없는 사진 1장/);
+    assert.equal(await box().isChecked(), false);
+    assert.equal(await page.evaluate(() => window.__asked.length), 0);
+    await page.click('#uCancel');
+    for (const n of ['old.png', 'gps.png']) { await pick(n); assert.equal(await row().isVisible(), false, n); await page.click('#uCancel'); }
+  });
+
+  test('체크하면 위치를 읽어 동네를 보여 주고, 올리면 그 위치로 들어가며 위치 지정은 묻지 않는다', async () => {
+    await pick('now.png', 'gps.png');
+    await box().check();
+    assert.equal(await page.locator('#uGo').isDisabled(), true, '읽는 동안에는 올리지 않아요');
+    await answer(20);
+    await page.waitForFunction(() => /수영구 민락동에 저장돼요/.test(document.querySelector('#uHereMsg').textContent));
+    assert.equal(await page.locator('#uNoGps').isVisible(), false);
+    assert.equal(await page.locator('#uGo').isDisabled(), false);
+    await upload();
+    assert.deepEqual((await page.evaluate(() => window.__saved)).sort(), [[35.1, 129.1], [35.1558, 129.129]]);
+    assert.equal(await page.locator('#placeBar').count(), 0);
+  });
+
+  test('체크를 풀거나 위치가 부정확하면 위치를 넣지 않고, 올린 뒤 직접 고르게 한다', async () => {
+    await pick('now.png');
+    await box().check(); await answer(20); await box().uncheck();
+    await upload();
+    assert.deepEqual(await page.evaluate(() => window.__saved), [[null, null]]);
+    await pick('now.png');
+    await box().check(); await answer(900);
+    assert.equal(await box().isChecked(), false);
+    assert.match(await page.locator('#uHereMsg').textContent(), /정확하지 않아요/);
+    await upload();
+    assert.deepEqual(await page.evaluate(() => window.__saved), [[null, null]]);
+    assert.equal(await page.locator('#placeBar').count(), 1);
+    assert.deepEqual(app.errors, []);
+  });
+});
