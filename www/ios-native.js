@@ -1284,7 +1284,11 @@
       },
       async clear() {
         await plugin.clear();
+      },
+      async setInfo(info) {
+        await plugin.setInfo(info);
       }
+      // D-day: 시작한 날짜, 이름표, 색
     };
   }
   var canceled = (e) => /cancel/i.test(String(e && e.message || e));

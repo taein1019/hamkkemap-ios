@@ -213,3 +213,48 @@ describe('로그아웃·나가기·바꾸기·탈퇴: 지운 뒤에 화면을 �
     assert.ok(r.ms >= 2500 && r.ms < 8000, String(r.ms));
   });
 });
+
+// 위젯의 D-day: 시작한 날짜만 휴대폰에 두고, 숫자는 위젯이 날마다 직접 센다
+describe('위젯 D-day 정보', () => {
+  const fakeInfo = () => {
+    window.__w = [];
+    window.IOSNative = { widget: {
+      save: async b => { __w.push(['save', b.length]); },
+      count: async () => 1,
+      clear: async () => { __w.push(['clear']); },
+      setInfo: async i => { __w.push(['info', i.anniv, i.label, i.accent]); }
+    } };
+  };
+  let app, page;
+  before(async () => { app = await openApp({ ios: true, init: fakeInfo }); page = app.page; await loggedIn(page); });
+  after(async () => { await app.close(); });
+  beforeEach(async () => { await page.evaluate(() => { __set([[37.5665, 126.978]]); __w.length = 0; localStorage.removeItem('widgetSig'); localStorage.removeItem('widgetInfo'); cfg.anniv = '2024-01-02'; }); });
+  const infos = () => page.evaluate(() => __w.filter(x => x[0] === 'info'));
+
+  test('그림을 저장한 뒤 시작한 날·이름표·색을 넘기고, 같으면 다시 넘기지 않는다', async () => {
+    await page.evaluate(async () => { await syncWidget(); await syncWidget(); });
+    assert.deepEqual(await page.evaluate(() => __w.map(x => x[0])), ['save', 'info']);
+    assert.deepEqual(await infos(), [['info', '2024-01-02', '사귄 날', '#7357cf']]);
+  });
+
+  test('시작한 날이 바뀌면 그림은 그대로 두고 날짜만 다시 넘긴다', async () => {
+    await page.evaluate(async () => { await syncWidget(); cfg.anniv = '2023-05-05'; await syncWidget(); });
+    assert.deepEqual(await page.evaluate(() => __w.map(x => x[0])), ['save', 'info', 'info']);
+    assert.equal((await infos())[1][1], '2023-05-05');
+  });
+
+  test('시작한 날이 없으면 빈 값을 넘겨 위젯에서 지운다', async () => {
+    await page.evaluate(async () => { cfg.anniv = ''; await syncWidget(); });
+    assert.deepEqual(await infos(), [['info', '', '사귄 날', '#7357cf']]);
+  });
+
+  test('지우면 다음에 날짜도 다시 넘긴다', async () => {
+    await page.evaluate(async () => { await syncWidget(); await clearWidget(); await widgetEnter('demo-me:demo-couple'); __set([[37.5665, 126.978]]); await syncWidget(); });
+    assert.equal((await infos()).length, 2);
+  });
+
+  test('사진이 없어 위젯이 비면 날짜도 넘기지 않는다', async () => {
+    await page.evaluate(async () => { photos = []; await syncWidget(); });
+    assert.deepEqual(await infos(), []);
+  });
+});

@@ -24,7 +24,8 @@ export function makeWidget(plugin) {
       await plugin.save({ images });
     },
     async count() { return (await plugin.count()).count; },
-    async clear() { await plugin.clear(); }
+    async clear() { await plugin.clear(); },
+    async setInfo(info) { await plugin.setInfo(info); }   // D-day: 시작한 날짜, 이름표, 색
   };
 }
 

@@ -4414,7 +4414,7 @@ function openAnnivChange() {
     const r = await sb.from('couples').update({ anniv: v }).eq('id', couple.id);
     if (r && r.error) return tell(r.error.message || '저장하지 못했어요');
     cfg.anniv = v || ''; couple.anniv = v;
-    $('#grp').close(); toast('날짜를 바꿨어요'); renderHeader(); renderPanel();
+    $('#grp').close(); toast('날짜를 바꿨어요'); renderHeader(); renderPanel(); scheduleWidget();
   };
   $('#grp').showModal();
 }
@@ -5904,6 +5904,22 @@ function scheduleWidget() {   // 지도를 그릴 때마다 불러요. 3초 모�
   widgetTimer = setTimeout(() => (window.requestIdleCallback || (f => f()))(() => syncWidget(), { timeout: 4000 }), 3000);
 }
 async function syncWidget() {
+  await syncWidgetImages();
+  await syncWidgetInfo();
+}
+// D-day: 시작한 날짜와 이름표·색만 넘겨요. 숫자는 위젯이 날마다 직접 세요. 그림이 이 계정 것으로 저장된 뒤에만
+async function syncWidgetInfo() {
+  const w = widgetBridge();
+  if (!w || !w.setInfo || !me || !couple || DEMO || widgetStopped || !widgetLoaded) return;
+  if (localStorage.getItem('widgetOwner') !== me.id + ':' + couple.id) return;
+  const info = { anniv: cfg.anniv || '', label: THEME.baseLabel, accent: THEME.accent }, key = JSON.stringify(info);
+  if (key === localStorage.getItem('widgetInfo')) return;
+  try {
+    await widgetCall(() => w.setInfo(info));
+    if (!widgetStopped) localStorage.setItem('widgetInfo', key);
+  } catch (e) { console.warn('widget', e && e.message); }
+}
+async function syncWidgetImages() {
   const w = widgetBridge();
   if (!w || !me || !couple || DEMO || widgetStopped || !widgetLoaded) return;
   let sig = null;
@@ -5919,11 +5935,12 @@ async function syncWidget() {
     await widgetCall(async () => {
       if (stale()) return;
       const old = localStorage.getItem('widgetOwner');
-      if (!blobs.length || (old && old !== owner)) await w.clear();
+      if (!blobs.length || (old && old !== owner)) { await w.clear(); localStorage.removeItem('widgetInfo'); }
       if (stale()) return;
       if (!blobs.length) return localStorage.removeItem('widgetOwner');
       localStorage.setItem('widgetOwner', owner);   // 저장을 시작하기 전에 적어요: 그 사이 화면이 다시 불려도 다음에 지울 수 있게
       await w.save(blobs);
+      localStorage.removeItem('widgetInfo');   // 그림 폴더를 새로 만들었으니 날짜도 다시 넘겨요
     });
     if (stale()) return;
     if (blobs.partial) localStorage.removeItem('widgetSig'); else localStorage.setItem('widgetSig', sig);   // 건너뛴 사진이 있으면 다음에 다시
@@ -5933,7 +5950,7 @@ async function syncWidget() {
 async function clearWidget() {   // 최대 3초만 기다리고, 실패해도 던지지 않아요 (로그아웃이 막히면 안 되니까)
   widgetStopped = true; widgetGen++; widgetBusy = null; clearTimeout(widgetTimer);
   const w = widgetBridge(); if (!w) return;
-  localStorage.removeItem('widgetSig');
+  localStorage.removeItem('widgetSig'); localStorage.removeItem('widgetInfo');
   const done = widgetCall(() => w.clear()).then(() => localStorage.removeItem('widgetOwner'));   // 못 지웠으면 주인 표시를 남겨 다음에 다시
   try { await Promise.race([done, new Promise(r => setTimeout(r, 3000))]); } catch (e) { console.warn('widget', e && e.message); }
 }
@@ -7077,7 +7094,7 @@ function openSettings(startPage) {
       await tell('이름과 기념일은 저장했어요.\n색을 모두가 같이 쓰도록 저장하려면 서버 설정(SQL)을 한 번 해야 해요.');
     }
     must(r);
-    cfg.names = names; cfg.anniv = anniv || ''; couple.names = names; couple.colors = colors; AUTH_COLORS = colors;
+    cfg.names = names; cfg.anniv = anniv || ''; couple.names = names; couple.colors = colors; AUTH_COLORS = colors; scheduleWidget();
     const bdEls = [...document.querySelectorAll('#settingsBody .sBd')];
     if (bdEls.length) {   // 생일: 바뀐 것이 있을 때만 저장 (저장 직전에 서버의 최신 기념일 목록에 합친다)
       const want = {}; bdEls.forEach(e => { want[e.dataset.i] = e.value || ''; });

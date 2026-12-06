@@ -10,7 +10,8 @@ public class HomeWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "count", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setInfo", returnType: CAPPluginReturnPromise)
     ]
 
     private static let group = "group.com.taeincompany.hamkkemap"
@@ -18,6 +19,31 @@ public class HomeWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     private func folders() -> (live: URL, temp: URL)? {
         guard let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group) else { return nil }
         return (root.appendingPathComponent("widget", isDirectory: true), root.appendingPathComponent("widget.tmp", isDirectory: true))
+    }
+
+    // D-day용 시작한 날짜. 그림 폴더와 따로 두어서, 그림을 새로 저장해도 지워지지 않아요
+    private func infoURL() -> URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group)?.appendingPathComponent("widget-info.json")
+    }
+
+    @objc func setInfo(_ call: CAPPluginCall) {
+        guard var url = infoURL() else { return call.reject("앱 그룹 폴더를 열 수 없어요") }
+        let anniv = call.getString("anniv") ?? ""
+        do {
+            if anniv.isEmpty {
+                if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+            } else {
+                let info: [String: String] = ["anniv": anniv, "label": call.getString("label") ?? "", "accent": call.getString("accent") ?? ""]
+                try JSONSerialization.data(withJSONObject: info).write(to: url, options: .atomic)
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = true
+                try url.setResourceValues(values)
+            }
+        } catch {
+            return call.reject("날짜를 저장하지 못했어요: \(error.localizedDescription)")
+        }
+        WidgetCenter.shared.reloadAllTimelines()
+        call.resolve()
     }
 
     @objc func save(_ call: CAPPluginCall) {
@@ -57,7 +83,7 @@ public class HomeWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let dir = folders() else { return call.reject("앱 그룹 폴더를 열 수 없어요") }
         let fm = FileManager.default
         do {
-            for url in [dir.live, dir.temp] where fm.fileExists(atPath: url.path) { try fm.removeItem(at: url) }
+            for url in [dir.live, dir.temp, infoURL()].compactMap({ $0 }) where fm.fileExists(atPath: url.path) { try fm.removeItem(at: url) }
         } catch {
             return call.reject("그림을 지우지 못했어요: \(error.localizedDescription)")
         }

@@ -170,3 +170,9 @@ test('웹은 지금처럼 파일로 내려받는다', async () => {
     assert.equal(download.suggestedFilename(), 'a.txt');
   } finally { await app.close(); }
 });
+
+test('위젯 setInfo 는 날짜·이름표·색을 그대로 넘긴다', async () => {
+  const calls = [], w = makeWidget({ setInfo: async o => { calls.push(o); } });
+  await w.setInfo({ anniv: '2024-01-02', label: '사귄 날', accent: '#7357cf' });
+  assert.deepEqual(calls, [{ anniv: '2024-01-02', label: '사귄 날', accent: '#7357cf' }]);
+});

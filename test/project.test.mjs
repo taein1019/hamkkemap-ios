@@ -113,3 +113,14 @@ test('저장 플러그인은 그림 수를 알려 주고, 위젯은 화면 크�
   assert.match(widget, /context\.displaySize/);
   assert.doesNotMatch(widget, /UIImage\(contentsOfFile/);
 });
+
+test('위젯 D-day: 앱은 날짜 파일을 쓰고 지우며, 위젯은 그 파일로 날마다 직접 세고 서버에는 접속하지 않는다', async () => {
+  const plugin = await text('ios/App/App/HomeWidgetPlugin.swift');
+  const widget = await text('ios/App/MapWidget/MapWidget.swift');
+  assert.match(plugin, /CAPPluginMethod\(name: "setInfo"/);
+  assert.ok(plugin.includes('widget-info.json') && widget.includes('widget-info.json'));
+  assert.match(plugin, /func clear[\s\S]*widget-info\.json|func clear[\s\S]*infoURL/);   // 로그아웃 때 같이 지워요
+  assert.match(widget, /widgetFamily/);
+  assert.ok(widget.includes('부터'));
+  assert.doesNotMatch(widget, /URLSession|https?:/);
+});
