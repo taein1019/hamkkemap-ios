@@ -109,7 +109,7 @@ struct HomeMapWidget: Widget {
         }
         .configurationDisplayName("우리 지도")
         .description("사진으로 채운 우리 지도를 봐요.")
-        .supportedFamilies([.systemLarge])
+        .supportedFamilies([.systemSmall, .systemLarge])
         .withoutMargins()
     }
 }

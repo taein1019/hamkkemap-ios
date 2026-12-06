@@ -94,9 +94,9 @@ test('위젯 확장은 앱에 담기고 버전·그룹이 앱과 같다', async 
   assert.equal(plistValue(plist, 'CFBundleVersion'), '$(CURRENT_PROJECT_VERSION)');
 });
 
-test('위젯은 큰 크기 하나, 3시간 간격, 이름과 빈 문구는 설계와 같고 서버에 접속하지 않는다', async () => {
+test('위젯은 작은 것과 큰 것 두 크기, 3시간 간격, 이름과 빈 문구는 설계와 같고 서버에 접속하지 않는다', async () => {
   const s = await text('ios/App/MapWidget/MapWidget.swift');
-  assert.match(s, /supportedFamilies\(\[\.systemLarge\]\)/);
+  assert.match(s, /supportedFamilies\(\[\.systemSmall, \.systemLarge\]\)/);
   assert.match(s, /10800/);
   assert.ok(s.includes('함께할지도를 열면 우리 지도가 보여요'));
   assert.match(s, /configurationDisplayName\("우리 지도"\)/);
