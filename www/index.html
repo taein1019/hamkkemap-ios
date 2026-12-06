@@ -5912,7 +5912,7 @@ async function syncWidgetInfo() {
   const w = widgetBridge();
   if (!w || !w.setInfo || !me || !couple || DEMO || widgetStopped || !widgetLoaded) return;
   if (localStorage.getItem('widgetOwner') !== me.id + ':' + couple.id) return;
-  const info = { anniv: cfg.anniv || '', label: THEME.baseLabel, accent: THEME.accent }, key = JSON.stringify(info);
+  const info = { anniv: cfg.anniv || '', label: THEME.baseLabel, accent: THEME.accent, kind: THEME.kind }, key = JSON.stringify(info);
   if (key === localStorage.getItem('widgetInfo')) return;
   try {
     await widgetCall(() => w.setInfo(info));

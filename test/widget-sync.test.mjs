@@ -222,7 +222,7 @@ describe('위젯 D-day 정보', () => {
       save: async b => { __w.push(['save', b.length]); },
       count: async () => 1,
       clear: async () => { __w.push(['clear']); },
-      setInfo: async i => { __w.push(['info', i.anniv, i.label, i.accent]); }
+      setInfo: async i => { __w.push(['info', i.anniv, i.label, i.accent, i.kind]); }
     } };
   };
   let app, page;
@@ -234,7 +234,7 @@ describe('위젯 D-day 정보', () => {
   test('그림을 저장한 뒤 시작한 날·이름표·색을 넘기고, 같으면 다시 넘기지 않는다', async () => {
     await page.evaluate(async () => { await syncWidget(); await syncWidget(); });
     assert.deepEqual(await page.evaluate(() => __w.map(x => x[0])), ['save', 'info']);
-    assert.deepEqual(await infos(), [['info', '2024-01-02', '사귄 날', '#7357cf']]);
+    assert.deepEqual(await infos(), [['info', '2024-01-02', '사귄 날', '#7357cf', 'couple']]);
   });
 
   test('시작한 날이 바뀌면 그림은 그대로 두고 날짜만 다시 넘긴다', async () => {
@@ -245,7 +245,7 @@ describe('위젯 D-day 정보', () => {
 
   test('시작한 날이 없으면 빈 값을 넘겨 위젯에서 지운다', async () => {
     await page.evaluate(async () => { cfg.anniv = ''; await syncWidget(); });
-    assert.deepEqual(await infos(), [['info', '', '사귄 날', '#7357cf']]);
+    assert.deepEqual(await infos(), [['info', '', '사귄 날', '#7357cf', 'couple']]);
   });
 
   test('지우면 다음에 날짜도 다시 넘긴다', async () => {

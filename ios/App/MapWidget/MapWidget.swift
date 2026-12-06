@@ -19,6 +19,7 @@ struct DayInfo {
     let start: Date
     let label: String
     let accent: Color
+    let symbol: String   // 모임 종류별 아이콘
 }
 
 private func dayInfo() -> DayInfo? {
@@ -33,7 +34,8 @@ private func dayInfo() -> DayInfo? {
     if let hex = json["accent"], hex.count == 7, hex.hasPrefix("#"), let value = Int(hex.dropFirst(), radix: 16) {
         accent = Color(red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
     }
-    return DayInfo(start: start, label: json["label"] ?? "", accent: accent)
+    let symbol = ["friends": "person.2.fill", "family": "house.fill"][json["kind"] ?? ""] ?? "heart.fill"
+    return DayInfo(start: start, label: json["label"] ?? "", accent: accent, symbol: symbol)
 }
 
 // 앱의 D-day와 같은 규칙: 시작한 날이 1일째, 아직 안 왔으면 D-3
@@ -122,20 +124,23 @@ struct MapWidgetView: View {
 }
 
 extension MapWidgetView {
-    // 지도 오른쪽 아래 빈 곳에 놓는 작은 카드
+    // 지도 오른쪽 아래의 알약: 모임 색 바탕에 아이콘과 숫자 한 줄
     fileprivate func dayCard(_ info: DayInfo) -> some View {
         let small = family == .systemSmall
         let text = dayText(info, entry.date)
-        return VStack(alignment: .trailing, spacing: small ? 0 : 2) {
-            Text(text.caption).font(.system(size: small ? 9 : 12, weight: .medium)).foregroundColor(Color(red: 43 / 255, green: 35 / 255, blue: 64 / 255).opacity(0.7))
-            Text(text.big).font(.system(size: small ? 20 : 32, weight: .heavy, design: .rounded)).foregroundColor(info.accent)
+        return HStack(spacing: small ? 3 : 5) {
+            Image(systemName: info.symbol).font(.system(size: small ? 11 : 17, weight: .bold))
+            Text(text.big).font(.system(size: small ? 14 : 21, weight: .bold, design: .rounded))
         }
+        .foregroundColor(.white)
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .padding(.horizontal, small ? 8 : 14)
-        .padding(.vertical, small ? 5 : 9)
-        .background(Color.white.opacity(0.88))
-        .cornerRadius(small ? 12 : 18)
+        .padding(.horizontal, small ? 9 : 15)
+        .padding(.vertical, small ? 5 : 8)
+        .background(info.accent)
+        .clipShape(Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(text.caption + " " + text.big))
         .padding(small ? 8 : 14)
     }
 }
