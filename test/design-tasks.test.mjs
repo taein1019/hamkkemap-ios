@@ -11,7 +11,7 @@ const go = (page, t) => page.evaluate(t => { filterTrip = ''; recView = 'trips';
 test('1·2·3·9 원본: 옛 색 이름·살구색·보라 막·3px/8px 모서리·웹 글꼴이 없다', async () => {
   const h = await source();
   assert.doesNotMatch(h, /--pink|--acc\b/);
-  for (const v of ['--brand:#7357cf', '--brand-soft:#f1edfd', '--brand-tint:#d9ccff', '--line-strong:#878793', '--region-empty:#ffffff', '--region-line:#cfcbe3', '--map-water:#e9ecf2', '--danger:#c62f3a']) assert.ok(h.includes(v), v);
+  for (const v of ['--brand:#b897fa', '--brand-soft:#f1edfd', '--brand-tint:#d9ccff', '--line-strong:#878793', '--region-empty:#ffffff', '--region-line:#cfcbe3', '--map-water:#e9ecf2', '--danger:#c62f3a']) assert.ok(h.includes(v), v);
   assert.doesNotMatch(h, /f3e6dc/i);
   assert.doesNotMatch(h, /tint: true|o\.tint|BG_FADE/);
   assert.doesNotMatch(h, /border-radius:[^;}"']*(?<![\d.])[38]px/);
@@ -23,7 +23,7 @@ describe('디자인 개편 (375px)', () => {
   before(async () => { app = await openApp({ viewport: { width: 375, height: 740 } }); page = app.page; await enterSample(page); await page.waitForTimeout(1200); });
   after(async () => { await app.close(); });
   const css = (sel, props) => page.$eval(sel, (e, props) => { const c = getComputedStyle(e); return Object.fromEntries(props.map(p => [p, c[p]])); }, props);
-  const BRAND = 'rgb(115, 87, 207)', WHITE = 'rgb(255, 255, 255)', NONE = 'rgba(0, 0, 0, 0)';
+  const BRAND = 'rgb(184, 151, 250)', INK = 'rgb(91, 63, 208)', DARK = 'rgb(43, 35, 64)', WHITE = 'rgb(255, 255, 255)', NONE = 'rgba(0, 0, 0, 0)';
 
   test('2·3 지도: 안 가 본 지역은 흰 땅 + 연보라 경계, 사진은 흐리거나 덧칠하지 않는다', async () => {
     const r = await page.evaluate(() => {
@@ -82,7 +82,7 @@ describe('디자인 개편 (375px)', () => {
     assert.equal(await page.locator('.leaflet-control.zmode').count(), 0);
     assert.equal(await page.locator('#modeBtn').isVisible(), false);
     assert.match((await page.locator('#mapStat [aria-hidden]').innerText()).trim(), /^\d+ \/ 17곳$/);
-    assert.equal((await css('#mapStat b', ['color'])).color, BRAND);
+    assert.equal((await css('#mapStat b', ['color'])).color, INK);
     await page.click('.zlbtn');
     const g = page.locator('.zlmenu .zmode');
     assert.deepEqual(await g.locator('button').allInnerTexts(), ['색칠 지도', '실제 지도']);
@@ -94,10 +94,10 @@ describe('디자인 개편 (375px)', () => {
     assert.equal(await page.evaluate(() => mode), 'paint');
   });
 
-  test('4·8 모든 토글과 칩이 같은 색 규칙: 흰 알약, 선택은 보라 바탕 + 흰 글자', async () => {
+  test('4·8 모든 토글과 칩이 같은 색 규칙: 흰 알약, 선택은 연보라 바탕 + 진한 글자', async () => {
     const check = async (box, on, off) => {
       assert.deepEqual(await css(box, ['backgroundColor', 'paddingTop']), { backgroundColor: WHITE, paddingTop: '4px' }, box);
-      assert.deepEqual(await css(on, ['backgroundColor', 'color']), { backgroundColor: BRAND, color: WHITE }, on);
+      assert.deepEqual(await css(on, ['backgroundColor', 'color']), { backgroundColor: BRAND, color: DARK }, on);
       assert.deepEqual(await css(off, ['backgroundColor', 'color']), { backgroundColor: NONE, color: 'rgb(95, 95, 107)' }, off);
     };
     await go(page, 'home');
@@ -108,7 +108,7 @@ describe('디자인 개편 (375px)', () => {
 
   test('5 헤더: 이름은 제목처럼, D+는 작은 배지, ⋯는 테두리 없는 더보기', async () => {
     assert.deepEqual(await css('#grpBtn', ['borderTopWidth', 'backgroundColor', 'fontSize', 'fontWeight']), { borderTopWidth: '0px', backgroundColor: NONE, fontSize: '20px', fontWeight: '800' });
-    assert.deepEqual(await css('#dday', ['color', 'fontSize', 'fontWeight']), { color: BRAND, fontSize: '12px', fontWeight: '700' });
+    assert.deepEqual(await css('#dday', ['color', 'fontSize', 'fontWeight']), { color: INK, fontSize: '12px', fontWeight: '700' });
     assert.equal(await page.getAttribute('#setBtn', 'aria-label'), '더보기');
     const [a, b, c] = await Promise.all(['#grpBtn', '#dday', '#setBtn'].map(s => page.locator(s).boundingBox()));
     assert.ok(b.x - (a.x + a.width) >= 0 && b.x - (a.x + a.width) <= 12, '날짜는 이름 바로 옆 ' + (b.x - a.x - a.width));
@@ -149,7 +149,7 @@ describe('디자인 개편 (375px)', () => {
   test('7 기록 목록 아래 여백 88px, 사진 버튼 그림자는 가볍게', async () => {
     await go(page, 'trips');
     assert.equal((await css('#panel', ['paddingBottom'])).paddingBottom, '88px');
-    assert.equal((await css('#fab', ['boxShadow'])).boxShadow, 'rgba(115, 87, 207, 0.22) 0px 6px 20px 0px');
+    assert.equal((await css('#fab', ['boxShadow'])).boxShadow, 'rgba(184, 151, 250, 0.22) 0px 6px 20px 0px');
   });
 
   test('8 코스 탭 입력칸: 48px, 진한 테두리, 선택칸은 ▾ 모양', async () => {

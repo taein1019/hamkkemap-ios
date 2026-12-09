@@ -33,7 +33,7 @@ public class HomeWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
             if anniv.isEmpty {
                 if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
             } else {
-                let info: [String: String] = ["anniv": anniv, "label": call.getString("label") ?? "", "accent": call.getString("accent") ?? "", "kind": call.getString("kind") ?? ""]
+                let info: [String: String] = ["anniv": anniv, "label": call.getString("label") ?? "", "accent": call.getString("accent") ?? "", "on": call.getString("on") ?? "", "kind": call.getString("kind") ?? ""]
                 try JSONSerialization.data(withJSONObject: info).write(to: url, options: .atomic)
                 var values = URLResourceValues()
                 values.isExcludedFromBackup = true

@@ -19,6 +19,7 @@ struct DayInfo {
     let start: Date
     let label: String
     let accent: Color
+    let onAccent: Color   // 알약 안 글씨·아이콘 색 (연보라 위에서는 진한 색)
     let symbol: String   // 모임 종류별 아이콘
 }
 
@@ -30,12 +31,14 @@ private func dayInfo() -> DayInfo? {
     let parts = text.split(separator: "-").compactMap { Int($0) }
     guard parts.count == 3,
           let start = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return nil }
-    var accent = Color(red: 115 / 255, green: 87 / 255, blue: 207 / 255)   // #7357cf
-    if let hex = json["accent"], hex.count == 7, hex.hasPrefix("#"), let value = Int(hex.dropFirst(), radix: 16) {
-        accent = Color(red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
+    func color(_ hex: String?, _ fallback: Color) -> Color {
+        guard let hex = hex, hex.count == 7, hex.hasPrefix("#"), let value = Int(hex.dropFirst(), radix: 16) else { return fallback }
+        return Color(red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
     }
+    let accent = color(json["accent"], Color(red: 184 / 255, green: 151 / 255, blue: 250 / 255))   // #b897fa 로고 연보라
+    let onAccent = color(json["on"], Color(red: 43 / 255, green: 35 / 255, blue: 64 / 255))   // #2b2340
     let symbol = ["friends": "person.2.fill", "family": "house.fill"][json["kind"] ?? ""] ?? "heart.fill"
-    return DayInfo(start: start, label: json["label"] ?? "", accent: accent, symbol: symbol)
+    return DayInfo(start: start, label: json["label"] ?? "", accent: accent, onAccent: onAccent, symbol: symbol)
 }
 
 // 앱의 D-day와 같은 규칙: 시작한 날이 1일째, 아직 안 왔으면 D-3
@@ -132,7 +135,7 @@ extension MapWidgetView {
             Image(systemName: info.symbol).font(.system(size: small ? 11 : 17, weight: .bold))
             Text(text.big).font(.system(size: small ? 14 : 21, weight: .bold, design: .rounded))
         }
-        .foregroundColor(.white)
+        .foregroundColor(info.onAccent)
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .padding(.horizontal, small ? 9 : 15)

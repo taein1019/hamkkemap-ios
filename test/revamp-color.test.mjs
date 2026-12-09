@@ -1,4 +1,4 @@
-// 포인트 색: 앱 아이콘의 라벤더 색조를 진하게 한 보라. 흰 글자와 연한 바탕 위 글자가 읽히는지(4.5:1)
+// 포인트 색: 앱 아이콘의 연보라(#b897fa). 연보라 위에는 진한 글씨, 글씨로 쓰는 보라는 진하게. 둘 다 4.5:1 이상
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -22,15 +22,15 @@ describe('포인트 색', () => {
   test('버튼 색이 아이콘 색조이고 흰 글자·연한 바탕 글자가 4.5:1 이상이다', async () => {
     await page.evaluate(() => { tab = 'course'; crCondOpen = true; renderPanel(); });   // 조건 입력칸을 펼친 채로
     await page.waitForSelector('#crGo');
-    const v = await page.evaluate(() => { const r = getComputedStyle(document.documentElement), b = getComputedStyle(document.getElementById('crGo')); return { acc: r.getPropertyValue('--brand').trim(), tint: r.getPropertyValue('--brand-soft').trim(), bg: b.backgroundColor, fg: b.color }; });
-    assert.equal(v.acc.toLowerCase(), '#7357cf');
-    assert.deepEqual(rgb(v.bg), [115, 87, 207]);
+    const v = await page.evaluate(() => { const r = getComputedStyle(document.documentElement), b = getComputedStyle(document.getElementById('crGo')); return { acc: r.getPropertyValue('--brand').trim(), ink: r.getPropertyValue('--brand-ink').trim(), tint: r.getPropertyValue('--brand-soft').trim(), bg: b.backgroundColor, fg: b.color }; });
+    assert.equal(v.acc.toLowerCase(), '#b897fa');
+    assert.deepEqual(rgb(v.bg), [184, 151, 250]);
     assert.ok(contrast(v.bg, v.fg) >= 4.5, `버튼 ${contrast(v.bg, v.fg).toFixed(2)}`);
-    assert.ok(contrast(v.acc, v.tint) >= 4.5, `연한 바탕 위 글자 ${contrast(v.acc, v.tint).toFixed(2)} (${v.tint})`);
+    assert.ok(contrast(v.ink, v.tint) >= 4.5, `연한 바탕 위 글자 ${contrast(v.ink, v.tint).toFixed(2)} (${v.tint})`);
     assert.deepEqual(app.errors, []);
   });
 
   test('친구·가족 모임의 색은 그대로다', async () => {
-    assert.deepEqual(await page.evaluate(() => [THEMES.couple.accent, THEMES.friends.accent, THEMES.family.accent]), ['#7357cf', '#2f6fb0', '#237a54']);
+    assert.deepEqual(await page.evaluate(() => [THEMES.couple.accent, THEMES.friends.accent, THEMES.family.accent]), ['#b897fa', '#2f6fb0', '#237a54']);
   });
 });
