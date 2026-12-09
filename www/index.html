@@ -956,6 +956,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-o
 .crPin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:var(--fs-sm);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
 /* 코스 지도의 번호와 눌렀을 때의 목록 */
 .cpMark{display:grid !important;place-items:center;background:none;border:0}
+.cpMark{overflow:visible}.cpTag{position:absolute;left:50%;top:40px;transform:translateX(-50%);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff;color:var(--ink);font-size:var(--fs-sm);font-weight:700;line-height:1;padding:5px 10px;border-radius:var(--r-pill);box-shadow:0 1px 6px rgba(0,0,0,.22)}   /* 번호 아래 장소 이름표 */
 body:has(#tripBar:not([hidden])) #fab{display:none !important}   /* 코스·여행 안내 칸이 떠 있으면 사진 버튼을 잠깐 숨겨요 */
 .cpPop{display:flex;flex-direction:column;min-width:200px}
 .cpPop a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;text-decoration:none;color:var(--ink) !important;border-bottom:1px solid var(--line)}
@@ -1169,7 +1170,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.06-0120';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.06-1642';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -3852,7 +3853,7 @@ function drawCourse(fit) {
   if (!courseOnMap || !routeLayer) return;
   routeLayer.clearLayers();
   L.polyline(courseOnMap.line, { color: THEME.accent, weight: 4, dashArray: '2 8', lineCap: 'round' }).addTo(routeLayer);
-  courseOnMap.pts.forEach((p, i) => L.marker([p.lat, p.lon], { title: p.name, zIndexOffset: 2000, icon: L.divIcon({ className: 'cpMark', html: `<div class="stopnum" style="background:${THEME.accent}">${i + 1}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }) }).addTo(routeLayer)
+  courseOnMap.pts.forEach((p, i) => L.marker([p.lat, p.lon], { title: p.name, zIndexOffset: 2000, icon: L.divIcon({ className: 'cpMark', html: `<div class="stopnum" style="background:${THEME.accent}">${i + 1}</div><span class="cpTag">${esc(p.name)}</span>`, iconSize: [44, 44], iconAnchor: [22, 22] }) }).addTo(routeLayer)
     .bindPopup(coursePopHTML(p), { maxWidth: 260, minWidth: 200, autoPanPaddingTopLeft: [16, 70], autoPanPaddingBottomRight: [16, 120] }));   // 번호를 누르면 장소 이름과 근처 추천
   if (fit) { const bar = $('#tripBar'), bh = bar && !bar.hidden && matchMedia('(max-width:760px)').matches ? bar.offsetHeight : 0; map.fitBounds(courseOnMap.pts.map(p => [p.lat, p.lon]), { paddingTopLeft: [70, 60], paddingBottomRight: [50, bh + 60], maxZoom: 15 }); }   // 번호가 겹쳐 눌리지 않게 가까이 보여 줘요
 }

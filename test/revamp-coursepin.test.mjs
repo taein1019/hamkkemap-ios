@@ -57,6 +57,15 @@ describe('코스 지도의 번호 누르기', () => {
     assert.ok(links.some(l => l.text.startsWith(info.lunch[0])));
   });
 
+  test('번호 옆에 장소 이름표가 있고, 이름표를 눌러도 같은 목록이 열린다', async () => {
+    await page.evaluate(() => map.closePopup()); await page.waitForTimeout(300);
+    const tags = await page.locator('.cpMark .cpTag').allInnerTexts();
+    assert.deepEqual(tags, info.names);
+    await page.locator('.cpMark .cpTag').first().click();
+    await page.waitForSelector('.leaflet-popup .cpPop');
+    assert.ok((await page.locator('.leaflet-popup .cpPop').last().innerText()).includes(info.names[0]));
+  });
+
   test('번호는 손가락으로 누르면 열리고 눌리는 크기가 44px 이다', async () => {
     await page.evaluate(() => map.closePopup()); await page.waitForTimeout(500);
     const pins = page.locator('.leaflet-marker-icon.cpMark');
