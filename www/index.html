@@ -1170,7 +1170,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.10-0114';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.10-2244';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -1865,7 +1865,7 @@ function renderMap() {
     L.marker([p.lat, p.lon], { icon }).addTo(layer).on('click', () => openDetail(g[0].id, g));
   });
   if (filterTrip) drawRoute(list);
-  if (courseOnMap && !filterTrip) drawCourse(false);
+  if (courseOnMap && !filterTrip) drawCourse(false); else unmountNaverFull();
   renderTripBar(); fpSync(); placeHint();
   scheduleWidget();
 }
@@ -3849,14 +3849,52 @@ function coursePopHTML(p) {
   const a = (cls, href, name, tail) => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener"><b>${esc(name)}</b><span>${esc(tail)} <span aria-hidden="true">›</span></span></a>`;
   return `<div class="cpPop">${a('cpName', naverQ({ name: p.name, addr: p.address || p.addr }), p.name, '네이버 지도')}${(p.near || []).map(g => `<div class="cpGroup">${g.title}</div>${g.list.map(x => a('cpItem', foodLink(x), x.n, FOOD_KIND[x.k] || '')).join('')}`).join('')}</div>`;
 }
+// 화면 전체 코스 지도는 네이버 지도(naver-course.html 액자)가 위에 덮여요. 키가 없거나 못 불러오면 아래의 지금 지도가 그대로 보여요.
+let naverFull = null, naverFullBad = false;
+function naverFullData(fit) {
+  const l = courseOnMap.line, step = Math.max(1, Math.ceil(l.length / 3000));
+  return { type: 'draw', fit, color: THEME.accent, on: THEME.on,
+    line: l.filter((_, i) => i % step === 0 || i === l.length - 1).map(p => [+p[0], +p[1]]),
+    pts: courseOnMap.pts.slice(0, 40).map(p => ({ lat: +p.lat, lon: +p.lon, name: p.name, link: naverQ({ name: p.name, addr: p.address || p.addr }),
+      groups: (p.near || []).map(g => ({ title: g.title, items: g.list.map(x => ({ n: x.n, k: FOOD_KIND[x.k] || '', link: foodLink(x) })) })) })) };
+}
+function unmountNaverFull() {
+  if (!naverFull) return;
+  clearTimeout(naverFull.timer); removeEventListener('message', naverFull.on); naverFull.frame.remove(); naverFull = null;
+}
+function mountNaverFull(fit) {
+  if (!mapKey || naverFullBad || !courseOnMap) return;
+  if (naverFull) { if (naverFull.ready) naverFull.frame.contentWindow.postMessage(naverFullData(fit), naverFull.origin); return; }   // 이미 떠 있으면 새 장소·길만 보내요
+  const frame = document.createElement('iframe');
+  frame.title = '네이버 지도 코스'; frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');   // 새 창·알림창·화면 이동을 막아요
+  frame.src = MAP_BASE + 'naver-course.html';
+  frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:500;opacity:0;transition:opacity .25s';
+  const origin = new URL(frame.src, location.href).origin, st = { frame, origin, ready: false, timer: 0, on: null };
+  const bad = () => { naverFullBad = true; unmountNaverFull(); };   // 실패하면 이번에는 지금 지도로
+  st.on = e => {
+    const d = e.data;
+    if (e.source !== frame.contentWindow || e.origin !== origin || !d || d.src !== 'naver-course') return;
+    if (d.type === 'ready') { st.ready = true; if (courseOnMap) frame.contentWindow.postMessage(naverFullData(true), origin); }
+    else if (d.type === 'drawn') { clearTimeout(st.timer); frame.style.opacity = 1; routeLayer.clearLayers(); }
+    else if (d.type === 'fail') bad();
+    else if (d.type === 'open' && typeof d.url === 'string' && /^https:\/\/map\.naver\.com\//.test(d.url)) { if (IS_IOS_APP) openOutside(d.url); else window.open(d.url, '_blank', 'noopener'); }
+  };
+  addEventListener('message', st.on);
+  st.timer = setTimeout(bad, 10000);
+  naverFull = st;
+  $('#map').appendChild(frame);
+}
 function drawCourse(fit) {
   if (!courseOnMap || !routeLayer) return;
+  if (naverFull && naverFull.ready && frameShown()) { mountNaverFull(fit); return; }   // 네이버가 이미 그렸으면 아래 지도는 다시 그리지 않아요
   routeLayer.clearLayers();
   L.polyline(courseOnMap.line, { color: THEME.accent, weight: 4, dashArray: '2 8', lineCap: 'round' }).addTo(routeLayer);
   courseOnMap.pts.forEach((p, i) => L.marker([p.lat, p.lon], { title: p.name, zIndexOffset: 2000, icon: L.divIcon({ className: 'cpMark', html: `<div class="stopnum" style="background:${THEME.accent}">${i + 1}</div><span class="cpTag">${esc(p.name)}</span>`, iconSize: [44, 44], iconAnchor: [22, 22] }) }).addTo(routeLayer)
     .bindPopup(coursePopHTML(p), { maxWidth: 260, minWidth: 200, autoPanPaddingTopLeft: [16, 70], autoPanPaddingBottomRight: [16, 120] }));   // 번호를 누르면 장소 이름과 근처 추천
   if (fit) { const bar = $('#tripBar'), bh = bar && !bar.hidden && matchMedia('(max-width:760px)').matches ? bar.offsetHeight : 0; map.fitBounds(courseOnMap.pts.map(p => [p.lat, p.lon]), { paddingTopLeft: [70, 60], paddingBottomRight: [50, bh + 60], maxZoom: 15 }); }   // 번호가 겹쳐 눌리지 않게 가까이 보여 줘요
+  if (mapKey === null) loadMapKey().then(() => { if (courseOnMap) mountNaverFull(fit); }); else mountNaverFull(fit);
 }
+const frameShown = () => !!naverFull && naverFull.frame.style.opacity === '1';
 
 // ---------- 커플들의 코스 (맞춤 코스를 익명으로 공유하고, 다른 커플의 코스를 보고 저장·좋아요·신고해요) ----------
 const SQL21 = '코스 공유를 쓰려면 서버 설정(SQL)을 한 번 해야 해요.\n함께일지도 폴더의 supabase-update-21.sql 을 Supabase에서 실행해 주세요.';
