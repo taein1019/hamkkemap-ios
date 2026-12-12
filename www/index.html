@@ -939,10 +939,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-o
 /* 폰 화면 의견: 조건 칸 겹침 고치기, 시트는 눌러서 여닫기 */
 .crCond{grid-template-columns:repeat(2,minmax(0,1fr))}
 .crF{min-width:0}
-.crF[hidden],.crMoods[hidden],#crGo[hidden]{display:none!important}
+.crF[hidden],#crGo[hidden]{display:none!important}
 .crCond.crWiz{grid-template-columns:1fr}
 .crF:not([hidden]){animation:crIn .25s ease both}@keyframes crIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.crNext{width:100%;margin:0 0 12px}
+.crNext{width:100%;margin:10px 0 12px}
 @media(prefers-reduced-motion:reduce){.crF:not([hidden]){animation:none}}
 .crF input,.crF select{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 .crF input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left;line-height:normal}
@@ -1177,7 +1177,7 @@ function loadLib(url) {
 </script>
 <script>
 // ---------- 서버 연결 (Supabase) ----------
-const APP_VERSION = '2026.12.11-0224';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
+const APP_VERSION = '2026.12.13-0025';   // 배포할 때마다 make-deploy.sh 가 날짜·시각으로 바꿔 넣음
 // 아이폰 앱(Capacitor)인지. PC 에서는 localhost 주소에 ?iosPreview=1 을 붙여 같은 화면을 시험해요.
 const IS_IOS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios')
   || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]iosPreview=1/.test(location.search));
@@ -3393,7 +3393,7 @@ function pickStops(cands, w, radiusKm, anchorIn, opt = {}) {   // 중심 장소 
 }
 // 코스 옵션: 일정(당일/1박/2박), 이동수단, 날짜, 시작 시간
 let crOpt = { nights: 0, mode: 'car', start: '10:00', date: '' };
-let crStep = 1;   // 조건 입력은 차례로 열려요: 1 언제 → 2 어디 → 3 출발 시각 → 4 이동 수단·분위기·코스 받기. 코스를 받은 뒤 '조건 바꾸기'는 전부 보여요
+let crStep = 1;   // 조건 입력은 차례로 열려요: 1 언제 → 2 어디 → 3 출발 시각 → 4 이동 수단·코스 받기. 분위기 버튼은 처음부터 보여요. 코스를 받은 뒤 '조건 바꾸기'는 전부 보여요
 let crAlts = {}, crSwap = false;
 const dAdd = (ymd, k) => { const d = new Date(ymd + 'T12:00:00'); d.setDate(d.getDate() + k); return ymdOf(d); };
 const dayName = ymd => '일월화수목금토'[new Date(ymd + 'T12:00:00').getDay()];
@@ -3790,8 +3790,8 @@ function renderCourse(el) {
     <div class="crF"${step < 3 ? ' hidden' : ''}><label for="crStart">출발 시각</label><select id="crStart">${times.map(t => `<option ${t === crOpt.start ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="crF"${step < 4 ? ' hidden' : ''}><label for="crMode">이동 수단</label><select id="crMode"><option value="car" ${crOpt.mode !== 'transit' ? 'selected' : ''}>자동차</option><option value="transit" ${crOpt.mode === 'transit' ? 'selected' : ''}>대중교통</option></select></div>
    </div>
+   <div class="crMoods" role="group" aria-label="분위기">${MOODS.map(([k, l]) => `<button type="button" class="crMood" data-mood="${k}" aria-pressed="${crMood.has(k)}">${l}</button>`).join('')}</div>
    ${step < 4 ? `<button type="button" class="btn crNext" id="crNext">다음</button>` : ''}
-   <div class="crMoods" role="group" aria-label="분위기"${step < 4 ? ' hidden' : ''}>${MOODS.map(([k, l]) => `<button type="button" class="crMood" data-mood="${k}" aria-pressed="${crMood.has(k)}">${l}</button>`).join('')}</div>
    ${crOpt.mode === 'transit' ? '<div class="hint" style="margin:6px 0 0">대중교통은 이동이 느리니 장소를 3곳 안팎, 가까운 곳 위주로 짜요. 시간은 어림값이에요.</div>' : ''}
    <button class="btn crGoBtn" id="crGo" ${step < 4 ? 'hidden' : ''} ${crBusy ? 'disabled' : ''}>${crBusy ? '짜는 중…' : '코스 받기'}</button></div>
    ${DEMO ? '<div class="crBan"><b>샘플은 부산 코스만 보여요.</b> 가입하면 고른 지역·날짜·분위기로 직접 받을 수 있어요.</div>' : ''}${crBanner}

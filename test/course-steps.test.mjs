@@ -15,24 +15,32 @@ describe('코스 조건 차례로 열기 (375px)', () => {
   const vis = sel => page.locator(sel).isVisible();
   const state = () => page.evaluate(() => ['#crDate', '#crSido', '#crStart', '#crMode', '.crMoods', '#crGo', '#crNext'].map(s => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); }));
 
-  test('처음에는 언제 칸과 다음 버튼만 보인다', async () => {
-    assert.deepEqual(await state(), [true, false, false, false, false, false, true]);
+  test('처음에는 언제 칸과 분위기 버튼, 다음 버튼만 보인다', async () => {
+    assert.deepEqual(await state(), [true, false, false, false, true, false, true]);
   });
 
-  test('날짜를 고르면 어디가, 지역을 고르면 출발 시각이, 시각을 고르면 이동 수단·분위기·코스 받기가 열린다', async () => {
+  test('날짜를 고르면 어디가, 지역을 고르면 출발 시각이, 시각을 고르면 이동 수단·코스 받기가 열린다', async () => {
     const d = await page.$eval('#crDate', e => { const t = new Date(); t.setDate(t.getDate() + 3); return t.toISOString().slice(0, 10); });
     await page.$eval('#crDate', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, d);
     await page.waitForSelector('#crSido', { state: 'visible' });
-    assert.deepEqual(await state(), [true, true, false, false, false, false, true]);
+    assert.deepEqual(await state(), [true, true, false, false, true, false, true]);
     await page.selectOption('#crSido', '부산');
     await page.waitForSelector('#crStart', { state: 'visible' });
-    assert.deepEqual(await state(), [true, true, true, false, false, false, true]);
+    assert.deepEqual(await state(), [true, true, true, false, true, false, true]);
     assert.equal(await page.locator('#crDate').evaluate(e => e.value), d, '고른 날짜는 그대로');
     await page.selectOption('#crStart', '11:00');
     await page.waitForSelector('#crGo', { state: 'visible' });
     assert.deepEqual(await state(), [true, true, true, true, true, true, false]);
     assert.equal(await page.locator('#crSido').inputValue(), '부산');
     assert.equal(await page.locator('#crStart').inputValue(), '11:00');
+  });
+
+  test('분위기는 처음 단계에서 골라도 입력 단계는 그대로이고 고른 것이 남는다', async () => {
+    await page.evaluate(() => { crStep = 1; crMood.clear(); renderPanel(); });
+    await page.locator('.crMood[data-mood="food"]').click();
+    assert.equal(await page.locator('.crMood[data-mood="food"]').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(await state(), [true, false, false, false, true, false, true]);
+    await page.evaluate(() => { crMood.clear(); renderPanel(); });
   });
 
   test('같은 값을 그대로 쓰려면 다음 버튼으로 넘어간다', async () => {
