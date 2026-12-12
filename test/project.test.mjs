@@ -77,7 +77,7 @@ test('위젯 확장은 앱에 담기고 버전·그룹이 앱과 같다', async 
   assert.match(proj, /productType = "com\.apple\.product-type\.app-extension";/);
   assert.match(proj, /dstSubfolderSpec = 13;/);
   assert.match(proj, /isa = PBXTargetDependency;/);
-  assert.deepEqual(only(/MARKETING_VERSION = ([^;]+);/g), ['1.4']);
+  assert.deepEqual(only(/MARKETING_VERSION = ([^;]+);/g), ['1.5']);
   assert.equal([...proj.matchAll(/MARKETING_VERSION = /g)].length, 4, '앱·위젯의 Debug·Release');
   assert.deepEqual(only(/IPHONEOS_DEPLOYMENT_TARGET = ([^;]+);/g), ['15.0']);
   assert.equal([...proj.matchAll(/CODE_SIGN_ENTITLEMENTS = MapWidget\/MapWidget\.entitlements;/g)].length, 2);
